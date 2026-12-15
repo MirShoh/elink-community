@@ -29,7 +29,7 @@ export default async function NewPostPage({ params, searchParams }: Props) {
       <main id="main" className="main">
         {me ? <NewPostForm lang={lang} cats={cats} initialUrl={u} username={me.username} ideas={ideas.map(r => ({ key: r.key, name: r.name, url: r.url, logo: r.logo, catName: r.catName }))} />
           : (<>
-            <PageHead id="nt" title={ct(lang, 'newTitle')} icon="fa-paper-plane" colors={['#7c5cff', '#c026d3']} lead={ct(lang, 'newLead')} />
+            <PageHead id="nt" title={ct(lang, 'newTitle')} icon="fa-share-nodes" colors={['#7c5cff', '#c026d3']} lead={ct(lang, 'newLead')} />
             <div className="card empty">
               <span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-right-to-bracket" /></span>
               <p>{ct(lang, 'signInToPost')}</p>

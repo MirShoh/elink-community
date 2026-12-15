@@ -3,6 +3,7 @@
 // Cloudflare HTML keshi faqat elink.uz uchun — bu hostlarga tegmaydi.
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import '@fortawesome/fontawesome-free/css/solid.min.css';
 import '@fortawesome/fontawesome-free/css/regular.min.css';
@@ -43,7 +44,8 @@ export default async function CommunityLayout({ children, params }: { children: 
   return (
     <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_HEAD }} />
+        {/* Mavzu sahifa chizilishidan oldin qo'yiladi (oq miltillash bo'lmasin). next/script: 404 kabi brauzerda chiziladigan sahifalarda ham ishlaydi */}
+        <Script id="cm-theme" strategy="beforeInteractive">{THEME_HEAD}</Script>
         <meta name="robots" content={site.test ? 'noindex, nofollow' : 'index, follow'} />
       </head>
       <body>
@@ -52,12 +54,12 @@ export default async function CommunityLayout({ children, params }: { children: 
           <div className="hdr-in">
             <a className="logo" href={P + '/'} aria-label={ct(lang, 'brand')}>
               <span className="logo-mark" aria-hidden="true">e</span>
-              <span>elink<small>community</small></span>
+              <span>eLink<small>community</small></span>
             </a>
             <span className="hdr-sp" />
-            <ThemeToggle label={ct(lang, 'theme')} />
+            <ThemeToggle toDark={ct(lang, 'themeToDark')} toLight={ct(lang, 'themeToLight')} />
             <a className="btn btn-acc hide-m" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
-            {me ? null : <a className="btn btn-ink" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`}>{ct(lang, 'signIn')}</a>}
+            {me ? null : <a className="btn hdr-login" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`}>{ct(lang, 'signIn')}</a>}
             <UserMenu lang={lang} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url } : null} unread={unread} modN={modN} isMod={!!mc}
               labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu') }} />
           </div>

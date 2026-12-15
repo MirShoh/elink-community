@@ -84,6 +84,15 @@ select pg_temp.fails($q$insert into cm_reports(reporter_id, post_id, reason) sel
 select pg_temp.fails($q$insert into cm_notifications(user_id, kind) select a, 'hack' from t_ids$q$, '23514', 'noma''lum bildirishnoma turi');
 select pg_temp.fails($q$update cm_users set role = 'superadmin' where username = 'zz_test'$q$, '23514', 'noma''lum rol');
 
+-- ── 005: tozalash va sonlar ──
+insert into cm_sessions(token_hash, user_id, expires_at) select repeat('e',64), a, now() - interval '3 days' from t_ids;
+insert into cm_sessions(token_hash, user_id, expires_at) select repeat('f',64), a, now() + interval '3 days' from t_ids;
+select cm_cleanup();
+select pg_temp.ok((select count(*) from cm_sessions where token_hash = repeat('e',64)) = 0, 'eski sessiya tozalandi');
+select pg_temp.ok((select count(*) from cm_sessions where token_hash = repeat('f',64)) = 1, 'amaldagi sessiya qoldi');
+select pg_temp.ok((cm_stats() ->> 'members')::int = (select count(*) from cm_users where status = 'active'), 'cm_stats a''zolar soni');
+select pg_temp.ok(jsonb_typeof(cm_stats() -> 'per_cat') = 'object', 'cm_stats bo''limlar');
+
 -- ── O'chirish zanjiri: akkaunt o'chsa — postlari, like'lari, sessiyalari ham ──
 delete from cm_users where username = 'zz_test';
 select pg_temp.ok((select count(*) from cm_posts where title = 'ZZ post') = 0, 'post o''chdi');
@@ -98,6 +107,8 @@ select pg_temp.fails('select count(*) from cm_users', '42501|42P01|42883', 'anon
 select pg_temp.fails('select count(*) from cm_sessions', '42501|42P01|42883', 'anon cm_sessions o''qiy olmaydi');
 select pg_temp.fails($q$select cm_session_user(repeat('a',64), 30)$q$, '42501|42P01|42883', 'anon cm_session_user chaqira olmaydi');
 select pg_temp.fails($q$select cm_hit('x', 60, 1)$q$, '42501|42P01|42883', 'anon cm_hit chaqira olmaydi');
+select pg_temp.fails('select cm_stats()', '42501|42P01|42883', 'anon cm_stats chaqira olmaydi');
+select pg_temp.fails('select cm_cleanup()', '42501|42P01|42883', 'anon cm_cleanup chaqira olmaydi');
 reset role;
 set local role authenticated;
 select pg_temp.fails('select count(*) from cm_posts', '42501|42P01|42883', 'authenticated cm_posts o''qiy olmaydi');

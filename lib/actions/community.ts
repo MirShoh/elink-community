@@ -3,7 +3,7 @@
 // Katalogda bor resurs → post darhol chiqadi; yo'q bo'lsa → moderatsiyaga (pending), katalogga hech narsa yozilmaydi.
 import { currentUser, hit } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
-import { catalogCategories, catalogHit, type CatalogHit } from '@/lib/server/community';
+import { catalogCategories, catalogHit, isMod, type CatalogHit } from '@/lib/server/community';
 import { checkOne } from '@/lib/server/site-check';
 import { cleanUrl, resourceKey } from '@/lib/community/url';
 import { cleanText, parseTags } from '@/lib/community/pure';
@@ -56,7 +56,8 @@ export async function cmCreatePost(input: NewPost): Promise<PostResult> {
   const body = cleanText(input.body);
   if (title.length < 2 || title.length > 140) return { ok: false, error: 'eTitle' };
   if (body.length > 2000) return { ok: false, error: 'eBody' };
-  if (!(await hit(`cm_post:${me.id}`, 3600, 10))) return { ok: false, error: 'eLimit' };
+  // Soatiga 10 ta post; moderatorlar boshlang'ich postlarni ketma-ket yozishi uchun 60 ta
+  if (!(await hit(`cm_post:${me.id}`, 3600, isMod(me) ? 60 : 10))) return { ok: false, error: 'eLimit' };
 
   const cat = await catalogHit(key, lang);
   let category = cat ? cat.catId : String(input.category || '');

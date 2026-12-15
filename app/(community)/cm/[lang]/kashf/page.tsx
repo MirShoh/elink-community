@@ -5,7 +5,7 @@ import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
 import { paletteFor } from '@/lib/catalog/util';
 import {
-  cardViewer, catalogCategories, catalogSize, categoryResources, communityStats, hitsFor, hotResources, latestPosts, newMembers, PAGE, postsPerCategory,
+  cardViewer, catalogCategories, catalogSize, categoryResources, communityStats, hitsFor, hotResources, latestPosts, newMembers, PAGE, postsPerCategory, siteInfo,
 } from '@/lib/server/community';
 import { ct } from '@/lib/community/texts';
 import { domainOf } from '@/lib/community/url';
@@ -14,6 +14,9 @@ import ResIcon from '@/components/community/ResIcon';
 import Avatar from '@/components/community/Avatar';
 import PageHead from '@/components/community/PageHead';
 import Rail from '@/components/community/Rail';
+
+/** Bo'lim sahifasida avval shuncha resurs ko'rinadi, qolgani tugma bosilganda shu joyda ochiladi */
+const FIRST = 10;
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ b?: string; oldin?: string }> };
 
@@ -30,15 +33,15 @@ export default async function ExplorePage({ params, searchParams }: Props) {
   const lang: Lang = isLang(l) ? l : 'uz';
   const sp = await searchParams;
   const P = PREFIX[lang];
-  const [cats, perCat, hot, members, stats, size, me] = await Promise.all([
-    catalogCategories(lang), postsPerCategory(), hotResources(lang, 8), newMembers(12), communityStats(), catalogSize(), currentUser(),
+  const [cats, perCat, hot, members, stats, size, me, site] = await Promise.all([
+    catalogCategories(lang), postsPerCategory(), hotResources(lang, 8), newMembers(12), communityStats(), catalogSize(), currentUser(), siteInfo(),
   ]);
   const cat = cats.find(c => c.id === sp.b);
   const before = sp.oldin && !isNaN(Date.parse(sp.oldin)) ? sp.oldin : undefined;
   let posts = cat ? await latestPosts({ category: cat.id, before }) : [];
   let next = '';
   if (posts.length > PAGE) { posts = posts.slice(0, PAGE); next = posts[posts.length - 1].published_at || ''; }
-  const [hits, top, v] = await Promise.all([hitsFor(posts, lang), cat ? categoryResources(cat.id, lang, 8) : Promise.resolve([]), cardViewer(me, posts)]);
+  const [hits, top, v] = await Promise.all([hitsFor(posts, lang), cat ? categoryResources(cat.id, lang) : Promise.resolve([]), cardViewer(me, posts)]);
 
   const grid = (
     <div className="ctiles">
@@ -55,12 +58,20 @@ export default async function ExplorePage({ params, searchParams }: Props) {
       })}
     </div>
   );
+  // Ixcham resurs qatori: ikonka, nom, domen
+  const resRow = (r: { key: string; name: string; url: string; logo: string }) => (
+    <a key={r.key} className="res-r" href={resHref(lang, r.key)}>
+      <ResIcon name={r.name} domain={domainOf(r.url)} logo={r.logo} size={32} />
+      <span className="t"><b>{r.name}</b><small>{domainOf(r.url)}</small></span>
+    </a>
+  );
   const nf = (n: number) => n.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU');
-  const xstats: { icon: string; n: number; label: string; c: [string, string] }[] = [
-    { icon: 'fa-layer-group', n: cats.length, label: ct(lang, 'statCats'), c: ['#8b5cf6', '#6366f1'] },
-    { icon: 'fa-globe', n: size, label: ct(lang, 'statResources'), c: ['#06b6d4', '#3b82f6'] },
-    { icon: 'fa-pen-nib', n: stats.posts, label: ct(lang, 'statPosts'), c: ['#ec4899', '#f97316'] },
-    { icon: 'fa-user-group', n: stats.members, label: ct(lang, 'statMembers'), c: ['#10b981', '#84cc16'] },
+  // Har bir son o'ziga mos joyga olib boradi
+  const xstats: { icon: string; n: number; label: string; c: [string, string]; href: string }[] = [
+    { icon: 'fa-layer-group', n: cats.length, label: ct(lang, 'statCats'), c: ['#8b5cf6', '#6366f1'], href: '#cats' },
+    { icon: 'fa-globe', n: size, label: ct(lang, 'statResources'), c: ['#06b6d4', '#3b82f6'], href: site.catalog + P + '/' },   // elink.uz katalogining o'zi
+    { icon: 'fa-pen-nib', n: stats.posts, label: ct(lang, 'statPosts'), c: ['#ec4899', '#f97316'], href: P + '/?tab=yangi' },
+    { icon: 'fa-user-group', n: stats.members, label: ct(lang, 'statMembers'), c: ['#10b981', '#84cc16'], href: P + '/azolar/' },
   ];
 
   return (
@@ -75,22 +86,24 @@ export default async function ExplorePage({ params, searchParams }: Props) {
               <section className="card ideas" aria-labelledby="ct">
                 <div className="ideas-h">
                   <span className="ideas-ico" aria-hidden="true"><i className={'fa-solid ' + cat.icon} /></span>
-                  <div><h2 id="ct">{ct(lang, 'catTop')}</h2><p>{ct(lang, 'ideasSub')}</p></div>
+                  <div><h2 id="ct">{ct(lang, 'catTop')} <small className="ideas-n">{cat.count}</small></h2><p>{ct(lang, 'ideasSub')}</p></div>
                 </div>
-                <div className="ideas-g">
-                  {top.map(r => (
-                    <a key={r.key} className="idea" href={resHref(lang, r.key)}>
-                      <ResIcon name={r.name} domain={domainOf(r.url)} logo={r.logo} size={40} />
-                      <span className="idea-t"><b>{r.name}</b><span>{domainOf(r.url)}</span></span>
-                      <span className="idea-go"><i className="fa-solid fa-arrow-right" aria-hidden="true" />{ct(lang, 'view')}</span>
-                    </a>
-                  ))}
-                </div>
+                <div className="res-c">{top.slice(0, FIRST).map(r => resRow(r))}</div>
+                {top.length > FIRST ? (
+                  // Qolgan resurslar: JavaScript'siz ochiladi/yopiladi (details), ro'yxat ixchamligicha qoladi
+                  <details className="res-more">
+                    <summary className="btn">
+                      <span className="res-open"><i className="fa-solid fa-chevron-down" aria-hidden="true" />{ct(lang, 'showRestRes').replace('{n}', String(top.length - FIRST))}</span>
+                      <span className="res-close"><i className="fa-solid fa-chevron-up" aria-hidden="true" />{ct(lang, 'hideRestRes')}</span>
+                    </summary>
+                    <div className="res-c">{top.slice(FIRST).map(r => resRow(r))}</div>
+                  </details>
+                ) : null}
               </section>
             ) : null}
             <h2 className="sec">{ct(lang, 'catPosts')}</h2>
             {posts.length ? <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} v={v} />)}</div>
-              : <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-regular fa-paper-plane" /></span><p>{ct(lang, 'emptyFeed')}</p><a className="btn btn-acc" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a></div>}
+              : <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-share-nodes" /></span><p>{ct(lang, 'emptyFeed')}</p><a className="btn btn-acc" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a></div>}
             {next ? <div className="more"><a className="btn" href={`${P}/kashf/?b=${cat.id}&oldin=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
             <h2 className="sec">{ct(lang, 'categories')}</h2>
             {grid}
@@ -113,10 +126,10 @@ export default async function ExplorePage({ params, searchParams }: Props) {
             </section>
             <div className="xstats">
               {xstats.map(x => (
-                <div key={x.label} className="xstat">
+                <a key={x.label} className="xstat" href={x.href}>
                   <span className="xstat-ico" style={{ background: `linear-gradient(135deg, ${x.c[0]}, ${x.c[1]})` }} aria-hidden="true"><i className={'fa-solid ' + x.icon} /></span>
                   <b>{nf(x.n)}</b><span>{x.label}</span>
-                </div>
+                </a>
               ))}
             </div>
             {hot.length ? (
@@ -139,7 +152,7 @@ export default async function ExplorePage({ params, searchParams }: Props) {
             </section>
             {members.length ? (
               <section aria-labelledby="mem">
-                <h2 id="mem" className="sec">{ct(lang, 'newMembers')}</h2>
+                <h2 id="mem" className="sec sec-row">{ct(lang, 'newMembers')}<a className="box-more" href={P + '/azolar/'}>{ct(lang, 'allMembers')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></a></h2>
                 <div className="hscroll mrow">
                   {members.map(m => (
                     <a key={m.id} className="mchip" href={userHref(lang, m.username)}>

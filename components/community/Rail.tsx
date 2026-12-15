@@ -14,9 +14,9 @@ export default async function Rail({ lang }: { lang: Lang }) {
       <div className="card cta">
         <b>{ct(lang, 'shareCta')}</b>
         <p>{ct(lang, 'shareCtaSub')}</p>
-        <a className="btn" href={PREFIX[lang] + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
+        <a className="btn btn-white" href={PREFIX[lang] + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
       </div>
-      {site.test ? <div className="note"><i className="fa-solid fa-flask" aria-hidden="true" />{ct(lang, 'testSite')}</div> : null}
+      {site.test ? <div className="note note-test"><i className="fa-solid fa-flask" aria-hidden="true" />{ct(lang, 'testSite')}</div> : null}
       {hot.length ? (
         <div className="card box">
           <h3>{ct(lang, 'hot')}</h3>
@@ -41,6 +41,7 @@ export default async function Rail({ lang }: { lang: Lang }) {
               </a>
             ))}
           </div>
+          <a className="box-more" href={PREFIX[lang] + '/azolar/'}>{ct(lang, 'allMembers')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></a>
         </div>
       ) : null}
     </aside>

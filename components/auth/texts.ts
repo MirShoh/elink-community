@@ -2,8 +2,8 @@
 import type { Lang } from '@/lib/i18n/core';
 
 const T = {
-  title: ['Elink akkauntiga kirish', 'Вход в аккаунт Elink', 'Sign in to Elink'],
-  lead: ['Bitta akkaunt elink.uz va Elink Community uchun. Parol kerak emas.', 'Один аккаунт для elink.uz и Elink Community. Пароль не нужен.', 'One account for elink.uz and Elink Community. No password needed.'],
+  title: ['eLink akkauntiga kirish', 'Вход в аккаунт eLink', 'Sign in to eLink'],
+  lead: ['Bitta akkaunt eLink.uz va eLink Community uchun. Parol kerak emas.', 'Один аккаунт для eLink.uz и eLink Community. Пароль не нужен.', 'One account for eLink.uz and eLink Community. No password needed.'],
   google: ['Google bilan kirish', 'Войти через Google', 'Sign in with Google'],
   tgHint: ['Telegram orqali kirish:', 'Вход через Telegram:', 'Sign in with Telegram:'],
   off: ["Kirish hozircha sozlanmagan. Birozdan keyin qayta urinib ko'ring.", 'Вход пока не настроен. Попробуйте позже.', 'Sign-in is not set up yet. Please try again later.'],

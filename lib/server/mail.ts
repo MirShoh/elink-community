@@ -17,9 +17,9 @@ export async function sendMail(to: string, subject: string, html: string, text: 
 }
 
 const T = {
-  uz: { s: 'Elink kirish kodi', h: 'Elink Community ga kirish kodingiz:', n: "Kod 10 daqiqa amal qiladi. Agar siz so'ramagan bo'lsangiz, bu xatni e'tiborsiz qoldiring." },
-  ru: { s: 'Код входа Elink', h: 'Ваш код для входа в Elink Community:', n: 'Код действует 10 минут. Если вы его не запрашивали, просто проигнорируйте письмо.' },
-  en: { s: 'Your Elink sign-in code', h: 'Your Elink Community sign-in code:', n: "The code is valid for 10 minutes. If you didn't request it, just ignore this email." },
+  uz: { s: 'eLink kirish kodi', h: 'eLink Community ga kirish kodingiz:', n: "Kod 10 daqiqa amal qiladi. Agar siz so'ramagan bo'lsangiz, bu xatni e'tiborsiz qoldiring." },
+  ru: { s: 'Код входа eLink', h: 'Ваш код для входа в eLink Community:', n: 'Код действует 10 минут. Если вы его не запрашивали, просто проигнорируйте письмо.' },
+  en: { s: 'Your eLink sign-in code', h: 'Your eLink Community sign-in code:', n: "The code is valid for 10 minutes. If you didn't request it, just ignore this email." },
 };
 
 export function codeMail(code: string, lang: 'uz' | 'ru' | 'en') {
@@ -27,7 +27,7 @@ export function codeMail(code: string, lang: 'uz' | 'ru' | 'en') {
   const html = `<!doctype html><html><body style="margin:0;background:#f1f0fb;font-family:Arial,Helvetica,sans-serif;color:#17142b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:20px;overflow:hidden">
-<tr><td style="background:linear-gradient(135deg,#5b3df5,#b14bf4);background-color:#6246ea;padding:22px 28px;color:#fff;font-size:20px;font-weight:bold">elink <span style="font-weight:normal;opacity:.8">community</span></td></tr>
+<tr><td style="background:linear-gradient(135deg,#5b3df5,#b14bf4);background-color:#6246ea;padding:22px 28px;color:#fff;font-size:20px;font-weight:bold">eLink <span style="font-weight:normal;opacity:.8">community</span></td></tr>
 <tr><td style="padding:28px">
 <p style="margin:0 0 14px;font-size:15px">${t.h}</p>
 <p style="margin:0 0 18px;font-size:34px;font-weight:bold;letter-spacing:8px;color:#5b3df5">${code}</p>

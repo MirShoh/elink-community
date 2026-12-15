@@ -19,7 +19,7 @@ export const authCfg = () => {
     cookie: env('AUTH_COOKIE') || 'elink_sid',
     domain: env('AUTH_COOKIE_DOMAIN') || undefined,
     hosts: [...new Set([baseHost, ...hosts])],
-    tgBot: env('TG_LOGIN_BOT_NAME').replace(/^@/, ''),
+    tgBot: env('TG_LOGIN_BOT_NAME').replace(/^(https?:\/\/)?t\.me\//i, '').replace(/^@/, ''),   // "@bot" yoki "t.me/bot" yozilsa ham
     tgToken: env('TG_LOGIN_BOT_TOKEN'),
     gId: env('GOOGLE_CLIENT_ID'),
     gSecret: env('GOOGLE_CLIENT_SECRET'),
@@ -60,6 +60,7 @@ export async function loginWith(info: LoginInfo, meta: { ua: string; ip: string 
   if (!r) return { ok: false, error: 'db' };
   if (r.error) return { ok: false, error: r.error };
   await dropSession();   // eski sessiya (bo'lsa) o'chadi, yangisi o'rnatiladi
+  void rpc('cm_cleanup');   // muddati o'tgan sessiya/kodlar tozalanadi (javobni kutmaydi; funksiya yo'q bo'lsa jim o'tadi)
   jar.set(cfg.cookie, token, {
     httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/',
     domain: cfg.domain, maxAge: SESSION_DAYS * 86400,

@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import Avatar from './Avatar';
 import { LANGS, PREFIX, type Lang } from '@/lib/i18n/core';
 
+const NAMES: Record<Lang, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English' };
+
 export type MenuUser = { name: string; username: string; avatar: string | null };
 type L = { profile: string; saved: string; notif: string; settings: string; mod: string; lang: string; logout: string; signIn: string; menu: string };
 
@@ -21,18 +23,18 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
     document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const back = P + path;
-  const loginHref = `${P}/kirish/?qaytish=${encodeURIComponent(back)}`;
   const dot = unread + modN;
+  // Til almashganda ?qaytish=... kabi so'rov qismi saqlanadi (masalan, kirishdan keyin qaytiladigan sahifa)
+  const keepQuery = (to: string) => (e: React.MouseEvent) => { if (location.search) { e.preventDefault(); location.href = to + location.search; } };
   return (
     <div className="um" ref={box}>
-      <button type="button" className={user ? 'me um-btn' : 'btn btn-ico um-btn'} aria-expanded={open} aria-haspopup="menu" aria-label={labels.menu + (dot ? ` (${dot})` : '')} onClick={() => setOpen(o => !o)}>
+      <button type="button" className={user ? 'me um-btn' : 'btn btn-ico um-btn'} aria-expanded={open} aria-haspopup="menu" aria-label={(user ? labels.menu : labels.lang) + (dot ? ` (${dot})` : '')} title={user ? undefined : labels.lang} onClick={() => setOpen(o => !o)}>
         {user ? <><Avatar name={user.name} src={user.avatar} size={32} /><span className="hide-m">{user.name.split(' ')[0]}</span><i className="fa-solid fa-chevron-down um-chev hide-m" aria-hidden="true" /></>
           : <i className="fa-solid fa-globe" aria-hidden="true" />}
         {dot ? <span className="um-dot" aria-hidden="true">{dot > 99 ? '99+' : dot}</span> : null}
       </button>
       {open ? (
-        <div className="um-panel fade" role="menu">
+        <div className={'um-panel fade' + (user ? '' : ' um-sm')} role="menu">
           {user ? (
             <>
               <a className="um-head" href={`${P}/u/${user.username}/`} role="menuitem">
@@ -45,13 +47,17 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
               {isMod ? <a href={P + '/moderatsiya/'} role="menuitem"><i className="fa-solid fa-shield-halved" aria-hidden="true" />{labels.mod}{modN ? <span className="um-n">{modN}</span> : null}</a> : null}
               <a href={P + '/sozlamalar/'} role="menuitem"><i className="fa-solid fa-gear" aria-hidden="true" />{labels.settings}</a>
             </>
-          ) : <a className="btn btn-acc um-login" href={loginHref} role="menuitem"><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{labels.signIn}</a>}
-          <div className="um-lang">
-            <span><i className="fa-solid fa-globe" aria-hidden="true" />{labels.lang}</span>
-            <nav aria-label={labels.lang}>
-              {LANGS.map(x => <a key={x} href={PREFIX[x] + path} hrefLang={x} lang={x} aria-current={x === lang ? 'true' : undefined}>{x.toUpperCase()}</a>)}
+          ) : null}
+          {user ? (
+            <nav className="um-seg" aria-label={labels.lang}>
+              <i className="fa-solid fa-globe" aria-hidden="true" />
+              {LANGS.map(x => <a key={x} href={PREFIX[x] + path} onClick={keepQuery(PREFIX[x] + path)} hrefLang={x} lang={x} title={NAMES[x]} aria-current={x === lang ? 'true' : undefined}>{x.toUpperCase()}</a>)}
             </nav>
-          </div>
+          ) : LANGS.map(x => (
+            <a key={x} className="um-li" href={PREFIX[x] + path} onClick={keepQuery(PREFIX[x] + path)} hrefLang={x} lang={x} role="menuitem" aria-current={x === lang ? 'true' : undefined}>
+              <span className="um-code">{x.toUpperCase()}</span>{NAMES[x]}{x === lang ? <i className="fa-solid fa-check um-ok" aria-hidden="true" /> : null}
+            </a>
+          ))}
           {user ? (
             <form method="post" action="/api/auth/logout">
               <input type="hidden" name="qaytish" value={P + '/'} />

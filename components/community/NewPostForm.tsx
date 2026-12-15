@@ -85,7 +85,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
       <section className="xhero share-hero fade" aria-labelledby="nt">
         <div className="xhero-art" aria-hidden="true">
           <span className="xo xo1" /><span className="xo xo2" />
-          <span className="xhero-badge"><i className="fa-solid fa-paper-plane" /></span>
+          <span className="xhero-badge"><i className="fa-solid fa-share-nodes" /></span>
         </div>
         <h1 id="nt">{ct(lang, 'shareBig')}</h1>
         <p className="xhero-lead">{ct(lang, 'shareLead')}</p>
@@ -168,7 +168,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
           </div>
           {!chk.catalog ? <p style={{ margin: 0, fontSize: 13, color: 'var(--mute)' }}>{ct(lang, 'pendingHint')}</p> : null}
           {err ? <div className="msg msg-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{err}</div> : null}
-          <button className="btn btn-acc share-pub" disabled={!!busy || title.trim().length < 2}><i className="fa-solid fa-paper-plane" aria-hidden="true" />{busy === 'post' ? ct(lang, 'publishing') : ct(lang, 'publish')}</button>
+          <button className="btn btn-acc share-pub" disabled={!!busy || title.trim().length < 2}><i className="fa-solid fa-share-nodes" aria-hidden="true" />{busy === 'post' ? ct(lang, 'publishing') : ct(lang, 'publish')}</button>
         </form>
       ) : null}
     </div>

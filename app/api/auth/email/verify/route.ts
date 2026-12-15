@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { authCfg, hit, loginWith, providersOn } from '@/lib/server/auth';
 import { dbGet, rpc } from '@/lib/server/db';
 import { reqMeta, returnUrl } from '@/lib/server/auth-route';
-import { EMAIL_NEW_NAME, emailCodeHash, normEmail, originAllowed } from '@/lib/auth/core';
+import { EMAIL_NEW_NAME, EMAIL_NEW_NAMES, emailCodeHash, normEmail, originAllowed } from '@/lib/auth/core';
 
 export const dynamic = 'force-dynamic';
 const J = (b: object, status = 200) => Response.json(b, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   if (res.userId) {
     const u = await dbGet<{ display_name: string }[]>(`/rest/v1/cm_users?select=display_name&id=eq.${res.userId}`);
     const prefix = /^\/(ru|en)$/.test(String(b.prefix || '')) ? b.prefix : '';
-    if (u?.[0]?.display_name === EMAIL_NEW_NAME) next = `${prefix}/sozlamalar/?yangi=1`;
+    if (EMAIL_NEW_NAMES.includes(u?.[0]?.display_name || '')) next = `${prefix}/sozlamalar/?yangi=1`;
   }
   return J({ ok: true, next });
 }

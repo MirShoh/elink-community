@@ -2,7 +2,8 @@
 // Katalog (data.js + site_resources) yagona manba: resurs kaliti (lib/community/url.ts) bo'yicha topiladi, nusxalanmaydi.
 import 'server-only';
 import { headers } from 'next/headers';
-import { dbGet, dbRequest } from './db';
+import { cache } from 'react';
+import { dbGet, dbRequest, rpc } from './db';
 import { cleanQuery, feedScore } from '@/lib/community/pure';
 import { getCatalog, descFor } from './catalog';
 import { catName, type Lang } from '@/lib/i18n/core';
@@ -28,23 +29,34 @@ const enc = encodeURIComponent;
 export const PAGE = 20;
 
 // ── Katalog indeksi: resurs kaliti → resurs (katalog versiyasi o'zgarsa qayta quriladi) ──
-type Idx = { version: string; map: Map<string, { n: string; u: string; d?: string; cat: string; catTitle: string; logo: string; v: boolean }>; cats: { id: string; title: string; icon: string; count: number }[] };
+type Idx = { version: string; map: Map<string, { n: string; u: string; d?: string; cat: string; catTitle: string; logo: string; v: boolean }>; cats: { id: string; title: string; icon: string; count: number }[];
+  /** Bo'lim → undagi barcha resurs kalitlari (katalog tartibida; bitta sayt bir nechta bo'limda bo'lsa, har birida) */
+  byCat: Map<string, string[]>;
+  /** Katalogdagi jami yozuvlar — elink.uz ko'rsatadigan son bilan bir xil */
+  total: number };
 let IDX: Idx | null = null;
 async function catalogIndex(): Promise<Idx> {
   const st = await getCatalog();
   if (IDX && IDX.version === st.version) return IDX;
   const map: Idx['map'] = new Map();
   const cats: Idx['cats'] = [];
+  const byCat: Idx['byCat'] = new Map();
+  let total = 0;
   for (const c of st.data) {
     if (!c || !Array.isArray(c.items)) continue;
-    if (!['suggested', 'my_apps', 'favorites'].includes(c.id) && c.items.length) cats.push({ id: c.id, title: c.title, icon: c.icon, count: c.items.length });
+    total += c.items.length;
+    const keys: string[] = [];
+    for (const i of c.items) { const k = resourceKey(i.u); if (k && !keys.includes(k)) keys.push(k); }
+    byCat.set(c.id, keys);
+    // Bo'limdagi son = ro'yxatda ko'rinadigan resurslar soni (bir bo'limda takrorlangan havola bir marta)
+    if (!['suggested', 'my_apps', 'favorites'].includes(c.id) && keys.length) cats.push({ id: c.id, title: c.title, icon: c.icon, count: keys.length });
     for (const i of c.items) {
       const k = resourceKey(i.u);
       if (!k || map.has(k)) continue;
       map.set(k, { n: String(i.n || ''), u: String(i.u), d: i.d, cat: c.id, catTitle: c.title, logo: String(i.logoUrl || i.logo_url || ''), v: !!i.v });
     }
   }
-  IDX = { version: st.version, map, cats };
+  IDX = { version: st.version, map, cats, byCat, total };
   return IDX;
 }
 
@@ -137,6 +149,13 @@ export async function followCounts(userId: number) {
   return { followers: (a || []).length, following: (b || []).length };
 }
 
+/** A'zolar sahifasi: faol a'zolar, eng yangisi birinchi (kursor = oldingi sahifaning oxirgi created_at) */
+export async function membersPage(before?: string, limit = 48) {
+  let q = `/rest/v1/cm_users?select=id,username,display_name,avatar_url,created_at&status=eq.active&order=created_at.desc,id.desc&limit=${limit + 1}`;
+  if (before) q += '&created_at=lt.' + enc(before);
+  return (await dbGet<(Author & { created_at: string })[]>(q)) || [];
+}
+
 export async function newMembers(limit = 8) {
   return (await dbGet<Author[]>(`/rest/v1/cm_users?select=id,username,display_name,avatar_url&status=eq.active&order=created_at.desc&limit=${limit}`)) || [];
 }
@@ -161,13 +180,22 @@ export async function hotResources(lang: Lang, limit = 8) {
   return out;
 }
 
+/** Sonlar bazaning o'zida sanaladi (cm_stats, migratsiya 005); bitta so'rov ichida bir marta.
+ *  Funksiya hali yo'q bazada eski usulga (qatorlarni olib sanash) qaytadi. */
+const dbStats = cache(async (): Promise<{ members: number; posts: number; per_cat: Record<string, number> }> => {
+  const r = await rpc<{ members: number; posts: number; per_cat: Record<string, number> }>('cm_stats');
+  if (r && typeof r.members === 'number') return r;
+  const [u, p] = await Promise.all([
+    dbGet<{ id: number }[]>('/rest/v1/cm_users?select=id&status=eq.active&limit=100000'),
+    dbGet<{ category_id: string | null }[]>('/rest/v1/cm_posts?select=category_id&status=eq.published&limit=100000'),
+  ]);
+  const per: Record<string, number> = {};
+  for (const x of p || []) if (x.category_id) per[x.category_id] = (per[x.category_id] || 0) + 1;
+  return { members: (u || []).length, posts: (p || []).length, per_cat: per };
+});
+
 /** Bo'limlar bo'yicha post sonlari (Kashf qilish sahifasi) */
-export async function postsPerCategory(): Promise<Record<string, number>> {
-  const rows = await dbGet<{ category_id: string | null }[]>('/rest/v1/cm_posts?select=category_id&status=eq.published&limit=5000');
-  const out: Record<string, number> = {};
-  for (const r of rows || []) if (r.category_id) out[r.category_id] = (out[r.category_id] || 0) + 1;
-  return out;
-}
+export async function postsPerCategory(): Promise<Record<string, number>> { return (await dbStats()).per_cat; }
 
 /** Katalogda yo'q, lekin community'da bor resurs (moderatsiyadan o'tgan post orqali) */
 export async function refOf(key: string) {
@@ -209,25 +237,23 @@ export async function shareIdeas(lang: Lang, n = 6): Promise<CatalogHit[]> {
 
 /** Umumiy sonlar: a'zolar, chiqqan postlar, katalog resurslari */
 export async function communityStats() {
-  const [u, p, idx] = await Promise.all([
-    dbGet<{ id: number }[]>('/rest/v1/cm_users?select=id&status=eq.active&limit=100000'),
-    dbGet<{ id: number }[]>('/rest/v1/cm_posts?select=id&status=eq.published&limit=100000'),
-    catalogIndex(),
-  ]);
-  return { members: (u || []).length, posts: (p || []).length, resources: idx.map.size };
+  const [s, idx] = await Promise.all([dbStats(), catalogIndex()]);
+  return { members: s.members, posts: s.posts, resources: idx.total };
 }
 
-/** Katalogdagi resurslar soni (takrorlanmas manzillar) */
-export async function catalogSize() { return (await catalogIndex()).map.size; }
+/** Katalogdagi resurslar soni — elink.uz bosh sahifasidagi "N ta resurs" bilan bir xil hisob */
+export async function catalogSize() { return (await catalogIndex()).total; }
 
-/** Bo'limdagi resurslar (katalog tartibida, tekshirilganlari oldin) */
-export async function categoryResources(catId: string, lang: Lang, n = 8): Promise<CatalogHit[]> {
+/** Bo'limdagi resurslar (katalog tartibida, tekshirilganlari oldin). n berilmasa — hammasi */
+export async function categoryResources(catId: string, lang: Lang, n?: number): Promise<CatalogHit[]> {
   const idx = await catalogIndex();
-  const keys: string[] = [];
-  for (const [k, r] of idx.map) if (r.cat === catId) keys.push(k);
-  keys.sort((a, b) => Number(idx.map.get(b)!.v) - Number(idx.map.get(a)!.v));
+  const keys = [...(idx.byCat.get(catId) || [])];
+  keys.sort((a, b) => Number(!!idx.map.get(b)?.v) - Number(!!idx.map.get(a)?.v));
   const out: CatalogHit[] = [];
-  for (const k of keys.slice(0, n)) { const h = await catalogHit(k, lang); if (h) out.push(h); }
+  for (const k of n ? keys.slice(0, n) : keys) {
+    const h = await catalogHit(k, lang);
+    if (h) out.push(h.catId === catId ? h : { ...h, catId, catName: catName(catId, idx.cats.find(c => c.id === catId)?.title || h.catName, lang) });
+  }
   return out;
 }
 
@@ -349,6 +375,17 @@ export async function modReports() {
 export type ModLog = { id: number; action: string; target_type: string; target_id: number; note: string; created_at: string; moderator: Author | null };
 export async function modLog() {
   return (await dbGet<ModLog[]>(`/rest/v1/cm_moderation_log?select=id,action,target_type,target_id,note,created_at,moderator:cm_users!cm_moderation_log_moderator_id_fkey(${AU})&order=created_at.desc&limit=100`)) || [];
+}
+
+/** "Boshlang'ich postlar": bo'limdagi hali hech kim yozmagan resurslar (tekshirilganlari oldin) + bo'limdagi jami/yozilgan sonlar */
+export async function seedCandidates(catId: string, lang: Lang, n = 12) {
+  const [all, rows] = await Promise.all([
+    categoryResources(catId, lang),
+    dbGet<{ url_key: string }[]>('/rest/v1/cm_posts?select=url_key&status=in.(published,pending)&limit=20000'),
+  ]);
+  const used = new Set((rows || []).map(r => r.url_key));
+  const free = all.filter(h => !used.has(h.key));
+  return { items: free.slice(0, n), total: all.length, covered: all.length - free.length };
 }
 
 export async function modCounts() {

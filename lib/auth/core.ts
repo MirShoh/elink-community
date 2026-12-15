@@ -59,7 +59,9 @@ export function readGoogleIdToken(idToken: string, clientId: string, nowSec = Ma
 
 // ── Pochta bilan kirish ──
 /** Yangi pochta akkauntining vaqtinchalik ismi (foydalanuvchi sozlamalarda o'zgartiradi; pochtadan ism olinmaydi) */
-export const EMAIL_NEW_NAME = "Elink a'zosi";
+export const EMAIL_NEW_NAME = "eLink a'zosi";
+/** Avvalgi yozilishi: shu nom bilan yaratilgan akkauntlar ham "ism hali yozilmagan" deb hisoblanadi */
+export const EMAIL_NEW_NAMES = [EMAIL_NEW_NAME, "Elink a'zosi"];
 /** Pochta manzilini tekshirib kichik harfga keltiradi. Yaroqsiz bo'lsa '' */
 export function normEmail(raw: unknown): string {
   const s = String(raw || '').trim().toLowerCase();

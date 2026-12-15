@@ -49,7 +49,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
         ) : (
           <>
             <div className="card empty">
-              <span className="empty-ico" aria-hidden="true"><i className={tab === 'obunalar' ? 'fa-solid fa-user-group' : 'fa-regular fa-paper-plane'} /></span>
+              <span className="empty-ico" aria-hidden="true"><i className={tab === 'obunalar' ? 'fa-solid fa-user-group' : 'fa-solid fa-share-nodes'} /></span>
               <p>{empty}</p>
               {tab === 'obunalar' && !me
                 ? <a className="btn btn-ink" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/?tab=obunalar')}`}>{ct(lang, 'signIn')}</a>

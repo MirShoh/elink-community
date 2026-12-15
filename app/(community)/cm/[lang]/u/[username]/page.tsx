@@ -74,7 +74,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         {posts.length ? <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} v={v} />)}</div>
           : (
             <div className="card empty">
-              <span className="empty-ico" aria-hidden="true"><i className={tab ? 'fa-regular fa-bookmark' : 'fa-regular fa-paper-plane'} /></span>
+              <span className="empty-ico" aria-hidden="true"><i className={tab ? 'fa-regular fa-bookmark' : 'fa-solid fa-share-nodes'} /></span>
               <p>{tab ? ct(lang, 'noSaved') : ct(lang, 'noUserPosts')}</p>
               {own && !tab ? <a className="btn btn-acc" href={P + '/yangi/'}>{ct(lang, 'navNew')}</a> : null}
             </div>

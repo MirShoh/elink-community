@@ -1,17 +1,18 @@
-// Moderatsiya paneli (faqat moderator/admin): navbat, shikoyatlar, yashirilganlar, jurnal
+// Moderatsiya paneli (faqat moderator/admin): navbat, shikoyatlar, yashirilganlar, boshlang'ich postlar, jurnal
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
-import { hitsFor, isMod, modCounts, modHiddenComments, modHiddenPosts, modLog, modQueue, modReports } from '@/lib/server/community';
+import { catalogCategories, hitsFor, isMod, modCounts, seedCandidates, modHiddenComments, modHiddenPosts, modLog, modQueue, modReports } from '@/lib/server/community';
 import { ago, ct } from '@/lib/community/texts';
 import PostCard, { postHref, userHref } from '@/components/community/PostCard';
 import PageHead from '@/components/community/PageHead';
 import ModButtons from '@/components/community/ModButtons';
 import Avatar from '@/components/community/Avatar';
+import QuickPost from '@/components/community/QuickPost';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string }> };
-const TABS = ['navbat', 'shikoyatlar', 'yashirin', 'jurnal'] as const;
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; b?: string }> };
+const TABS = ['navbat', 'shikoyatlar', 'yashirin', 'boshlash', 'jurnal'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -24,7 +25,8 @@ export default async function ModerationPage({ params, searchParams }: Props) {
   const lang: Lang = isLang(l) ? l : 'uz';
   const me = await currentUser();
   if (!isMod(me)) notFound();
-  const t = (await searchParams).tab;
+  const sp = await searchParams;
+  const t = sp.tab;
   const tab = (TABS as readonly string[]).includes(String(t)) ? (t as typeof TABS[number]) : 'navbat';
   const P = PREFIX[lang];
   const base = P + '/moderatsiya/';
@@ -102,6 +104,24 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         ) : null}
       </>
     ) : <Empty icon="fa-eye-slash" text={ct(lang, 'modEmptyH')} />;
+  } else if (tab === 'boshlash') {
+    // Lenta bo'sh boshlanmasligi uchun: katalogdagi hali post yozilmagan resurslar haqida tez post
+    const cats = await catalogCategories(lang);
+    const cat = cats.find(c => c.id === sp.b) || cats[0];
+    const seed = cat ? await seedCandidates(cat.id, lang) : { items: [], total: 0, covered: 0 };
+    body = (
+      <>
+        <div className="card seed-intro">
+          <p>{ct(lang, 'seedLead')}</p>
+          <div className="seed-cats">
+            {cats.map(c => <a key={c.id} className={'chip' + (c.id === cat?.id ? ' chip-on' : '')} href={`${base}?tab=boshlash&b=${c.id}`}>{c.title}</a>)}
+          </div>
+          {cat ? <p className="seed-prog"><b>{cat.title}</b>: {ct(lang, 'seedProgress').replace('{a}', String(seed.covered)).replace('{b}', String(seed.total))}</p> : null}
+        </div>
+        {seed.items.length ? <div className="qp-g">{seed.items.map(r => <QuickPost key={r.key} lang={lang} r={{ key: r.key, name: r.name, url: r.url, logo: r.logo, desc: r.desc }} />)}</div>
+          : <Empty icon="fa-circle-check" text={ct(lang, 'seedAll')} />}
+      </>
+    );
   } else {
     const rows = await modLog();
     body = rows.length ? (
@@ -122,7 +142,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
 
   const label = (x: typeof TABS[number]) => x === 'navbat' ? `${ct(lang, 'modQueue')}${counts.queue ? ` (${counts.queue})` : ''}`
     : x === 'shikoyatlar' ? `${ct(lang, 'modReports')}${counts.reports ? ` (${counts.reports})` : ''}`
-    : x === 'yashirin' ? ct(lang, 'modHidden') : ct(lang, 'modLog');
+    : x === 'yashirin' ? ct(lang, 'modHidden') : x === 'boshlash' ? ct(lang, 'modSeed') : ct(lang, 'modLog');
 
   return (
     <main id="main" className="main main-wide">

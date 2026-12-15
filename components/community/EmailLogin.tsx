@@ -43,7 +43,7 @@ export default function EmailLogin({ lang, back, autoFocus }: { lang: Lang; back
 
   if (!sent) return (
     <form className="lg-mail" onSubmit={send}>
-      <label htmlFor="lg-email">{ct(lang, 'emailWith')}</label>
+      <label htmlFor="lg-email">{ct(lang, 'emailLabel')}</label>
       <div className="xhero-s lg-mail-row">
         <i className="fa-solid fa-envelope" aria-hidden="true" />
         <input id="lg-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} required maxLength={254}
