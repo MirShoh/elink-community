@@ -17,7 +17,7 @@ export type Item = {
   iosUrl?: string;
   _fromAdmin?: boolean;
   /** "Yangi" belgisi (lib/news.ts) */
-  nw?: import('./news').News;
+  nw?: unknown;
   /** /ru/, /en/ da asl o'zbekcha tavsif */
   _d0?: string;
   // Shaxsiy ro'yxat (my_apps) maydonlari

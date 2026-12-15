@@ -1,8 +1,7 @@
 // Katalogga bitta resurs qo'shish ("Takliflar" bo'limiga): o'zbekcha tavsif + ruscha/inglizcha tarjima.
-// Ikki joydan ishlatiladi: admin paneldagi taklifni tasdiqlash va Community moderatsiyasi. Chaqiruvchi ruxsatni o'zi tekshiradi.
-import { updateTag } from 'next/cache';
+// Community moderatsiyasidan ishlatiladi (tasdiqlash + katalogga qo'shish). Chaqiruvchi ruxsatni o'zi tekshiradi.
 import { dbRequest } from '@/lib/server/db';
-import { CATALOG_TAG, getCatalog } from '@/lib/server/catalog';
+import { getCatalog, refreshCatalog } from '@/lib/server/catalog';
 import { checkOne, publicUrl } from '@/lib/server/site-check';
 
 /** Matn tilini Google o'zi aniqlaydi (sl=auto); javob: tarjima va aniqlangan til */
@@ -74,6 +73,6 @@ export async function addSuggestedResource(input: { name: string; url: string; d
   const ins = await dbRequest('/rest/v1/site_resources', { method: 'POST', body: JSON.stringify(row), prefer: 'return=minimal' });
   if (ins.status >= 300) return { ok: false, error: 'Baza xatosi: ' + ins.body.slice(0, 160) };
   await dbRequest(`/rest/v1/deleted_resources?name=ilike.${encodeURIComponent(name.replace(/[*%_]/g, ''))}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => null);
-  updateTag(CATALOG_TAG);
+  await refreshCatalog();
   return { ok: true, name, d };
 }

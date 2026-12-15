@@ -1,0 +1,19 @@
+# Maxfiy kalitlar
+.env
+.env.*
+
+node_modules/
+package-lock.json
+
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+.next/
+.next-*/
+out/
+*.tsbuildinfo
+next-env.d.ts
+AGENTS.md
