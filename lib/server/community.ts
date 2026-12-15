@@ -9,7 +9,7 @@ import { catName, type Lang } from '@/lib/i18n/core';
 import { resourceKey } from '@/lib/community/url';
 import type { SessionUser } from './auth';
 
-export type Author = { id: number; username: string; display_name: string; avatar_url: string | null };
+export type Author = { id: number; username: string; display_name: string; avatar_url: string | null; status?: string };
 export type Post = {
   id: number; user_id: number; url_key: string; url: string; title: string; body: string;
   category_id: string | null; tags: string[]; status: 'pending' | 'published' | 'hidden' | 'removed';
@@ -20,7 +20,10 @@ export type Post = {
 export type CatalogHit = { key: string; name: string; url: string; desc: string; catId: string; catName: string; logo: string };
 export type Profile = Author & { bio: string; role: string; created_at: string; status: string };
 
-const POST_SEL = 'id,user_id,url_key,url,title,body,category_id,tags,status,like_count,comment_count,created_at,published_at,meta,user:cm_users!cm_posts_user_id_fkey(id,username,display_name,avatar_url)';
+const POST_COLS = 'id,user_id,url_key,url,title,body,category_id,tags,status,like_count,comment_count,created_at,published_at,meta';
+const POST_SEL = POST_COLS + ',user:cm_users!cm_posts_user_id_fkey(id,username,display_name,avatar_url,status)';
+// Oddiy ro'yxatlar: faqat faol (ban qilinmagan) mualliflarning postlari — !inner + user.status filtri bazaning o'zida
+const POST_SEL_ACTIVE = POST_COLS + ',user:cm_users!cm_posts_user_id_fkey!inner(id,username,display_name,avatar_url,status)';
 const enc = encodeURIComponent;
 export const PAGE = 20;
 
@@ -60,9 +63,10 @@ export async function catalogCategories(lang: Lang) {
 }
 
 // ── Postlar ──
-async function list(q: string): Promise<Post[]> {
+/** Postlar ro'yxati. all=true (moderatsiya) — ban qilinganlarniki ham; aks holda faqat faol mualliflar */
+async function list(q: string, all = false): Promise<Post[]> {
   try {
-    const r = await dbRequest('/rest/v1/cm_posts?select=' + POST_SEL + '&' + q);
+    const r = await dbRequest('/rest/v1/cm_posts?select=' + (all ? POST_SEL : POST_SEL_ACTIVE + '&user.status=eq.active') + '&' + q);
     if (r.status >= 300) { console.warn('[cm] posts', r.status, r.body.slice(0, 200)); return []; }
     return JSON.parse(r.body) as Post[];
   } catch (e) { console.warn('[cm] posts:', (e as Error).message); return []; }
@@ -115,7 +119,8 @@ export function resourcePosts(key: string) {
 /** Profil postlari; o'z profilida moderatsiyadagilari ham ko'rinadi */
 export function userPosts(userId: number, own: boolean) {
   const st = own ? 'status=in.(published,pending)' : 'status=eq.published';
-  return list(`${st}&user_id=eq.${userId}&order=created_at.desc&limit=50`);
+  // Ban qilingan profilni sahifaning o'zi faqat moderatorga ochadi — shuning uchun bu yerda filtr yo'q
+  return list(`${st}&user_id=eq.${userId}&order=created_at.desc&limit=50`, true);
 }
 
 export async function userByName(username: string): Promise<Profile | null> {
@@ -241,13 +246,13 @@ export async function viewerState(me: SessionUser | null, postIds: number[]): Pr
 
 export async function postById(id: number): Promise<Post | null> {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const r = await list(`id=eq.${id}&limit=1`);
+  const r = await list(`id=eq.${id}&limit=1`, true);   // muallif holati sahifada tekshiriladi (moderator ko'radi)
   return r[0] || null;
 }
 
 export type Comment = { id: number; post_id: number; parent_id: number | null; body: string; status: string; created_at: string; user: Author };
 export async function commentsOf(postId: number): Promise<Comment[]> {
-  return (await dbGet<Comment[]>(`/rest/v1/cm_comments?select=id,post_id,parent_id,body,status,created_at,user:cm_users!cm_comments_user_id_fkey(id,username,display_name,avatar_url)&post_id=eq.${postId}&status=eq.published&order=created_at.asc&limit=500`)) || [];
+  return (await dbGet<Comment[]>(`/rest/v1/cm_comments?select=id,post_id,parent_id,body,status,created_at,user:cm_users!cm_comments_user_id_fkey!inner(id,username,display_name,avatar_url)&user.status=eq.active&post_id=eq.${postId}&status=eq.published&order=created_at.asc&limit=500`)) || [];
 }
 
 export async function isFollowing(me: SessionUser | null, userId: number) {
@@ -312,8 +317,8 @@ export async function cardViewer(me: SessionUser | null, posts: Post[]) {
 
 export const isMod = (me: SessionUser | null) => !!me && (me.role === 'moderator' || me.role === 'admin');
 
-export async function modQueue() { return list('status=eq.pending&order=created_at.asc&limit=100'); }
-export async function modHiddenPosts() { return list('status=eq.hidden&order=updated_at.desc&limit=50'); }
+export async function modQueue() { return list('status=eq.pending&order=created_at.asc&limit=100', true); }
+export async function modHiddenPosts() { return list('status=eq.hidden&order=updated_at.desc&limit=50', true); }
 
 const AU = 'id,username,display_name,avatar_url';
 export type ModComment = { id: number; post_id: number; body: string; status: string; created_at: string; user: Author };

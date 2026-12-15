@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, username } = await params;
   const l: Lang = isLang(lang) ? lang : 'uz';
   const u = await userByName(username);
-  return { title: u ? `${u.display_name} (@${u.username}) — ${ct(l, 'brand')}` : ct(l, 'notFound') };
+  if (u && u.status === 'banned') return { title: ct(l, 'notFound'), robots: 'noindex' };   // ban qilingan profil nomi ochiq ko'rinmaydi
+  return { title: u ?`${u.display_name} (@${u.username}) — ${ct(l, 'brand')}` : ct(l, 'notFound') };
 }
 
 export default async function ProfilePage({ params, searchParams }: Props) {

@@ -15,6 +15,7 @@ type Props = { params: Promise<{ lang: string; id: string }> };
 async function load(id: string, meId: number | null, mod = false) {
   const p = await postById(Number(id));
   if (!p) return null;
+  if (p.user?.status === 'banned' && !mod) return null;   // ban qilingan muallifning postlari faqat moderatorga
   if (p.status !== 'published' && !(p.status === 'pending' && p.user_id === meId) && !mod) return null;
   return p;
 }
@@ -22,8 +23,10 @@ async function load(id: string, meId: number | null, mod = false) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, id } = await params;
   const l: Lang = isLang(lang) ? lang : 'uz';
-  const p = await postById(Number(id));
-  if (!p) return { title: ct(l, 'notFound') };
+  // Sahifaning o'zi bilan bir xil ruxsat: yashirin/rad etilgan postning nomi begonaga ko'rinmaydi
+  const me = await currentUser();
+  const p = await load(id, me?.id ?? null, isMod(me));
+  if (!p) return { title: ct(l, 'notFound'), robots: 'noindex' };
   if (p.status !== 'published') return { title: `${p.title} — ${ct(l, 'brand')}`, robots: 'noindex' };
   return { title: `${p.title} — ${ct(l, 'brand')}`, description: (p.body || p.meta?.site_desc || '').slice(0, 160) || undefined };
 }

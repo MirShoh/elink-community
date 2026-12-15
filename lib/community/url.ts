@@ -16,15 +16,39 @@ export function cleanUrl(input: unknown): string {
   return x.toString();
 }
 
-/** Resurs kaliti: "kun.uz", "t.me/elinkuz". Yaroqsiz manzil — ''. */
+/**
+ * Manzil so'rov qismida (?…) resursning o'zini aniqlaydigan saytlar: shu parametrlar kalitda qoladi.
+ * Aks holda Play Market'dagi hamma ilovalar yoki YouTube'dagi hamma videolar bitta resurs bo'lib qolardi.
+ */
+const KEY_PARAMS: Record<string, string[]> = {
+  'youtube.com/watch': ['v'],
+  'm.youtube.com/watch': ['v'],
+  'youtube.com/playlist': ['list'],
+  'play.google.com/store/apps/details': ['id'],
+  'play.google.com/store/apps/dev': ['id'],
+  'marketplace.visualstudio.com/items': ['itemName'],
+};
+
+/** Yo'lni o'qiladigan ko'rinishga (%D0%B0 → а); buzuq %-ketma-ketlik bo'lsa — o'zgarishsiz */
+function safeDecode(s: string): string {
+  try { return decodeURI(s); } catch { return s; }
+}
+
+/** Resurs kaliti: "kun.uz", "t.me/elinkuz", "youtube.com/watch?v=abc". Yaroqsiz manzil — ''. */
 export function resourceKey(input: unknown): string {
   const u = cleanUrl(input);
   if (!u) return '';
   const x = new URL(u);
   const host = x.hostname.toLowerCase().replace(/^www\./, '');
-  let path = decodeURI(x.pathname).replace(/\/+$/, '');
+  let path = safeDecode(x.pathname).replace(/\/+$/, '');
   if (path === '/') path = '';
-  return (host + path).slice(0, 500);
+  let key = host + path;
+  const keep = KEY_PARAMS[key];
+  if (keep) {
+    const q = keep.filter(p => x.searchParams.get(p)).map(p => `${p}=${x.searchParams.get(p)}`);
+    if (q.length) key += '?' + q.join('&');
+  }
+  return key.slice(0, 500);
 }
 
 /** Saytning domeni (ko'rsatish uchun) */

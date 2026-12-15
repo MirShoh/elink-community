@@ -56,6 +56,10 @@ select pg_temp.fails($q$insert into cm_posts(user_id,url_key,url,title,status) s
 select pg_temp.fails($q$insert into cm_posts(user_id,url_key,url,title) select a,'yoq.example','https://yoq.example/','Sarlavha' from t_ids$q$, '23503', 'resurs yozuvisiz post');
 insert into cm_posts(user_id, url_key, url, title, status, published_at) select a, 'zz-test.example/a', 'https://zz-test.example/a', 'ZZ post', 'published', now() from t_ids;
 insert into t_p select id from cm_posts where title = 'ZZ post';
+-- 004: bir odam bitta resursga ikkinchi (chiqqan/kutilayotgan) post yoza olmaydi; yashirilgani hisobga kirmaydi
+select pg_temp.fails($q$insert into cm_posts(user_id,url_key,url,title) select a,'zz-test.example/a','https://zz-test.example/a','ZZ ikkinchi' from t_ids$q$, '23505', 'bir resursga ikki post');
+insert into cm_posts(user_id, url_key, url, title, status) select a, 'zz-test.example/a', 'https://zz-test.example/a', 'ZZ eski', 'hidden' from t_ids;
+delete from cm_posts where title = 'ZZ eski';
 
 -- ── Hisoblagichlar (triggerlar) ──
 insert into cm_likes(user_id, post_id) select a, (select id from t_p) from t_ids union all select b, (select id from t_p) from t_ids;

@@ -86,6 +86,8 @@ export async function cmCreatePost(input: NewPost): Promise<PostResult> {
       status, published_at: status === 'published' ? new Date().toISOString() : null,
     }),
   });
+  // Bir vaqtda ikki marta yuborilsa ikkinchisini bazadagi unique indeks (004) to'xtatadi
+  if (r.status === 409 || /23505/.test(r.body)) return { ok: false, error: 'eDup' };
   if (r.status >= 300) { console.warn('[cm] post', r.status, r.body.slice(0, 200)); return { ok: false, error: 'eServer' }; }
   const id = (JSON.parse(r.body) as { id: number }[])[0]?.id;
   return { ok: true, id, status, key };
