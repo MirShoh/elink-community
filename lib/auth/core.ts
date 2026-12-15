@@ -7,7 +7,7 @@ export const sha256hex = (s: string) => crypto.createHash('sha256').update(s).di
 export const newToken = () => crypto.randomBytes(32).toString('base64url');
 export const isToken = (t: unknown): t is string => typeof t === 'string' && /^[A-Za-z0-9_-]{43}$/.test(t);
 
-const safeEq = (a: string, b: string) => {
+export const safeEq = (a: string, b: string) => {
   const x = Buffer.from(a), y = Buffer.from(b);
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 };

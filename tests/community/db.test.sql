@@ -93,6 +93,17 @@ select pg_temp.ok((select count(*) from cm_sessions where token_hash = repeat('f
 select pg_temp.ok((cm_stats() ->> 'members')::int = (select count(*) from cm_users where status = 'active'), 'cm_stats a''zolar soni');
 select pg_temp.ok(jsonb_typeof(cm_stats() -> 'per_cat') = 'object', 'cm_stats bo''limlar');
 
+-- ── 006: Telegram bot orqali kirish ──
+select cm_tg_start(repeat('1',64), 300);
+select pg_temp.ok((cm_tg_take(repeat('1',64)) ->> 'wait')::boolean, 'tg: tasdiqlanmagan kod kutadi');
+select pg_temp.ok(cm_tg_confirm(repeat('1',64), '777', 'Ali', 'ali') = 'ok', 'tg: START tasdiqladi');
+select pg_temp.ok(cm_tg_confirm(repeat('1',64), '888', 'Bek', 'bek') = 'used', 'tg: ikkinchi START qabul qilinmaydi');
+select pg_temp.ok(cm_tg_take(repeat('1',64)) ->> 'id' = '777', 'tg: brauzer ma''lumotni oldi');
+select pg_temp.ok((cm_tg_take(repeat('1',64)) ->> 'expired')::boolean, 'tg: kod bir martalik');
+insert into cm_tg_logins(token_hash, expires_at) values (repeat('2',64), now() - interval '1 minute');
+select pg_temp.ok(cm_tg_confirm(repeat('2',64), '777', 'Ali', 'ali') = 'expired', 'tg: muddati o''tgan kod');
+select pg_temp.ok(cm_tg_confirm(repeat('3',64), '777', 'Ali', 'ali') = 'expired', 'tg: noma''lum kod');
+
 -- ── O'chirish zanjiri: akkaunt o'chsa — postlari, like'lari, sessiyalari ham ──
 delete from cm_users where username = 'zz_test';
 select pg_temp.ok((select count(*) from cm_posts where title = 'ZZ post') = 0, 'post o''chdi');
@@ -108,6 +119,8 @@ select pg_temp.fails('select count(*) from cm_sessions', '42501|42P01|42883', 'a
 select pg_temp.fails($q$select cm_session_user(repeat('a',64), 30)$q$, '42501|42P01|42883', 'anon cm_session_user chaqira olmaydi');
 select pg_temp.fails($q$select cm_hit('x', 60, 1)$q$, '42501|42P01|42883', 'anon cm_hit chaqira olmaydi');
 select pg_temp.fails('select cm_stats()', '42501|42P01|42883', 'anon cm_stats chaqira olmaydi');
+select pg_temp.fails($q$select cm_tg_confirm(repeat('1',64),'1','x','x')$q$, '42501|42P01|42883', 'anon cm_tg_confirm chaqira olmaydi');
+select pg_temp.fails('select count(*) from cm_tg_logins', '42501|42P01|42883', 'anon cm_tg_logins o''qiy olmaydi');
 select pg_temp.fails('select cm_cleanup()', '42501|42P01|42883', 'anon cm_cleanup chaqira olmaydi');
 reset role;
 set local role authenticated;

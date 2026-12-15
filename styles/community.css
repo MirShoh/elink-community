@@ -835,3 +835,8 @@ a.xstat:hover::after { color: var(--acc); opacity: 1; }
 .lg-tgi { width: 24px; height: 24px; flex: none; }
 .lg-tgw small { display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: .85; padding-left: 4px; }
 .lg-tgw small.lg-tgerr { opacity: 1; color: #fff; background: rgba(220, 38, 38, .35); padding: 8px 10px; border-radius: 12px; }
+/* Telegram: START kutilayotgan holat */
+.lg-tgwait { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3); }
+.lg-tgsteps b { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.lg-tgsteps ol { margin: 8px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.55; opacity: .92; }
+.lg-tglink { align-self: center; border: 0; background: none; color: #fff; opacity: .8; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }
