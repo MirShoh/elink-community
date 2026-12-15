@@ -1,4 +1,5 @@
 // Lenta: Siz uchun / Obunalar / Eng yangi
+import { interestsOf } from '@/lib/server/owners';
 import type { Metadata } from 'next';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
@@ -33,7 +34,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
   else if (tab === 'obunalar') posts = me ? await followingPosts(me.id, before) : [];
   else posts = await latestPosts({ before });
   if (tab && posts.length > PAGE) { posts = posts.slice(0, PAGE); next = posts[posts.length - 1].published_at || ''; }
-  const [hits, v] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts)]);
+  const [hits, v, ints] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts), me && tab === '' ? interestsOf(me.id) : Promise.resolve(['-'])]);
 
   const tabs: [string, string, string][] = [['', ct(lang, 'tabForYou'), 'fa-wand-magic-sparkles'], ['obunalar', ct(lang, 'tabFollowing'), 'fa-user-group'], ['yangi', ct(lang, 'tabLatest'), 'fa-bolt']];
   const empty = tab === 'obunalar' ? (me ? ct(lang, 'emptyFollowing') : ct(lang, 'followingSignIn')) : ct(lang, 'emptyFeed');
@@ -44,6 +45,9 @@ export default async function FeedPage({ params, searchParams }: Props) {
         <nav className="tabs" aria-label={ct(lang, 'feedTitle')}>
           {tabs.map(([k, label, ico]) => <a key={k} href={k ? `${P}/?tab=${k}` : P + '/'} aria-current={k === tab ? 'page' : undefined}><i className={'fa-solid ' + ico} aria-hidden="true" />{label}</a>)}
         </nav>
+        {me && tab === '' && !ints.length ? (
+          <a className="int-banner fade" href={`${P}/sozlamalar/#qiziqish`}><i className="fa-solid fa-heart" aria-hidden="true" /><span>{ct(lang, 'intBanner')}</span><b>{ct(lang, 'intPick')} <i className="fa-solid fa-arrow-right" aria-hidden="true" /></b></a>
+        ) : null}
         {posts.length ? (
           <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} v={v} />)}</div>
         ) : (

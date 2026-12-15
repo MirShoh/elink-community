@@ -83,6 +83,20 @@ function getOnce(x: URL): Promise<Got | null> {
 
 const unent = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 
+/** Sahifaning HTML'i (yo'naltirishlar bilan, xavfsiz yo'l bilan; 120 KB gacha). Ochilmasa null */
+export async function pageHtml(url: string): Promise<{ html: string; final: string } | null> {
+  let cur = url;
+  for (let hop = 0; hop < 4; hop++) {
+    const x = await publicUrl(cur);
+    if (!x) return null;
+    const r = await getOnce(x);
+    if (!r) return null;
+    if (r.status >= 300 && r.status < 400 && r.location) { try { cur = new URL(r.location, x).toString(); } catch { return null; } continue; }
+    return r.status > 0 && r.status < 400 ? { html: r.html, final: x.toString() } : null;
+  }
+  return null;
+}
+
 export type SiteCheck = { ok: boolean; status: number; title: string; desc: string; final: string };
 export async function checkOne(url: string): Promise<SiteCheck> {
   const bad = { ok: false, status: 0, title: '', desc: '', final: '' };

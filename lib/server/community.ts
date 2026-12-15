@@ -9,6 +9,7 @@ import { getCatalog, descFor } from './catalog';
 import { catName, type Lang } from '@/lib/i18n/core';
 import { resourceKey } from '@/lib/community/url';
 import type { SessionUser } from './auth';
+import { officialPairs } from './owners';
 
 export type Author = { id: number; username: string; display_name: string; avatar_url: string | null; status?: string };
 export type Post = {
@@ -107,17 +108,19 @@ export async function followingPosts(userId: number, before?: string) {
 
 /**
  * "Siz uchun": oddiy, tushunarli formula (ML yo'q). Oxirgi 30 kundagi postlar baholanadi:
- *   (1 + 2·like + 3·izoh) / (soat + 2)^1.3  × 1.6 obuna bo'lgan muallif  × 1.3 o'zingiz qiziqqan bo'lim.
+ *   (1 + 2·like + 3·izoh) / (soat + 2)^1.3  × 1.6 obuna bo'lgan muallif  × qiziqqan bo'lim (pure.ts feedScore).
  */
 export async function forYouPosts(me: SessionUser | null) {
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
-  const [posts, follow, mine] = await Promise.all([
+  const [posts, follow, mine, ints] = await Promise.all([
     list(`status=eq.published&published_at=gte.${enc(since)}&order=published_at.desc&limit=200`),
     me ? followingIds(me.id) : Promise.resolve([] as number[]),
     me ? dbGet<{ category_id: string | null }[]>(`/rest/v1/cm_posts?select=category_id&user_id=eq.${me.id}&limit=100`) : Promise.resolve(null),
+    me ? dbGet<{ interests: string[] }[]>(`/rest/v1/cm_users?select=interests&id=eq.${me.id}&limit=1`) : Promise.resolve(null),
   ]);
   const fset = new Set(follow);
-  const cset = new Set((mine || []).map(x => x.category_id).filter(Boolean));
+  // Qiziqqan bo'limlar: o'zi tanlaganlari (sozlamalar) + o'zi post yozgan bo'limlar
+  const cset = new Set([...((ints && ints[0]?.interests) || []), ...(mine || []).map(x => x.category_id).filter(Boolean)]);
   const now = Date.now();
   const score = (p: Post) => feedScore(p, now, fset.has(p.user_id), !!p.category_id && cset.has(p.category_id));
   const out = posts.filter(p => !me || p.user_id !== me.id || posts.length < 10);
@@ -335,8 +338,8 @@ export async function search(qRaw: string, lang: Lang) {
 
 /** Post kartalari uchun: kirganmi, qaysilarini yoqtirgan/saqlagan */
 export async function cardViewer(me: SessionUser | null, posts: Post[]) {
-  const v = await viewerState(me, posts.map(p => p.id));
-  return { signedIn: !!me, uid: me?.id ?? 0, ...v };
+  const [v, off] = await Promise.all([viewerState(me, posts.map(p => p.id)), officialPairs(posts)]);
+  return { signedIn: !!me, uid: me?.id ?? 0, ...v, off };
 }
 
 // ── 5-bosqich: moderatsiya paneli uchun o'qish ──

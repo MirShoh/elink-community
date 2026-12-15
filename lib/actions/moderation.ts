@@ -1,6 +1,7 @@
 'use server';
 // Elink Community moderatsiyasi. Faqat role = moderator | admin. Har amal cm_moderation_log'ga yoziladi.
 // Shikoyat yuborish (cmReport) — har qanday kirgan foydalanuvchi uchun.
+import { tgNotify } from '@/lib/server/tg-notify';
 import { currentUser, hit, type SessionUser } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
 import { catalogHit } from '@/lib/server/community';
@@ -54,10 +55,12 @@ export async function modPost(id: number, action: 'approve' | 'approve_catalog' 
     }
     if ((await patch(`/rest/v1/cm_posts?id=eq.${id}&status=eq.pending`, { status: 'published', published_at: now, updated_at: now })) !== 1) return { ok: false, error: 'eServer' };
     await dbRequest('/rest/v1/cm_notifications', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ user_id: p.user_id, actor_id: null, kind: 'post_published', post_id: id }) });
+    void tgNotify(p.user_id, 'post_published', { postId: id, postTitle: p.title });
   } else if (action === 'reject') {
     if (p.status !== 'pending') return { ok: false, error: 'mState' };
     if ((await patch(`/rest/v1/cm_posts?id=eq.${id}&status=eq.pending`, { status: 'removed', updated_at: now, meta: { ...(p.meta || {}), reject_note: note } })) !== 1) return { ok: false, error: 'eServer' };
     await dbRequest('/rest/v1/cm_notifications', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ user_id: p.user_id, actor_id: null, kind: 'post_rejected', post_id: id }) });
+    void tgNotify(p.user_id, 'post_rejected', { postTitle: p.title, text: note });
   } else if (action === 'hide') {
     if ((await patch(`/rest/v1/cm_posts?id=eq.${id}&status=eq.published`, { status: 'hidden', updated_at: now })) !== 1) return { ok: false, error: 'mState' };
   } else if (action === 'restore') {

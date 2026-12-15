@@ -46,7 +46,7 @@ function Form({ lang, postId, parentId, me, onDone, autoFocus }: { lang: Lang; p
   );
 }
 
-function Item({ c, lang, me, postId, replies, onReply, replyTo }: { c: Comment; lang: Lang; me: Me; postId: number; replies?: Comment[]; onReply: (id: number | null) => void; replyTo: number | null }) {
+function Item({ c, lang, me, postId, replies, onReply, replyTo, owners }: { c: Comment; lang: Lang; me: Me; postId: number; replies?: Comment[]; onReply: (id: number | null) => void; replyTo: number | null; owners: number[] }) {
   const router = useRouter();
   const [, start] = useTransition();
   const [gone, setGone] = useState(false);
@@ -61,7 +61,7 @@ function Item({ c, lang, me, postId, replies, onReply, replyTo }: { c: Comment; 
     <div className="cm" id={`c${c.id}`}>
       <a href={`${P}/u/${c.user.username}/`} aria-label={c.user.display_name}><Avatar name={c.user.display_name} src={c.user.avatar_url} size={36} /></a>
       <div className="cm-b">
-        <div className="cm-top"><a href={`${P}/u/${c.user.username}/`}><b>{c.user.display_name}</b></a><span>@{c.user.username}</span><span>·</span><time dateTime={c.created_at}>{ago(lang, c.created_at)}</time></div>
+        <div className="cm-top"><a href={`${P}/u/${c.user.username}/`}><b>{c.user.display_name}</b></a>{owners.includes(c.user.id) ? <span className="chip chip-off chip-xs"><i className="fa-solid fa-certificate" aria-hidden="true" />{ct(lang, 'ownerLabel')}</span> : null}<span>@{c.user.username}</span><span>·</span><time dateTime={c.created_at}>{ago(lang, c.created_at)}</time></div>
         <p className="cm-t">{c.body}</p>
         <div className="cm-acts">
           {me && !c.parent_id ? <button type="button" onClick={() => onReply(replyTo === c.id ? null : c.id)}>{ct(lang, 'reply')}</button> : null}
@@ -71,7 +71,7 @@ function Item({ c, lang, me, postId, replies, onReply, replyTo }: { c: Comment; 
         {me?.mod && me.id !== c.user.id ? <div style={{ marginTop: 6 }}><ModButtons lang={lang} kind="comment" id={c.id} acts={['hide']} /></div> : null}
         {replies?.length || replyTo === c.id ? (
           <div className="cm-replies">
-            {replies?.map(r => <Item key={r.id} c={r} lang={lang} me={me} postId={postId} onReply={onReply} replyTo={replyTo} />)}
+            {replies?.map(r => <Item key={r.id} c={r} lang={lang} me={me} postId={postId} onReply={onReply} replyTo={replyTo} owners={owners} />)}
             {me && replyTo === c.id ? <Form lang={lang} postId={postId} parentId={c.id} me={me} onDone={() => onReply(null)} autoFocus /> : null}
           </div>
         ) : null}
@@ -80,7 +80,7 @@ function Item({ c, lang, me, postId, replies, onReply, replyTo }: { c: Comment; 
   );
 }
 
-export default function Comments({ lang, postId, comments, me, loginHref }: { lang: Lang; postId: number; comments: Comment[]; me: Me; loginHref: string }) {
+export default function Comments({ lang, postId, comments, me, loginHref, owners = [] }: { lang: Lang; postId: number; comments: Comment[]; me: Me; loginHref: string; owners?: number[] }) {
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const top = comments.filter(c => !c.parent_id);
   const kids = (id: number) => comments.filter(c => c.parent_id === id);
@@ -90,7 +90,7 @@ export default function Comments({ lang, postId, comments, me, loginHref }: { la
       {me ? <Form lang={lang} postId={postId} me={me} />
         : <a className="btn btn-ink btn-sm" href={loginHref}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'signInToComment')}</a>}
       <div style={{ marginTop: 10 }}>
-        {top.length ? top.map(c => <Item key={c.id} c={c} lang={lang} me={me} postId={postId} replies={kids(c.id)} onReply={setReplyTo} replyTo={replyTo} />)
+        {top.length ? top.map(c => <Item key={c.id} c={c} lang={lang} me={me} postId={postId} replies={kids(c.id)} onReply={setReplyTo} replyTo={replyTo} owners={owners} />)
           : <p style={{ color: 'var(--mute)', margin: '14px 0 0' }}>{ct(lang, 'noComments')}</p>}
       </div>
     </section>

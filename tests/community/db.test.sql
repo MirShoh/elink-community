@@ -104,6 +104,22 @@ insert into cm_tg_logins(token_hash, expires_at) values (repeat('2',64), now() -
 select pg_temp.ok(cm_tg_confirm(repeat('2',64), '777', 'Ali', 'ali') = 'expired', 'tg: muddati o''tgan kod');
 select pg_temp.ok(cm_tg_confirm(repeat('3',64), '777', 'Ali', 'ali') = 'expired', 'tg: noma''lum kod');
 
+-- ── 007: Telegram bildirishnoma sozlamasi ──
+select pg_temp.ok((select tg_notify from cm_users where username = 'zz_test'), 'tg_notify standart: yoqilgan');
+
+-- ── 008: egalik, tuzatish, qiziqishlar ──
+insert into cm_resource_refs(url_key, name, in_catalog) values ('zz-test-owner.uz', 'ZZ', true) on conflict do nothing;
+insert into cm_resource_owners(url_key, user_id, code) select 'zz-test-owner.uz', a, 'abcdef0123456789abcd' from t_ids;
+select pg_temp.fails($q$insert into cm_resource_owners(url_key, user_id, code) select 'zz-test-owner.uz', a, 'abcdef0123456789abcd' from t_ids$q$, '23505', 'bitta resursga bitta so''rov');
+select pg_temp.fails($q$insert into cm_resource_owners(url_key, user_id, code) select 'zz-test-owner.uz', b, 'XYZ' from t_ids$q$, '23514', 'egalik kodi shakli');
+select pg_temp.fails($q$update cm_resource_owners set status = 'boss' where url_key = 'zz-test-owner.uz'$q$, '23514', 'noma''lum egalik holati');
+select pg_temp.fails($q$insert into cm_fix_requests(url_key, user_id, kind) select 'zz-test-owner.uz', a, 'hack' from t_ids$q$, '23514', 'noma''lum tuzatish turi');
+insert into cm_fix_requests(url_key, user_id, kind, note) select 'zz-test-owner.uz', a, 'name', 'ZZ' from t_ids;
+select pg_temp.fails($q$update cm_users set interests = array['a','b','c','d','e','f','g','h','i','j','k','l','m'] where username = 'zz_test'$q$, '23514', 'qiziqishlar 12 tadan ko''p emas');
+select pg_temp.fails($q$insert into cm_moderation_log(moderator_id, action, target_type, target_id) select a, 'x', 'hack', 1 from t_ids$q$, '23514', 'jurnal: noma''lum nishon');
+insert into cm_moderation_log(moderator_id, action, target_type, target_id) select a, 'owner_approve', 'owner', 1 from t_ids;
+select pg_temp.ok(true, 'jurnal: owner nishoni qabul qilinadi');
+
 -- ── O'chirish zanjiri: akkaunt o'chsa — postlari, like'lari, sessiyalari ham ──
 delete from cm_users where username = 'zz_test';
 select pg_temp.ok((select count(*) from cm_posts where title = 'ZZ post') = 0, 'post o''chdi');
@@ -121,6 +137,8 @@ select pg_temp.fails($q$select cm_hit('x', 60, 1)$q$, '42501|42P01|42883', 'anon
 select pg_temp.fails('select cm_stats()', '42501|42P01|42883', 'anon cm_stats chaqira olmaydi');
 select pg_temp.fails($q$select cm_tg_confirm(repeat('1',64),'1','x','x')$q$, '42501|42P01|42883', 'anon cm_tg_confirm chaqira olmaydi');
 select pg_temp.fails('select count(*) from cm_tg_logins', '42501|42P01|42883', 'anon cm_tg_logins o''qiy olmaydi');
+select pg_temp.fails('select count(*) from cm_resource_owners', '42501|42P01|42883', 'anon cm_resource_owners o''qiy olmaydi');
+select pg_temp.fails('select count(*) from cm_fix_requests', '42501|42P01|42883', 'anon cm_fix_requests o''qiy olmaydi');
 select pg_temp.fails('select cm_cleanup()', '42501|42P01|42883', 'anon cm_cleanup chaqira olmaydi');
 reset role;
 set local role authenticated;

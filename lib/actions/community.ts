@@ -5,6 +5,7 @@ import { currentUser, hit } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
 import { catalogCategories, catalogHit, isMod, type CatalogHit } from '@/lib/server/community';
 import { checkOne } from '@/lib/server/site-check';
+import { tgNotify } from '@/lib/server/tg-notify';
 import { cleanUrl, resourceKey } from '@/lib/community/url';
 import { cleanText, parseTags } from '@/lib/community/pure';
 import { isLang, norm, type Lang } from '@/lib/i18n/core';
@@ -112,7 +113,7 @@ type Toggle = { ok: boolean; error?: CmKey; on?: boolean; count?: number };
 
 async function publishedPost(id: number) {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const r = await dbGet<{ id: number; user_id: number; like_count: number; bookmark_count: number }[]>(`/rest/v1/cm_posts?select=id,user_id,like_count,bookmark_count&id=eq.${id}&status=eq.published&limit=1`);
+  const r = await dbGet<{ id: number; user_id: number; title: string; like_count: number; bookmark_count: number }[]>(`/rest/v1/cm_posts?select=id,user_id,title,like_count,bookmark_count&id=eq.${id}&status=eq.published&limit=1`);
   return r && r[0] ? r[0] : null;
 }
 
@@ -177,7 +178,11 @@ export async function cmToggleFollow(userId: number): Promise<Toggle> {
   if (!u || !u.length) return { ok: false, error: 'eServer' };
   const on = await toggleRow('cm_follows', { follower_id: me.id, followee_id: userId });
   if (on === null) return { ok: false, error: 'eServer' };
-  if (on) await notify({ user_id: userId, actor_id: me.id, kind: 'follow' });
+  if (on) {
+    await notify({ user_id: userId, actor_id: me.id, kind: 'follow' });
+    // Telegram'ga: bir juftlik uchun sutkada bir marta (obuna bo'lib-bekor qilib spam qilinmasin)
+    if (await hit(`cm_tgf:${me.id}:${userId}`, 86400, 1)) void tgNotify(userId, 'follow', { actor: me.display_name, actorUser: me.username });
+  }
   else await unnotify(userId, me.id, 'follow');
   const f = await dbGet<unknown[]>(`/rest/v1/cm_follows?select=follower_id&followee_id=eq.${userId}&limit=10000`);
   return { ok: true, on, count: (f || []).length };
@@ -204,7 +209,11 @@ export async function cmAddComment(postId: number, bodyRaw: string, parentId?: n
   if (r.status >= 300) { console.warn('[cm] comment', r.status, r.body.slice(0, 200)); return { ok: false, error: 'eServer' }; }
   const id = (JSON.parse(r.body) as { id: number }[])[0]?.id;
   await notify({ user_id: p.user_id, actor_id: me.id, kind: 'comment', post_id: p.id, comment_id: id });
-  if (parent && parent.user_id !== p.user_id) await notify({ user_id: parent.user_id, actor_id: me.id, kind: 'reply', post_id: p.id, comment_id: id });
+  if (p.user_id !== me.id) void tgNotify(p.user_id, 'comment', { actor: me.display_name, postId: p.id, postTitle: p.title, text: body });
+  if (parent && parent.user_id !== p.user_id) {
+    await notify({ user_id: parent.user_id, actor_id: me.id, kind: 'reply', post_id: p.id, comment_id: id });
+    if (parent.user_id !== me.id) void tgNotify(parent.user_id, 'reply', { actor: me.display_name, postId: p.id, postTitle: p.title, text: body });
+  }
   return { ok: true, id };
 }
 
@@ -222,4 +231,38 @@ export async function cmMarkRead(): Promise<{ ok: boolean }> {
   if (!me) return { ok: false };
   const r = await dbRequest(`/rest/v1/cm_notifications?user_id=eq.${me.id}&read_at=is.null`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ read_at: new Date().toISOString() }) });
   return { ok: r.status < 300 };
+}
+
+// ── Muallif: o'z postini tahrirlash va o'chirish ──
+
+export type EditPost = { title: string; body?: string; tags?: string };
+
+/** O'z postini tahrirlash: sarlavha, matn, teglar (havola va bo'lim o'zgarmaydi). Kutilayotgan yoki chiqqan postlar */
+export async function cmEditPost(id: number, input: EditPost): Promise<{ ok: boolean; error?: CmKey }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, error: 'eServer' };
+  const title = norm(input.title);
+  const body = cleanText(input.body);
+  if (title.length < 2 || title.length > 140) return { ok: false, error: 'eTitle' };
+  if (body.length > 2000) return { ok: false, error: 'eBody' };
+  if (!(await hit(`cm_edit:${me.id}`, 3600, 30))) return { ok: false, error: 'eLimit' };
+  const r = await dbRequest(`/rest/v1/cm_posts?id=eq.${id}&user_id=eq.${me.id}&status=in.(published,pending)&select=id`, {
+    method: 'PATCH', prefer: 'return=representation',
+    body: JSON.stringify({ title, body, tags: parseTags(input.tags), updated_at: new Date().toISOString() }),
+  });
+  return r.status < 300 && JSON.parse(r.body || '[]').length > 0 ? { ok: true } : { ok: false, error: 'eServer' };
+}
+
+/** O'z postini o'chirish: post "removed" bo'ladi (hamma joydan yo'qoladi); shu sayt haqida qayta yozish mumkin */
+export async function cmDeletePost(id: number): Promise<{ ok: boolean; error?: CmKey }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, error: 'eServer' };
+  const r = await dbRequest(`/rest/v1/cm_posts?id=eq.${id}&user_id=eq.${me.id}&status=in.(published,pending)&select=id`, {
+    method: 'PATCH', prefer: 'return=representation', body: JSON.stringify({ status: 'removed', updated_at: new Date().toISOString() }),
+  });
+  if (r.status >= 300 || !JSON.parse(r.body || '[]').length) return { ok: false, error: 'eServer' };
+  await dbRequest(`/rest/v1/cm_notifications?post_id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' });
+  return { ok: true };
 }

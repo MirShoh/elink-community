@@ -3,12 +3,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
-import { cardViewer, catalogHit, commentsOf, isMod, postById } from '@/lib/server/community';
+import { cardViewer, catalogHit, commentsOf, isMod, postById, siteInfo } from '@/lib/server/community';
 import ModButtons from '@/components/community/ModButtons';
 import { ct } from '@/lib/community/texts';
 import PostCard from '@/components/community/PostCard';
 import Comments from '@/components/community/Comments';
 import Rail from '@/components/community/Rail';
+import OwnPostBar from '@/components/community/OwnPostBar';
+import { ownersOf } from '@/lib/server/owners';
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -28,7 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load(id, me?.id ?? null, isMod(me));
   if (!p) return { title: ct(l, 'notFound'), robots: 'noindex' };
   if (p.status !== 'published') return { title: `${p.title} — ${ct(l, 'brand')}`, robots: 'noindex' };
-  return { title: `${p.title} — ${ct(l, 'brand')}`, description: (p.body || p.meta?.site_desc || '').slice(0, 160) || undefined };
+  const description = (p.body || p.meta?.site_desc || '').slice(0, 160) || undefined;
+  // Telegram va boshqa ilovalar uchun: sarlavha, tavsif va muqova rasmi (/api/og/p/<id>)
+  const { host } = await siteInfo();
+  const image = { url: `https://${host}/api/og/p/${p.id}`, width: 1200, height: 630 };
+  return {
+    title: `${p.title} — ${ct(l, 'brand')}`, description,
+    openGraph: { type: 'article', title: p.title, description, siteName: ct(l, 'brand'), images: [image] },
+    twitter: { card: 'summary_large_image', title: p.title, description, images: [image.url] },
+  };
 }
 
 export default async function PostPage({ params }: Props) {
@@ -38,12 +48,15 @@ export default async function PostPage({ params }: Props) {
   const mod = isMod(me);
   const p = await load(id, me?.id ?? null, mod);
   if (!p) notFound();
-  const [hit, comments, v] = await Promise.all([catalogHit(p.url_key, lang), p.status === 'published' ? commentsOf(p.id) : Promise.resolve([]), cardViewer(me, [p])]);
+  const [hit, comments, v, owners] = await Promise.all([catalogHit(p.url_key, lang), p.status === 'published' ? commentsOf(p.id) : Promise.resolve([]), cardViewer(me, [p]), ownersOf(p.url_key)]);
   const P = PREFIX[lang];
   return (
     <>
       <main id="main" className="main">
         <PostCard post={p} lang={lang} hit={hit} v={v} full />
+        {me && me.id === p.user_id && (p.status === 'published' || p.status === 'pending') ? (
+          <OwnPostBar lang={lang} id={p.id} init={{ title: p.title, body: p.body || '', tags: p.tags || [] }} profileHref={`${P}/u/${me.username}/`} />
+        ) : null}
         {mod ? (
           <div className="mod-bar"><b><i className="fa-solid fa-shield-halved" aria-hidden="true" /> {ct(lang, 'modTitle')}</b>
             <ModButtons lang={lang} kind="post" id={p.id} acts={p.status === 'published' ? ['hide'] : p.status === 'hidden' ? ['restore'] : p.status === 'pending' ? (hit ? ['approve', 'reject'] : ['approve', 'approve_catalog', 'reject']) : []} />
@@ -52,7 +65,7 @@ export default async function PostPage({ params }: Props) {
         {p.status === 'published' ? (
           <Comments lang={lang} postId={p.id} comments={comments}
             me={me ? { id: me.id, name: me.display_name, avatar: me.avatar_url, mod } : null}
-            loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(`${P}/p/${p.id}/#izohlar`)}`} />
+            loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(`${P}/p/${p.id}/#izohlar`)}`} owners={owners.map(o => o.id)} />
         ) : p.status === 'pending' ? <div className="note" style={{ marginTop: 14 }}><i className="fa-solid fa-hourglass-half" aria-hidden="true" />{ct(lang, 'pendingHint')}</div>
           : <div className="note" style={{ marginTop: 14 }}><i className="fa-solid fa-eye-slash" aria-hidden="true" />{ct(lang, 'postHiddenNote')}</div>}
       </main>

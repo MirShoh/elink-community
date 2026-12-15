@@ -12,7 +12,7 @@ export const userHref = (lang: Lang, u: string) => `${PREFIX[lang]}/u/${u}/`;
 export const postHref = (lang: Lang, id: number) => `${PREFIX[lang]}/p/${id}/`;
 
 /** Kartadagi tugmalar uchun: kim ko'ryapti */
-export type CardViewer = { signedIn: boolean; uid?: number; liked: number[]; saved: number[] };
+export type CardViewer = { signedIn: boolean; uid?: number; liked: number[]; saved: number[]; off?: string[] };
 
 export default function PostCard({ post, lang, hit, showRes = true, v, full = false }: { post: Post; lang: Lang; hit: CatalogHit | null; showRes?: boolean; v?: CardViewer; full?: boolean }) {
   const href = postHref(lang, post.id);
@@ -24,7 +24,7 @@ export default function PostCard({ post, lang, hit, showRes = true, v, full = fa
       <div className="post-top">
         <a href={userHref(lang, u.username)} aria-label={u.display_name}><Avatar name={u.display_name} src={u.avatar_url} size={34} /></a>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <a href={userHref(lang, u.username)}><b>{u.display_name}</b></a> <span>@{u.username}</span>
+          <a href={userHref(lang, u.username)}><b>{u.display_name}</b></a> {v?.off?.includes(`${post.url_key}|${post.user_id}`) ? <span className="chip chip-off chip-xs" title={ct(lang, 'ownerLabel')}><i className="fa-solid fa-certificate" aria-hidden="true" />{ct(lang, 'official')}</span> : null} <span>@{u.username}</span>
           <span className="dot" /> <time dateTime={post.published_at || post.created_at}>{ago(lang, post.published_at || post.created_at)}</time>
         </div>
         {post.status === 'pending' ? <span className="chip chip-warn"><i className="fa-solid fa-hourglass-half" aria-hidden="true" />{ct(lang, 'pending')}</span> : null}
@@ -43,7 +43,7 @@ export default function PostCard({ post, lang, hit, showRes = true, v, full = fa
         {post.tags?.length ? <span>{post.tags.map(t => <span key={t} className="tag">#{t} </span>)}</span> : null}
       </div>
       {post.status === 'published' ? (
-        <PostActions lang={lang} postId={post.id} likes={post.like_count} comments={post.comment_count}
+        <PostActions lang={lang} postId={post.id} title={post.title} likes={post.like_count} comments={post.comment_count}
           liked={!!v?.liked.includes(post.id)} saved={!!v?.saved.includes(post.id)} signedIn={!!v?.signedIn} own={!!v?.uid && v.uid === post.user_id}
           loginHref={`${PREFIX[lang]}/kirish/?qaytish=${encodeURIComponent(href)}`} postHref={href} />
       ) : null}

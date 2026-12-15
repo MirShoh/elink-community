@@ -25,3 +25,12 @@ export async function cmUpdateProfile(input: ProfileInput): Promise<ProfileResul
   if (r.status < 200 || r.status >= 300) return { ok: false, error: 'eServer' };
   return { ok: true, username };
 }
+
+/** Bildirishnomalarni Telegram bot orqali olish: yoqish/o'chirish */
+export async function cmSetTgNotify(on: boolean): Promise<{ ok: boolean; error?: CmKey }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (!(await hit(`cm_profile:${me.id}`, 600, 20))) return { ok: false, error: 'eLimit' };
+  const r = await dbRequest(`/rest/v1/cm_users?id=eq.${me.id}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ tg_notify: !!on }) });
+  return r.status < 300 ? { ok: true } : { ok: false, error: 'eServer' };
+}

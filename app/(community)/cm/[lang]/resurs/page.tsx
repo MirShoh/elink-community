@@ -2,7 +2,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
-import { cardViewer, catalogHit, categoryResources, hitsFor, refOf, resourcePosts } from '@/lib/server/community';
+import { cardViewer, catalogHit, categoryResources, hitsFor, isMod, refOf, resourcePosts } from '@/lib/server/community';
+import { catalogClicks, myClaim, ownersOf } from '@/lib/server/owners';
+import ClaimPanel from '@/components/community/ClaimPanel';
+import FixButton from '@/components/community/FixButton';
+import OwnerStats from '@/components/community/OwnerStats';
+import { userHref } from '@/components/community/PostCard';
 import { currentUser } from '@/lib/server/auth';
 import { paletteFor } from '@/lib/catalog/util';
 import PageHead from '@/components/community/PageHead';
@@ -41,7 +46,13 @@ export default async function ResourcePage({ params, searchParams }: Props) {
   const url = d.hit ? d.hit.url : d.posts[0].url;
   const name = d.hit ? d.hit.name : d.ref?.name || d.key;
   const domain = domainOf(url);
-  const [hits, more, v] = await Promise.all([hitsFor(d.posts, lang), d.hit ? categoryResources(d.hit.catId, lang, 9) : Promise.resolve([]), currentUser().then(me => cardViewer(me, d.posts))]);
+  const me = await currentUser();
+  const [hits, more, v, owners, claim] = await Promise.all([hitsFor(d.posts, lang), d.hit ? categoryResources(d.hit.catId, lang, 9) : Promise.resolve([]), cardViewer(me, d.posts), ownersOf(d.key), myClaim(d.key, me)]);
+  const isOwner = !!me && owners.some(o => o.id === me.id);
+  // Statistika: faqat tasdiqlangan egaga va moderatorga
+  const clicks = (isOwner || isMod(me)) && d.hit ? await catalogClicks(d.hit.name) : null;
+  const loginHref = `${P}/kirish/?qaytish=${encodeURIComponent(resHref(lang, d.key))}`;
+  const metaOk = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d.key);
   const related = more.filter(r => r.key !== d.key).slice(0, 6);
   return (
     <>
@@ -50,12 +61,19 @@ export default async function ResourcePage({ params, searchParams }: Props) {
         <PageHead id="rn" title={name} colors={paletteFor(name)} media={<ResIcon name={name} domain={domain} logo={d.hit?.logo} size={72} />}
           sub={<>{domain}{d.hit ? <> · <a href={`${P}/kashf/?b=${d.hit.catId}`} style={{ color: 'var(--acc)', fontWeight: 700 }}>{d.hit.catName}</a></> : null}</>}
           lead={d.hit?.desc || undefined}
-          chips={d.hit ? <span className="chip chip-lime"><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'inCatalog')}</span> : <span className="chip chip-acc">{ct(lang, 'newResource')}</span>}
+          chips={<>
+            {d.hit ? <span className="chip chip-lime"><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'inCatalog')}</span> : <span className="chip chip-acc">{ct(lang, 'newResource')}</span>}
+            {owners.length ? <span className="chip chip-off"><i className="fa-solid fa-certificate" aria-hidden="true" />{ct(lang, 'ownersLine')}: {owners.map((o, i) => <a key={o.id} href={userHref(lang, o.username)}>{i ? ', ' : ''}@{o.username}</a>)}</span> : null}
+          </>}
           stats={[{ n: d.posts.length, label: ct(lang, 'posts') }, { n: d.posts.reduce((a, p) => a + p.like_count, 0), label: ct(lang, 'likes') }, { n: d.posts.reduce((a, p) => a + p.comment_count, 0), label: ct(lang, 'comments') }]}
           actions={<>
             <a className="btn btn-sm btn-ink" href={url} target="_blank" rel="nofollow ugc noopener noreferrer"><i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />{ct(lang, 'open')}</a>
             <a className="btn btn-sm btn-acc" href={`${P}/yangi/?u=${encodeURIComponent(url)}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'shareThis')}</a>
+            {d.hit ? <FixButton lang={lang} k={d.key} signedIn={!!me} loginHref={loginHref} /> : null}
           </>} />
+        {isOwner || isMod(me) ? <OwnerStats lang={lang} clicks={clicks} community={{ posts: d.posts.length, likes: d.posts.reduce((a, p) => a + p.like_count, 0), comments: d.posts.reduce((a, p) => a + p.comment_count, 0) }} /> : null}
+        <ClaimPanel lang={lang} k={d.key} signedIn={!!me} loginHref={loginHref}
+          init={claim ? { status: claim.status, code: claim.code, note: claim.note, metaOk, domain: d.key } : null} />
         <h2 className="sec">{ct(lang, 'resourcePosts')}</h2>
         {d.posts.length ? <div className="feed">{d.posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} showRes={false} v={v} />)}</div>
           : <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-regular fa-comments" /></span><p>{ct(lang, 'noResourcePosts')}</p><a className="btn btn-acc" href={`${P}/yangi/?u=${encodeURIComponent(url)}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'shareThis')}</a></div>}

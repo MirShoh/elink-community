@@ -10,9 +10,12 @@ import PageHead from '@/components/community/PageHead';
 import ModButtons from '@/components/community/ModButtons';
 import Avatar from '@/components/community/Avatar';
 import QuickPost from '@/components/community/QuickPost';
+import ModOwnerButtons from '@/components/community/ModOwnerButtons';
+import { modClaims, modExtraCounts, modFixes } from '@/lib/server/owners';
+import { resHref } from '@/components/community/PostCard';
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; b?: string }> };
-const TABS = ['navbat', 'shikoyatlar', 'yashirin', 'boshlash', 'jurnal'] as const;
+const TABS = ['navbat', 'shikoyatlar', 'egalik', 'tuzatish', 'yashirin', 'boshlash', 'jurnal'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -30,7 +33,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
   const tab = (TABS as readonly string[]).includes(String(t)) ? (t as typeof TABS[number]) : 'navbat';
   const P = PREFIX[lang];
   const base = P + '/moderatsiya/';
-  const counts = await modCounts();
+  const [counts, extra] = await Promise.all([modCounts(), modExtraCounts()]);
 
   let body: React.ReactNode = null;
   if (tab === 'navbat') {
@@ -104,6 +107,41 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         ) : null}
       </>
     ) : <Empty icon="fa-eye-slash" text={ct(lang, 'modEmptyH')} />;
+  } else if (tab === 'egalik') {
+    const rows = await modClaims();
+    body = rows.length ? (
+      <div className="card notes">
+        {rows.map(r => (
+          <div key={r.id} className="note-i" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            <Avatar name={r.user.display_name} src={r.user.avatar_url} size={36} />
+            <span className="t">
+              <b><a href={userHref(lang, r.user.username)}>@{r.user.username}</a> → <a href={resHref(lang, r.url_key)}>{r.url_key}</a></b>
+              {r.note ? <q>{r.note}</q> : <small>{ct(lang, 'noProof')}</small>}
+              <small>{ago(lang, r.created_at)}</small>
+              <span style={{ display: 'flex', gap: 8, marginTop: 8 }}><ModOwnerButtons lang={lang} kind="claim" id={r.id} /></span>
+            </span>
+          </div>
+        ))}
+      </div>
+    ) : <Empty icon="fa-tag" text={ct(lang, 'modEmptyClaims')} />;
+  } else if (tab === 'tuzatish') {
+    const rows = await modFixes();
+    const KL: Record<string, Parameters<typeof ct>[1]> = { broken: 'fixBroken', name: 'fixName', desc: 'fixDesc', category: 'fixCategory', logo: 'fixLogo', other: 'fixOther' };
+    body = rows.length ? (
+      <div className="card notes">
+        {rows.map(r => (
+          <div key={r.id} className="note-i" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            <span className="note-ico" style={{ background: r.from_owner ? '#4338ca' : '#b45309' }} aria-hidden="true"><i className="fa-solid fa-circle-exclamation" /></span>
+            <span className="t">
+              <b><a href={resHref(lang, r.url_key)}>{r.url_key}</a> · {ct(lang, KL[r.kind] || 'fixOther')}</b>
+              {r.note ? <q>{r.note}</q> : null}
+              <small>@{r.user.username}{r.from_owner ? <> · <span className="chip chip-off chip-xs">{ct(lang, 'ownerLabel')}</span></> : null} · {ago(lang, r.created_at)}</small>
+              <span style={{ display: 'flex', gap: 8, marginTop: 8 }}><ModOwnerButtons lang={lang} kind="fix" id={r.id} /></span>
+            </span>
+          </div>
+        ))}
+      </div>
+    ) : <Empty icon="fa-circle-check" text={ct(lang, 'modEmptyFixes')} />;
   } else if (tab === 'boshlash') {
     // Lenta bo'sh boshlanmasligi uchun: katalogdagi hali post yozilmagan resurslar haqida tez post
     const cats = await catalogCategories(lang);
@@ -142,6 +180,8 @@ export default async function ModerationPage({ params, searchParams }: Props) {
 
   const label = (x: typeof TABS[number]) => x === 'navbat' ? `${ct(lang, 'modQueue')}${counts.queue ? ` (${counts.queue})` : ''}`
     : x === 'shikoyatlar' ? `${ct(lang, 'modReports')}${counts.reports ? ` (${counts.reports})` : ''}`
+    : x === 'egalik' ? `${ct(lang, 'modClaims')}${extra.claims ? ` (${extra.claims})` : ''}`
+    : x === 'tuzatish' ? `${ct(lang, 'modFixes')}${extra.fixes ? ` (${extra.fixes})` : ''}`
     : x === 'yashirin' ? ct(lang, 'modHidden') : x === 'boshlash' ? ct(lang, 'modSeed') : ct(lang, 'modLog');
 
   return (

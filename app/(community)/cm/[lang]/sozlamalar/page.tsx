@@ -9,6 +9,10 @@ import { ct } from '@/lib/community/texts';
 import PageHead from '@/components/community/PageHead';
 import Avatar from '@/components/community/Avatar';
 import ProfileForm from '@/components/community/ProfileForm';
+import TgNotifyToggle from '@/components/community/TgNotifyToggle';
+import InterestsPicker from '@/components/community/InterestsPicker';
+import { catalogCategories } from '@/lib/server/community';
+import { dbGet } from '@/lib/server/db';
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ yangi?: string }> };
 
@@ -24,7 +28,9 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const P = PREFIX[lang];
   const me = await currentUser();
   if (!me) redirect(`${P}/kirish/?qaytish=${encodeURIComponent(P + '/sozlamalar/')}`);
-  const u = await userByName(me.username);
+  const [u, nt] = await Promise.all([userByName(me.username), dbGet<{ tg_notify: boolean; interests: string[] }[]>(`/rest/v1/cm_users?select=tg_notify,interests&id=eq.${me.id}&limit=1`)]);
+  const cats = await catalogCategories(lang);
+  const hasTg = me.providers.includes('telegram');
   const welcome = (await searchParams).yangi === '1';
   const on = providersOn();
   const back = encodeURIComponent(P + '/sozlamalar/');
@@ -56,6 +62,18 @@ export default async function SettingsPage({ params, searchParams }: Props) {
               );
             })}
           </div>
+        </section>
+
+        <section className="card form" id="qiziqish" aria-labelledby="st-i">
+          <h2 id="st-i" className="form-h"><i className="fa-solid fa-heart" aria-hidden="true" /> {ct(lang, 'intTitle')}</h2>
+          <p className="st-hint">{ct(lang, 'intLead')}</p>
+          <InterestsPicker lang={lang} cats={cats.map(c => ({ id: c.id, title: c.title, icon: c.icon }))} init={nt?.[0]?.interests || []} />
+        </section>
+
+        <section className="card form" aria-labelledby="st-n">
+          <h2 id="st-n" className="form-h"><i className="fa-solid fa-bell" aria-hidden="true" /> {ct(lang, 'setNotify')}</h2>
+          {hasTg ? <TgNotifyToggle lang={lang} init={nt?.[0]?.tg_notify !== false} />
+            : <p className="st-hint">{ct(lang, 'tgNotifyNeedTg')}{on.telegram ? <> <a href={`${P}/kirish/?qaytish=${back}`} style={{ textDecoration: 'underline' }}>{ct(lang, 'connect')}</a></> : null}</p>}
         </section>
 
         <section className="card form" aria-labelledby="st-g">
