@@ -6,6 +6,7 @@ import { ct } from '@/lib/community/texts';
 import { domainOf } from '@/lib/community/url';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 import ResIcon from './ResIcon';
+import Avatar from './Avatar';
 
 type Cat = { id: string; title: string };
 export type Idea = { key: string; name: string; url: string; logo?: string | null; catName: string };
@@ -28,6 +29,8 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
   const [body, setBody] = useState('');
   const [cat, setCat] = useState('');
   const [tags, setTags] = useState('');
+  // Sayt haqida post bor bo'lsa avval tanlov: o'z tajribasini yozish yoki mavjud muhokamaga qo'shilish
+  const [mode, setMode] = useState<'' | 'write'>('');
   const [canPaste, setCanPaste] = useState(false);
   const P = PREFIX[lang];
   const [ok, setOk] = useState<string | null>(null);
@@ -44,7 +47,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
     const u = (given ?? url).trim();
     if (!u || busy) return;
     if (given !== undefined) setUrl(given);
-    setBusy('check'); setErr(''); setChk(null);
+    setBusy('check'); setErr(''); setChk(null); setMode('');
     try {
       const r = await cmCheckUrl(u, lang);
       if (!r.ok) setErr(ct(lang, r.error || 'eServer'));
@@ -52,7 +55,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
         setChk(r); setUrl(r.url || u);
         if (r.siteTitle) setTitle(t => t || r.siteTitle!.slice(0, 140));
         else if (r.catalog) setTitle(t => t || r.catalog!.name.slice(0, 140));
-        setTimeout(() => step2.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+        setTimeout(() => (document.getElementById('cm-next') || step2.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
       }
     } catch (e) { if (staleReload(e)) return; setErr(ct(lang, 'eServer')); }
     setBusy('');
@@ -62,7 +65,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
     try { const t = (await navigator.clipboard.readText()).trim(); if (t) void check(undefined, t.slice(0, 1000)); } catch { /* ruxsat berilmadi */ }
   }
 
-  function reset() { setChk(null); setUrl(''); setTitle(''); setErr(''); setTimeout(() => document.getElementById('cm-url')?.focus(), 50); }
+  function reset() { setMode(''); setChk(null); setUrl(''); setTitle(''); setErr(''); setTimeout(() => document.getElementById('cm-url')?.focus(), 50); }
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
@@ -78,6 +81,8 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
 
   const name = chk?.catalog ? chk.catalog.name : chk?.siteTitle || domainOf(chk?.url);
   const cur = chk && !chk.mine ? (busy === 'post' ? 2 : 1) : 0;
+  const choose = !!chk && !chk.mine && !!chk.posts && mode === '';
+  const resHref = chk ? `${P}/resurs/?k=${encodeURIComponent(chk.key || '')}` : '';
 
   return (
     <div className="feed share">
@@ -137,10 +142,38 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
           <button type="button" className="btn btn-sm" onClick={reset}><i className="fa-solid fa-rotate-left" aria-hidden="true" /><span className="hide-m">{ct(lang, 'change')}</span></button>
         </div>
       ) : null}
-      {chk?.mine ? <div className="msg msg-err" role="alert"><i className="fa-solid fa-copy" aria-hidden="true" /><span>{ct(lang, 'youPosted')} <a href={`${P}/u/${username}/`} style={{ textDecoration: 'underline' }}>{ct(lang, 'myPosts')}</a></span></div>
-        : chk?.posts ? <div className="msg msg-info"><i className="fa-solid fa-comments" aria-hidden="true" /><span>{ct(lang, 'othersPosted')} <a href={`${P}/resurs/?k=${encodeURIComponent(chk.key || '')}`} style={{ textDecoration: 'underline' }}>{chk.posts} {ct(lang, 'posts')}</a></span></div> : null}
+      {chk?.mine ? <div className="msg msg-err" role="alert"><i className="fa-solid fa-copy" aria-hidden="true" /><span>{ct(lang, 'youPosted')} <a href={`${P}/u/${username}/`} style={{ textDecoration: 'underline' }}>{ct(lang, 'myPosts')}</a></span></div> : null}
 
-      {chk && !chk.mine ? (
+      {choose || (chk?.mine && chk.top?.length) ? (
+        <section id="cm-next" className="pick fade" aria-labelledby="pick-h">
+          {choose ? <h2 id="pick-h" className="sec">{ct(lang, 'pickTitle').replace('{n}', String(chk!.posts))}</h2> : <h2 id="pick-h" className="sec">{ct(lang, 'pickJoin')}</h2>}
+          <div className={'pick-g' + (choose ? '' : ' pick-one')}>
+            {choose ? (
+              <button type="button" className="card pick-c" onClick={() => { setMode('write'); setTimeout(() => step2.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }}>
+                <span className="pick-ico" aria-hidden="true"><i className="fa-solid fa-pen-nib" /></span>
+                <b>{ct(lang, 'pickWrite')}</b><small>{ct(lang, 'pickWriteSub')}</small>
+                <span className="pick-go">{ct(lang, 'pickWriteGo')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></span>
+              </button>
+            ) : null}
+            <div className="card pick-c pick-join">
+              <span className="pick-ico pick-ico2" aria-hidden="true"><i className="fa-solid fa-comments" /></span>
+              <b>{ct(lang, 'pickJoin')}</b><small>{ct(lang, 'pickJoinSub')}</small>
+              <div className="pick-posts">
+                {(chk!.top || []).map(p => (
+                  <a key={p.id} className="pick-p" href={`${P}/p/${p.id}/#izohlar`}>
+                    <Avatar name={p.author.display_name} src={p.author.avatar_url} size={28} />
+                    <span className="t"><b>{p.title}</b><small>@{p.author.username} · <i className="fa-regular fa-comment" aria-hidden="true" /> {p.comments} · <i className="fa-regular fa-heart" aria-hidden="true" /> {p.likes}</small></span>
+                    <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+              <a className="pick-go" href={resHref}>{ct(lang, 'pickAll').replace('{n}', String(chk!.posts))}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></a>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {chk && !chk.mine && !choose ? (
         <form ref={step2} className="card form fade" onSubmit={publish}>
           <h2 className="form-h">{ct(lang, 'shareStep2')}</h2>
           <div className="field">

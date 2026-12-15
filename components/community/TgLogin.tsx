@@ -21,7 +21,7 @@ export default function TgLogin({ lang, back, label }: { lang: Lang; back: strin
     // Yangi oyna darhol (bosish paytida) ochiladi — aks holda brauzer uni "qalqib chiquvchi" deb to'sadi
     const w = window.open('', '_blank');
     try {
-      const r = await fetch('/api/auth/telegram/start', { method: 'POST', credentials: 'same-origin' }).then(x => x.json()) as { ok: boolean; link?: string; ttl?: number; error?: string };
+      const r = await fetch('/api/auth/telegram/start', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang }) }).then(x => x.json()) as { ok: boolean; link?: string; ttl?: number; error?: string };
       if (!r.ok || !r.link) { w?.close(); setErr(errText(lang, r.error || 'db')); setSt('error'); return; }
       setLink(r.link);
       if (w) { w.opener = null; w.location.href = r.link; }

@@ -14,7 +14,18 @@ export type UrlCheck = {
   ok: boolean; error?: CmKey;
   url?: string; key?: string; catalog?: CatalogHit | null;
   posts?: number; mine?: boolean; siteTitle?: string; siteDesc?: string;
+  /** Bu resurs haqidagi eng ko'p muhokama qilingan postlar (muhokamaga qo'shilish uchun) */
+  top?: TopPost[];
 };
+export type TopPost = { id: number; title: string; likes: number; comments: number; author: { username: string; display_name: string; avatar_url: string | null } };
+
+/** Resurs haqidagi eng faol postlar (muallifi bloklanmagan) */
+async function topPosts(key: string): Promise<TopPost[]> {
+  const rows = await dbGet<{ id: number; title: string; like_count: number; comment_count: number; user: TopPost['author'] }[]>(
+    `/rest/v1/cm_posts?select=id,title,like_count,comment_count,user:cm_users!cm_posts_user_id_fkey!inner(username,display_name,avatar_url)` +
+    `&url_key=eq.${enc(key)}&status=eq.published&user.status=eq.active&order=comment_count.desc,like_count.desc,published_at.desc&limit=3`);
+  return (rows || []).map(r => ({ id: r.id, title: r.title, likes: r.like_count, comments: r.comment_count, author: r.user }));
+}
 
 const L = (l: unknown): Lang => (isLang(l) ? l : 'uz');
 const enc = encodeURIComponent;
@@ -34,10 +45,11 @@ export async function cmCheckUrl(raw: string, lang: string): Promise<UrlCheck> {
   const key = resourceKey(url);
   if (!url || !key) return { ok: false, error: 'eBadUrl' };
   const [cat, ex] = await Promise.all([catalogHit(key, L(lang)), existing(key, me.id)]);
-  if (cat) return { ok: true, url, key, catalog: cat, ...ex };
+  const top = ex.posts ? await topPosts(key) : [];
+  if (cat) return { ok: true, url, key, catalog: cat, ...ex, top };
   const site = await checkOne(url);
   if (!site.ok) return { ok: false, error: 'eBadUrl' };
-  return { ok: true, url, key, catalog: null, ...ex, siteTitle: site.title.slice(0, 140), siteDesc: site.desc.slice(0, 300) };
+  return { ok: true, url, key, catalog: null, ...ex, top, siteTitle: site.title.slice(0, 140), siteDesc: site.desc.slice(0, 300) };
 }
 
 export type NewPost = { url: string; title: string; body?: string; category?: string; tags?: string; lang?: string };

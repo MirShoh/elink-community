@@ -840,3 +840,23 @@ a.xstat:hover::after { color: var(--acc); opacity: 1; }
 .lg-tgsteps b { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .lg-tgsteps ol { margin: 8px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.55; opacity: .92; }
 .lg-tglink { align-self: center; border: 0; background: none; color: #fff; opacity: .8; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+/* Ulashish: sayt haqida post bor bo'lsa — tanlov kartalari */
+.pick .sec { margin-top: 4px; }
+.pick-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pick-one { grid-template-columns: 1fr; }
+@media (max-width: 700px) { .pick-g { grid-template-columns: 1fr; } }
+.pick-c { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; text-align: left; font: inherit; color: inherit; min-width: 0; }
+button.pick-c { cursor: pointer; border: 1px solid var(--glassLine, var(--line)); transition: transform .15s, box-shadow .15s; }
+button.pick-c:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(91, 61, 245, .18); }
+.pick-c > b { font-size: 17px; }
+.pick-c > small { color: var(--mute); font-size: 13px; line-height: 1.45; }
+.pick-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-size: 18px; background: linear-gradient(135deg, #7c5cff, #5b3df5); margin-bottom: 4px; }
+.pick-ico2 { background: linear-gradient(135deg, #10b981, #06b6d4); }
+.pick-go { margin-top: auto; padding-top: 6px; display: inline-flex; gap: 8px; align-items: center; font-weight: 800; font-size: 14px; color: var(--acc); }
+.pick-posts { display: flex; flex-direction: column; gap: 4px; width: 100%; margin: 4px 0; }
+.pick-p { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 6%, transparent); min-width: 0; }
+.pick-p:hover { background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.pick-p .t { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
+.pick-p .t b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-p .t small { font-size: 12px; color: var(--mute); }
+.pick-p > .fa-chevron-right { color: var(--mute); font-size: 12px; }
