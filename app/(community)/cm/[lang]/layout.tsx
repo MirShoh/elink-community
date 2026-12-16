@@ -16,7 +16,6 @@ import { catalogSize, isMod, modCounts, siteInfo, unreadCount } from '@/lib/serv
 import { ct } from '@/lib/community/texts';
 import UserMenu from '@/components/community/UserMenu';
 import Intro from '@/components/community/Intro';
-import BackButton from '@/components/community/BackButton';
 import FastNav from '@/components/community/FastNav';
 import { SideNav, TabBar, type NavItem } from '@/components/community/Nav';
 
@@ -71,7 +70,6 @@ export default async function CommunityLayout({ children, params }: { children: 
           <SideNav items={[nav[0], { href: P + '/bugun/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/bugun/' }, nav[1], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, { href: P + '/savollar/', label: ct(lang, 'qaTitle'), icon: 'fa-comments', match: '/savollar/' }, { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle'), icon: 'fa-bell', match: '/bildirishnomalar/', badge: unread }] : []), ...nav.slice(2), ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle'), icon: 'fa-shield-halved', match: '/moderatsiya/', badge: modN }] : [])]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
             legal={[{ href: P + '/shartlar/', label: ct(lang, 'termsTitle') }, { href: P + '/maxfiylik/', label: ct(lang, 'privacyTitle') }]}
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
-          <BackButton home={P + '/'} label={ct(lang, 'goBack')} />
           {children}
         </div>
         <FastNav />

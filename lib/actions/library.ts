@@ -2,7 +2,7 @@
 // Shaxsiy kutubxona: resursni saqlash (asosiy "Saqlanganlar" yoki tanlangan papkaga), papka yaratish, tahrirlash, o'chirish.
 import { currentUser, hit, type SessionUser } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
-import { catalogHit, refOf } from '@/lib/server/community';
+import { catalogHit, catalogSearch, refOf } from '@/lib/server/community';
 import { isLang, type Lang } from '@/lib/i18n/core';
 import type { CmKey } from '@/lib/community/texts';
 
@@ -109,4 +109,19 @@ export async function cmLibDelete(id: number): Promise<R> {
   if (!f || f.is_default) return { ok: false, error: 'eServer' };   // asosiy papka o'chmaydi
   const r = await dbRequest(`/rest/v1/cm_collections?id=eq.${id}&user_id=eq.${me.id}&is_default=eq.false`, { method: 'DELETE', prefer: 'return=minimal' });
   return r.status < 300 ? { ok: true } : { ok: false, error: 'eServer' };
+}
+
+export type LibFind = { key: string; name: string; url: string; logo: string; catName: string; has: boolean };
+/** Papka ichidan resurs qidirish (katalogdan) — qaysilari shu papkada borligi bilan */
+export async function cmLibFind(q: string, folderId: number, lang: string): Promise<{ ok: boolean; error?: CmKey; items?: LibFind[] }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (!(await hit(`cm_libq:${me.id}`, 600, 200))) return { ok: false, error: 'eLimit' };
+  const f = await ownFolder(me, Number(folderId));
+  if (!f) return { ok: false, error: 'eServer' };
+  const hits = await catalogSearch(String(q || '').slice(0, 120), isLang(lang) ? lang : 'uz', 6);
+  if (!hits.length) return { ok: true, items: [] };
+  const inF = await dbGet<{ url_key: string }[]>(`/rest/v1/cm_collection_items?select=url_key&collection_id=eq.${f.id}&url_key=in.(${hits.map(h => '"' + h.key.replace(/"/g, '') + '"').map(enc).join(',')})`);
+  const set = new Set((inF || []).map(x => x.url_key));
+  return { ok: true, items: hits.map(h => ({ key: h.key, name: h.name, url: h.url, logo: h.logo, catName: h.catName, has: set.has(h.key) })) };
 }

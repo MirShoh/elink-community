@@ -38,6 +38,20 @@ async function existing(key: string, userId: number) {
   return { posts: r.filter(x => x.status === 'published').length, mine: r.some(x => x.user_id === userId && (x.kind || 'share') === 'share') };
 }
 
+// Tekshirilgan saytlar natijasi (15 daqiqa): post yuborilganda sayt qayta ochilmaydi — yuborish tez bo'ladi
+const SITE_TTL = 15 * 60_000;
+const siteSeen = new Map<string, { t: number; title: string; desc: string }>();
+async function siteInfo(url: string): Promise<{ ok: boolean; title: string; desc: string }> {
+  const c = siteSeen.get(url);
+  if (c && Date.now() - c.t < SITE_TTL) return { ok: true, title: c.title, desc: c.desc };
+  const s = await checkOne(url);
+  if (s.ok) {
+    if (siteSeen.size > 500) for (const [k, v] of siteSeen) if (Date.now() - v.t >= SITE_TTL || siteSeen.size > 400) siteSeen.delete(k);
+    siteSeen.set(url, { t: Date.now(), title: s.title || '', desc: s.desc || '' });
+  }
+  return { ok: s.ok, title: s.title || '', desc: s.desc || '' };
+}
+
 /** 1-qadam: havolani tekshirish — katalogda bormi, avval yozilganmi, sayt ochiladimi */
 export async function cmCheckUrl(raw: string, lang: string): Promise<UrlCheck> {
   const me = await currentUser();
@@ -49,7 +63,7 @@ export async function cmCheckUrl(raw: string, lang: string): Promise<UrlCheck> {
   const [cat, ex] = await Promise.all([catalogHit(key, L(lang)), existing(key, me.id)]);
   const top = ex.posts ? await topPosts(key) : [];
   if (cat) return { ok: true, url, key, catalog: cat, ...ex, top };
-  const site = await checkOne(url);
+  const site = await siteInfo(url);
   if (!site.ok) return { ok: false, error: 'eBadUrl' };
   return { ok: true, url, key, catalog: null, ...ex, top, siteTitle: site.title.slice(0, 140), siteDesc: site.desc.slice(0, 300) };
 }
@@ -73,20 +87,20 @@ export async function cmCreatePost(input: NewPost): Promise<PostResult> {
   // Soatiga 10 ta post; moderatorlar boshlang'ich postlarni ketma-ket yozishi uchun 60 ta
   if (!(await hit(`cm_post:${me.id}`, 3600, isMod(me) ? 60 : 10))) return { ok: false, error: 'eLimit' };
 
-  const cat = await catalogHit(key, lang);
+  // Bir-biriga bog'liq bo'lmagan so'rovlar birga ketadi
+  const [cat, ex, cats] = await Promise.all([catalogHit(key, lang), existing(key, me.id), catalogCategories(lang)]);
   const nm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   if (cat && nm(title) === nm(cat.name)) return { ok: false, error: 'eTitleSame' };   // sarlavha sayt nomining o'zi bo'lmasin
-  let category = cat ? cat.catId : String(input.category || '');
+  if (ex.mine) return { ok: false, error: 'eDup' };
+  const category = cat ? cat.catId : String(input.category || '');
   const meta: Record<string, string> = {};
   if (!cat) {
-    const cats = await catalogCategories(lang);
     if (category && !cats.some(c => c.id === category)) return { ok: false, error: 'eCat' };   // bo'sh = "Boshqa" (moderator katalogga qo'shganda bo'limni o'zi belgilaydi)
-    const site = await checkOne(url);
+    const site = await siteInfo(url);
     if (!site.ok) return { ok: false, error: 'eBadUrl' };
     if (site.title) meta.site_title = site.title.slice(0, 140);
     if (site.desc) meta.site_desc = site.desc.slice(0, 300);
   }
-  if ((await existing(key, me.id)).mine) return { ok: false, error: 'eDup' };
 
   // Resurs yozuvi (katalog nusxasi emas — faqat barqaror kalit): bor bo'lsa tegilmaydi
   const ref = await dbRequest('/rest/v1/cm_resource_refs?on_conflict=url_key', {
@@ -218,6 +232,19 @@ export async function cmAddComment(postId: number, bodyRaw: string, parentId?: n
     if (parent.user_id !== me.id) void tgNotify(parent.user_id, 'reply', { actor: me.display_name, postId: p.id, postTitle: p.title, text: body });
   }
   return { ok: true, id };
+}
+
+/** Izoh/javobga "foydali" belgisi (bitta: like va foydali bir xil) */
+export async function cmToggleCommentLike(commentId: number): Promise<Toggle> {
+  const { me, error } = await actor('act');
+  if (!me) return { ok: false, error };
+  if (!Number.isInteger(commentId)) return { ok: false, error: 'eServer' };
+  const c = await dbGet<{ id: number; user_id: number }[]>(`/rest/v1/cm_comments?select=id,user_id&id=eq.${commentId}&status=eq.published&limit=1`);
+  if (!c || !c[0]) return { ok: false, error: 'eServer' };
+  const on = await toggleRow('cm_comment_likes', { user_id: me.id, comment_id: commentId });
+  if (on === null) return { ok: false, error: 'eServer' };
+  const after = await dbGet<{ like_count: number }[]>(`/rest/v1/cm_comments?select=like_count&id=eq.${commentId}&limit=1`);
+  return { ok: true, on, count: after?.[0]?.like_count };
 }
 
 /** O'z izohini o'chirish (yashiriladi, hisoblagich kamayadi) */

@@ -321,9 +321,16 @@ export async function postById(id: number): Promise<Post | null> {
   return r[0] || null;
 }
 
-export type Comment = { id: number; post_id: number; parent_id: number | null; body: string; status: string; created_at: string; user: Author };
+export type Comment = { id: number; post_id: number; parent_id: number | null; body: string; status: string; created_at: string; like_count?: number; user: Author };
 export async function commentsOf(postId: number): Promise<Comment[]> {
-  return (await dbGet<Comment[]>(`/rest/v1/cm_comments?select=id,post_id,parent_id,body,status,created_at,user:cm_users!cm_comments_user_id_fkey!inner(id,username,display_name,avatar_url)&user.status=eq.active&post_id=eq.${postId}&status=eq.published&order=created_at.asc&limit=500`)) || [];
+  return (await dbGet<Comment[]>(`/rest/v1/cm_comments?select=id,post_id,parent_id,body,status,created_at,like_count,user:cm_users!cm_comments_user_id_fkey!inner(id,username,display_name,avatar_url)&user.status=eq.active&post_id=eq.${postId}&status=eq.published&order=created_at.asc&limit=500`)) || [];
+}
+
+/** Kirgan odam qaysi izohlarni "foydali" deb belgilagan */
+export async function likedComments(me: SessionUser | null, ids: number[]): Promise<number[]> {
+  if (!me || !ids.length) return [];
+  const r = await dbGet<{ comment_id: number }[]>(`/rest/v1/cm_comment_likes?select=comment_id&user_id=eq.${me.id}&comment_id=in.(${ids.join(',')})`);
+  return (r || []).map(x => x.comment_id);
 }
 
 export async function isFollowing(me: SessionUser | null, userId: number) {
@@ -357,26 +364,29 @@ export async function unreadCount(userId: number) {
 
 /** Qidiruv: postlar (sarlavha/matn), a'zolar, katalog resurslari. So'z PostgREST filtriga xavfsiz qilib tozalanadi. */
 export { cleanQuery };
+/** Katalogdan qidirish. Faqat harf va raqamlar solishtiriladi: "kun.uz", "Kun uz", "https://kun.uz" — hammasi Kun.uz ni topadi */
+export async function catalogSearch(qRaw: string, lang: Lang, n = 8): Promise<CatalogHit[]> {
+  const norm = (x: string) => x.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[^\p{L}\p{N}]+/gu, '');
+  const low = norm(String(qRaw || '').slice(0, 80));
+  if (low.length < 2) return [];
+  const idx = await catalogIndex();
+  const found: { k: string; s: number }[] = [];
+  for (const [k, r] of idx.map) {
+    const nn = norm(r.n);
+    // nomi so'rov bilan boshlansa — eng yuqorida, nomida bo'lsa — keyin, faqat manzilida bo'lsa — oxirida
+    const sc = nn === low ? 0 : nn.startsWith(low) ? 1 : nn.includes(low) ? 2 : norm(k).includes(low) ? 3 : -1;
+    if (sc >= 0) found.push({ k, s: sc });
+  }
+  found.sort((x, y) => x.s - y.s);
+  const hits = await Promise.all(found.slice(0, n).map(f => catalogHit(f.k, lang)));
+  return hits.filter((h): h is CatalogHit => !!h);
+}
+
 export async function search(qRaw: string, lang: Lang) {
   const q = cleanQuery(qRaw);
   if (q.length < 2) return { q, posts: [] as Post[], users: [] as Author[], resources: [] as CatalogHit[] };
   const pat = enc(`*${q}*`);
-  // Katalogda faqat harf va raqamlar solishtiriladi: "kun.uz", "Kun uz", "https://kun.uz" — hammasi Kun.uz ni topadi
-  const norm = (x: string) => x.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[^\p{L}\p{N}]+/gu, '');
-  const low = norm(String(qRaw || '').slice(0, 80)) || norm(q);
-  const catalog = async () => {
-    const idx = await catalogIndex();
-    const found: { k: string; s: number }[] = [];
-    for (const [k, r] of idx.map) {
-      const n = norm(r.n);
-      // nomi so'rov bilan boshlansa — eng yuqorida, nomida bo'lsa — keyin, faqat manzilida bo'lsa — oxirida
-      const sc = n === low ? 0 : n.startsWith(low) ? 1 : n.includes(low) ? 2 : norm(k).includes(low) ? 3 : -1;
-      if (sc >= 0) found.push({ k, s: sc });
-    }
-    found.sort((x, y) => x.s - y.s);
-    const hits = await Promise.all(found.slice(0, 8).map(f => catalogHit(f.k, lang)));
-    return hits.filter((h): h is CatalogHit => !!h);
-  };
+  const catalog = () => catalogSearch(String(qRaw || '').slice(0, 80) || q, lang);
   const [posts, users, resources] = await Promise.all([
     list(`status=eq.published&or=(title.ilike.${pat},body.ilike.${pat})&order=published_at.desc&limit=20`),
     dbGet<Author[]>(`/rest/v1/cm_users?select=id,username,display_name,avatar_url&status=eq.active&or=(username.ilike.${pat},display_name.ilike.${pat})&limit=8`).catch(() => null),

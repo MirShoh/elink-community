@@ -23,12 +23,6 @@ export function SideNav({ items, extra, user, legal }: { items: NavItem[]; extra
           {it.label}{it.badge ? <span className="side-n" aria-hidden="true">{it.badge > 99 ? '99+' : it.badge}</span> : null}
         </Link>
       ))}
-      {user ? (
-        <Link className="side-me" href={user.href}>
-          <Avatar name={user.name} src={user.avatar} size={36} />
-          <span className="t"><b>{user.name}</b><small>@{user.username}</small></span>
-        </Link>
-      ) : null}
       {extra ? (
         <a className="side-cat" href={extra.href}>
           <b><i className="fa-solid fa-layer-group" aria-hidden="true" /> {extra.label}</b>

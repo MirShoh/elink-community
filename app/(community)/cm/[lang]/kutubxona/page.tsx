@@ -5,7 +5,7 @@ import { ct } from '@/lib/community/texts';
 import { currentUser } from '@/lib/server/auth';
 import { siteInfo } from '@/lib/server/community';
 import { folderById, folderItems, myFolders } from '@/lib/server/library';
-import { FolderTools, NewFolder } from '@/components/community/LibTools';
+import { AddToFolder, FolderTools, NewFolder } from '@/components/community/LibTools';
 import LibItems from '@/components/community/LibItems';
 import Rail from '@/components/community/Rail';
 
@@ -27,7 +27,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
   const hero = (title: string, lead: string, back?: boolean) => (
     <section className="xhero dhero fade" aria-labelledby="lh">
       <div className="xhero-art" aria-hidden="true"><span className="xo xo1" /><span className="xo xo2" /><span className="xhero-badge"><i className="fa-solid fa-book-bookmark" /></span></div>
-      {back ? <p className="xhero-hi"><a href={`${P}/kutubxona/`} style={{ color: 'inherit' }}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {ct(lang, 'libBack')}</a></p> : null}
+      {back ? <p className="xhero-hi"><a className="lib-back" href={`${P}/kutubxona/`}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {ct(lang, 'libBack')}</a></p> : null}
       <h1 id="lh">{title}</h1>
       <p className="xhero-lead">{lead}</p>
     </section>
@@ -58,6 +58,10 @@ export default async function LibraryPage({ params, searchParams }: Props) {
             <section className="card dsec">
               <FolderTools lang={lang} id={f.id} title={f.title} isPublic={f.is_public} isDefault={f.is_default} shareUrl={`https://${site.host}${P}/toplam/${f.id}/`} />
               <LibItems lang={lang} items={items} folderId={f.id} own />
+            </section>
+            <section className="card dsec" aria-labelledby="la">
+              <h2 id="la" className="dsec-h"><span className="dsec-ico" aria-hidden="true"><i className="fa-solid fa-plus" /></span>{ct(lang, 'libAddTitle')}</h2>
+              <AddToFolder lang={lang} folderId={f.id} />
             </section>
           </main>
           <Rail lang={lang} />

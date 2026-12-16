@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
-import { cardViewer, catalogHit, commentsOf, isMod, postById, siteInfo } from '@/lib/server/community';
+import { cardViewer, catalogHit, commentsOf, isMod, postById, siteInfo , likedComments } from '@/lib/server/community';
 import ModButtons from '@/components/community/ModButtons';
 import { ct } from '@/lib/community/texts';
 import PostCard from '@/components/community/PostCard';
@@ -63,7 +63,7 @@ export default async function PostPage({ params }: Props) {
           </div>
         ) : null}
         {p.status === 'published' ? (
-          <Comments lang={lang} postId={p.id} comments={comments}
+          <Comments lang={lang} postId={p.id} comments={comments} liked={await likedComments(me, comments.map(c => c.id))}
             me={me ? { id: me.id, name: me.display_name, avatar: me.avatar_url, mod } : null}
             loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(`${P}/p/${p.id}/#izohlar`)}`} owners={owners.map(o => o.id)}
             question={p.kind === 'question' ? { authorId: p.user_id, accepted: p.accepted_comment_id } : null} />

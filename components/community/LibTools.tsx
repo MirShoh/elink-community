@@ -1,7 +1,10 @@
 'use client';
 // Kutubxona: yangi papka (g'oyalar bilan), papkani boshqarish (nom, ochiq/yopiq, havola, o'chirish), resursni olib tashlash
-import { useState } from 'react';
-import { cmLibCreate, cmLibDelete, cmLibSave, cmLibUpdate } from '@/lib/actions/library';
+import { useEffect, useRef, useState } from 'react';
+import { cmLibCreate, cmLibDelete, cmLibFind, cmLibSave, cmLibUpdate, type LibFind } from '@/lib/actions/library';
+import { useRouter } from 'next/navigation';
+import ResIcon from './ResIcon';
+import { domainOf } from '@/lib/community/url';
 import { ct, type CmKey } from '@/lib/community/texts';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 
@@ -9,6 +12,7 @@ export function NewFolder({ lang }: { lang: Lang }) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [ask, setAsk] = useState('');   // g'oya bosilganda avval so'raladi
   async function make(t: string) {
     if (!t.trim() || busy) return;
     setBusy(true); setErr('');
@@ -24,7 +28,17 @@ export function NewFolder({ lang }: { lang: Lang }) {
         <input className="inp" value={name} onChange={e => setName(e.target.value)} maxLength={80} placeholder={ct(lang, 'libNewFolderPh')} aria-label={ct(lang, 'libNewFolder')} />
         <button className="btn btn-sm btn-acc" disabled={busy || !name.trim()}>{ct(lang, 'libCreate')}</button>
       </form>
-      <div className="libnew-i"><small>{ct(lang, 'libIdeas')}:</small>{ideas.map(k => <button key={k} type="button" className="chip" disabled={busy} onClick={() => make(ct(lang, k))}>+ {ct(lang, k)}</button>)}</div>
+      <div className="libnew-i"><small>{ct(lang, 'libIdeas')}:</small>{ideas.map(k => <button key={k} type="button" className={'chip' + (ask === ct(lang, k) ? ' on' : '')} disabled={busy} onClick={() => setAsk(ct(lang, k))}>+ {ct(lang, k)}</button>)}</div>
+      {ask ? (
+        <div className="libask fade" role="alertdialog" aria-labelledby="libask-t">
+          <span className="libask-ico" aria-hidden="true"><i className="fa-solid fa-folder-plus" /></span>
+          <p id="libask-t">{ct(lang, 'libAsk').replace('{name}', ask)}</p>
+          <div className="libask-b">
+            <button type="button" className="btn btn-sm" onClick={() => setAsk('')} disabled={busy}>{ct(lang, 'cancel')}</button>
+            <button type="button" className="btn btn-sm btn-acc" onClick={() => make(ask)} disabled={busy}>{busy ? <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" /> : null}{ct(lang, 'libCreate')}</button>
+          </div>
+        </div>
+      ) : null}
       {err ? <div className="qp-err">{err}</div> : null}
     </div>
   );
@@ -74,4 +88,57 @@ export function RemoveItem({ lang, folderId, k }: { lang: Lang; folderId: number
     if (r?.ok) { setGone(true); setTimeout(() => window.location.reload(), 300); }
   }
   return <button type="button" className="save-i" onClick={rm} disabled={gone} aria-label={ct(lang, 'libRemove')} title={ct(lang, 'libRemove')}><i className="fa-solid fa-xmark" aria-hidden="true" /></button>;
+}
+
+/** Papka ichida: katalogdan resurs qidirib shu papkaga qo'shish */
+export function AddToFolder({ lang, folderId }: { lang: Lang; folderId: number }) {
+  const [q, setQ] = useState('');
+  const [items, setItems] = useState<LibFind[] | null>(null);
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const router = useRouter();
+  const seq = useRef(0);
+  useEffect(() => {
+    const t = q.trim();
+    if (t.length < 2) { setItems(null); return; }
+    const n = ++seq.current;
+    const h = setTimeout(async () => {
+      const r = await cmLibFind(t, folderId, lang).catch(() => null);
+      if (n !== seq.current) return;
+      if (r?.ok) { setItems(r.items || []); setErr(''); } else setErr(ct(lang, r?.error || 'eServer'));
+    }, 250);
+    return () => clearTimeout(h);
+  }, [q, folderId, lang]);
+  async function flip(it: LibFind) {
+    if (busy) return;
+    setBusy(it.key);
+    const r = await cmLibSave(it.key, folderId, !it.has, lang).catch(() => null);
+    if (r?.ok) { setItems(xs => (xs || []).map(x => x.key === it.key ? { ...x, has: !x.has } : x)); router.refresh(); }
+    else setErr(ct(lang, r?.error || 'eServer'));
+    setBusy('');
+  }
+  return (
+    <div className="libadd">
+      <div className="libadd-f">
+        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+        <input className="inp" value={q} onChange={e => setQ(e.target.value)} maxLength={120} placeholder={ct(lang, 'libAddPh')} aria-label={ct(lang, 'libAddPh')} enterKeyHint="search" />
+        {q ? <button type="button" className="libadd-x" onClick={() => setQ('')} aria-label={ct(lang, 'cancel')}><i className="fa-solid fa-xmark" aria-hidden="true" /></button> : null}
+      </div>
+      {items && !items.length ? <p className="libadd-none">{ct(lang, 'libAddNone')} <a href={`${PREFIX[lang]}/yangi/`}>{ct(lang, 'libAddShare')}</a></p> : null}
+      {items?.length ? (
+        <ul className="libadd-l">
+          {items.map(it => (
+            <li key={it.key}>
+              <ResIcon name={it.name} domain={domainOf(it.url)} logo={it.logo} size={36} />
+              <span className="t"><b>{it.name}</b><small>{domainOf(it.url)}{it.catName ? ' · ' + it.catName : ''}</small></span>
+              <button type="button" className={'libadd-b' + (it.has ? ' on' : '')} onClick={() => flip(it)} disabled={busy === it.key} aria-pressed={it.has} aria-label={ct(lang, it.has ? 'libAdded' : 'libAddBtn') + ': ' + it.name}>
+                <i className={'fa-solid ' + (busy === it.key ? 'fa-spinner fa-spin' : it.has ? 'fa-check' : 'fa-plus')} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {err ? <div className="qp-err">{err}</div> : null}
+    </div>
+  );
 }

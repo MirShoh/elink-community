@@ -315,7 +315,7 @@ html.dark .msg-err { color: #fca5a5; }
 .ptabs a[aria-current] { background: var(--ink); color: var(--bg); }
 .btn-on { background: var(--bg2); color: var(--ink); }
 
-@media (max-width: 420px) { .logo > span:last-child { display: none; } .hdr-in { gap: 8px; } }
+@media (max-width: 420px) { .hdr-in { gap: 8px; } }
 
 /* ── Moderatsiya ── */
 .main-wide { grid-column: span 2; }
@@ -1608,3 +1608,59 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .um-legal { display: flex; justify-content: center; gap: 8px; padding: 6px 4px 2px; font-size: 11.5px; color: var(--mute); }
 .um-panel .um-legal a { padding: 0; font-size: 11.5px; font-weight: 600; color: var(--mute); background: none; }
 .um-panel .um-legal a:hover { color: var(--acc); }
+.lg-legal { margin: 2px 2px 0; font-size: 12px; line-height: 1.5; color: var(--mute); text-align: center; }
+.lg-legal a { color: var(--ink2); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+/* Izoh/javob formasi: maydon doim to'liq kenglikda; javob formasida avatar yo'q, bekor qilish — × */
+.cm-form-in { flex: 1; min-width: 0; }
+.cm-form textarea, .cm-form textarea:focus { width: 100%; box-sizing: border-box; }
+.cm-form-r { gap: 8px; margin-top: 8px; }
+.cm-form-r textarea, .cm-form-r textarea:focus { min-height: 40px; padding: 9px 14px; font-size: 14px; }
+.cm-form-r .btn-acc.btn-sm { width: 40px; height: 40px; }
+.cm-x { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--mute); cursor: pointer; display: grid; place-items: center; }
+.cm-x:hover { color: var(--ink); }
+.cm-replies { padding-left: 12px; }
+/* "Foydali" — bitta belgi */
+.cm-acts { align-items: center; gap: 14px; flex-wrap: wrap; }
+.cm-acts .cm-like { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px !important; border-radius: 999px; background: var(--bg2) !important; color: var(--ink2); font-size: 12.5px; }
+.cm-acts .cm-like.on { background: color-mix(in srgb, var(--acc) 14%, transparent) !important; color: var(--acc); }
+.cm-acts .cm-like i { font-size: 13px; }
+.cm-acts .cm-like[disabled] { opacity: .5; cursor: default; }
+/* Resurs qo'shish: ixcham holat belgisi */
+.share-found { align-items: center !important; }
+.share-found .res-t { min-width: 0; flex: 1; }
+.share-found .res-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-found .res-t .chip { font-size: 12px; padding: 4px 10px; white-space: nowrap; }
+/* Rahmat oynasi */
+.thx-bg { position: fixed; inset: 0; z-index: 90; background: rgba(20, 12, 50, .45); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 20px; animation: thxIn .18s ease-out; }
+.thx { width: min(380px, 100%); background: var(--card); border-radius: 28px; padding: 28px 22px 20px; text-align: center; box-shadow: 0 30px 60px -20px rgba(40, 20, 120, .45); animation: thxPop .26s cubic-bezier(.2, 1.3, .5, 1); }
+.thx h2 { margin: 12px 0 6px; font-size: 22px; }
+.thx p { margin: 0 0 18px; color: var(--ink2); font-size: 14.5px; line-height: 1.5; }
+.thx-ico { width: 64px; height: 64px; border-radius: 22px; margin: 0 auto; display: grid; place-items: center; font-size: 26px; color: #fff; background: linear-gradient(140deg, #34d399, #059669); box-shadow: 0 12px 24px -10px rgba(5, 150, 105, .7); }
+.thx-ico.wait { background: linear-gradient(140deg, #8b6dff, #5b3df5); box-shadow: 0 12px 24px -10px rgba(91, 61, 245, .7); }
+.thx-acts { display: flex; flex-direction: column; gap: 8px; }
+.thx-acts .btn { justify-content: center; width: 100%; }
+@keyframes thxIn { from { opacity: 0; } }
+@keyframes thxPop { from { transform: scale(.9); opacity: 0; } }
+/* Kutubxona: papkaga qaytish tugmasi — ochroq to'rtburchak */
+.lib-back { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 12px; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .3); color: #fff !important; font-size: 14px; font-weight: 700; text-decoration: none; }
+.lib-back:hover { background: rgba(255, 255, 255, .3); }
+/* Papka g'oyasi: avval so'raladi */
+.libnew-i .chip.on { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); }
+.libask { margin-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: center; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--acc) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--acc) 22%, var(--line)); }
+.libask-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, #8b6dff, #5b3df5); }
+.libask p { margin: 0; font-size: 14px; line-height: 1.45; }
+.libask-b { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+/* Papkaga resurs qo'shish */
+.libadd-f { position: relative; display: flex; align-items: center; }
+.libadd-f > i { position: absolute; left: 15px; color: var(--mute); pointer-events: none; }
+.libadd-f .inp { padding-left: 42px; padding-right: 42px; width: 100%; }
+.libadd-x { position: absolute; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--bg2); color: var(--mute); cursor: pointer; }
+.libadd-l { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.libadd-l li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--bg2); }
+.libadd-l .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.libadd-l .t b, .libadd-l .t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.libadd-l .t small { color: var(--mute); font-size: 12px; }
+.libadd-b { flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; background: linear-gradient(140deg, #8b6dff, #5b3df5); }
+.libadd-b.on { background: #10b981; }
+.libadd-none { margin: 10px 2px 0; font-size: 13.5px; color: var(--mute); }
+.libadd-none a { color: var(--acc); font-weight: 700; }

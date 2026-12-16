@@ -35,6 +35,12 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
   const [canPaste, setCanPaste] = useState(false);
   const P = PREFIX[lang];
   const [ok, setOk] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ status: 'published' | 'pending'; id: number; name: string } | null>(null);
+  const [count, setCount] = useState(0);
+  function again() {
+    setSent(null); setCount(n => n + 1); setBody(''); setTags(''); reset();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   const step2 = useRef<HTMLFormElement>(null);
   useEffect(() => {
     setOk(new URLSearchParams(window.location.search).get('ok')); sessionStorage.removeItem('cm_reloaded');
@@ -76,7 +82,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
     try { const t = (await navigator.clipboard.readText()).trim(); if (t) void check(undefined, t.slice(0, 1000)); } catch { /* ruxsat berilmadi */ }
   }
 
-  function reset() { setMode(''); setChk(null); setUrl(''); setTitle(''); setErr(''); setTimeout(() => document.getElementById('cm-url')?.focus(), 50); }
+  function reset() { setMode(''); setChk(null); setUrl(''); setTitle(''); setErr(''); try { const c = localStorage.getItem('cm_last_cat'); if (c && cats.some(x => x.id === c)) setCat(c); } catch { /* */ } setTimeout(() => document.getElementById('cm-url')?.focus(), 50); }
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
@@ -87,8 +93,10 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
     try {
       const r = await cmCreatePost({ url: chk.url, title, body, category: cat === OTHER ? '' : cat, tags, lang });
       if (!r.ok) { setErr(ct(lang, r.error || 'eServer')); setBusy(''); return; }
-      const msg = r.status === 'published' ? 'ok=1' : 'ok=pending';
-      window.location.href = r.status === 'published' ? `${P}/resurs/?k=${encodeURIComponent(r.key || '')}&${msg}` : `${P}/yangi/?${msg}`;
+      // Sahifa qayta yuklanmaydi: rahmat oynasi chiqadi, keyingi resursni shu yerning o'zida qo'shish mumkin
+      try { if (cat) localStorage.setItem('cm_last_cat', cat); } catch { /* */ }
+      setSent({ status: r.status === 'published' ? 'published' : 'pending', id: r.id || 0, name: name || '' });
+      setBusy('');
     } catch (e) { if (staleReload(e)) return; setErr(ct(lang, 'eServer')); setBusy(''); }
   }
 
@@ -99,7 +107,21 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
 
   return (
     <div className="feed share">
-      {ok === 'pending' && !chk ? <div className="msg msg-ok fade" role="status"><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'okPending')}</div> : null}
+      {sent ? (
+        <div className="thx-bg" role="dialog" aria-modal="true" aria-labelledby="thx-h" onClick={e => { if (e.target === e.currentTarget) again(); }}>
+          <div className="thx">
+            <span className={'thx-ico' + (sent.status === 'pending' ? ' wait' : '')} aria-hidden="true"><i className={'fa-solid ' + (sent.status === 'pending' ? 'fa-hourglass-half' : 'fa-check')} /></span>
+            <h2 id="thx-h">{ct(lang, 'thxTitle')}</h2>
+            <p>{ct(lang, sent.status === 'pending' ? 'thxPending' : 'thxPublished').replace('{name}', sent.name)}</p>
+            <div className="thx-acts">
+              <button type="button" className="btn btn-acc" onClick={again} autoFocus><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'thxAgain')}</button>
+              {sent.status === 'published' && sent.id ? <a className="btn" href={`${P}/p/${sent.id}/`}>{ct(lang, 'thxView')}</a> : <a className="btn" href={`${P}/`}>{ct(lang, 'thxFeed')}</a>}
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {count > 0 && !chk ? <div className="msg msg-ok fade" role="status"><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'thxCount').replace('{n}', String(count))}</div> : null}
+      {ok === 'pending' && !chk && !count ? <div className="msg msg-ok fade" role="status"><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'okPending')}</div> : null}
       <section className="xhero share-hero fade" aria-labelledby="nt">
         <div className="xhero-art" aria-hidden="true">
           <span className="xo xo1" /><span className="xo xo2" />
@@ -150,7 +172,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
         <div className="card share-found fade">
           <ResIcon name={name || '?'} domain={domainOf(chk.url)} logo={chk.catalog?.logo} size={52} />
           <span className="res-t"><b>{name}</b><span>{domainOf(chk.url)}{chk.catalog ? ' · ' + chk.catalog.catName : ''}</span>
-            <span className={'chip ' + (chk.catalog ? 'chip-ok' : 'chip-warn')}><i className={'fa-solid ' + (chk.catalog ? 'fa-circle-check' : 'fa-hourglass-half')} aria-hidden="true" />{chk.catalog ? ct(lang, 'foundInCatalog') : ct(lang, 'notInCatalog')}</span>
+            <span className={'chip ' + (chk.catalog ? 'chip-ok' : 'chip-warn')}><i className={'fa-solid ' + (chk.catalog ? 'fa-circle-check' : 'fa-hourglass-half')} aria-hidden="true" />{chk.catalog ? ct(lang, 'foundInCatalog') : ct(lang, 'notInCatalogShort')}</span>
           </span>
           <button type="button" className="btn btn-sm" onClick={reset}><i className="fa-solid fa-rotate-left" aria-hidden="true" /><span className="hide-m">{ct(lang, 'change')}</span></button>
         </div>
