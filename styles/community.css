@@ -1823,10 +1823,40 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 
 /* ── E'lon qo'shish formasi: kompyuterda 2 ustun, tugma o'ngda ── */
-.oppf .fl > span small { font-weight: 500; color: var(--mute); }
+.oppf .fl > span small, .oppf .fl > label small { font-weight: 500; color: var(--mute); }
 @media (min-width: 1000px) {
   .oppf { gap: 14px; }
   .oppf-2w { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .oppf > .btn { align-self: flex-end; min-width: 180px; justify-content: center; }
   .oppf textarea.inp { min-height: 110px; }
 }
+
+/* ── Sana tanlash (kalendar oynasi) ── */
+.dpk { position: relative; }
+.dpk-btn { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; color: var(--mute); font: inherit; font-weight: 400; }
+.dpk-btn.has { color: var(--ink); font-weight: 600; }
+.dpk-btn > i:first-child { color: var(--acc); }
+.dpk-btn > span:not(.dpk-x) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dpk-cv { font-size: 11px; color: var(--mute); }
+.dpk-x { display: grid; place-items: center; width: 26px; height: 26px; margin-right: -6px; border-radius: 50%; color: var(--mute); }
+.dpk-x:hover { background: var(--bg2); color: var(--ink); }
+.dpk-pop { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; width: min(320px, calc(100vw - 32px)); padding: 14px; border-radius: 20px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 48px -20px rgba(40, 25, 110, .45); animation: dpkIn .16s ease-out; }
+@keyframes dpkIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.dpk-quick { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.dpk-q { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink2); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.dpk-q:hover { border-color: color-mix(in srgb, var(--acc) 40%, var(--line)); color: var(--acc); }
+.dpk-q.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.dpk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.dpk-head b { font-size: 14.5px; color: var(--ink); }
+.dpk-nav { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--bg2); color: var(--ink2); cursor: pointer; display: grid; place-items: center; font-size: 12px; }
+.dpk-nav:hover:not(:disabled) { background: color-mix(in srgb, var(--acc) 14%, var(--bg2)); color: var(--acc); }
+.dpk-nav:disabled { opacity: .35; cursor: default; }
+.dpk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dpk-wd { text-align: center; font-size: 11px; font-weight: 800; color: var(--mute); padding: 4px 0 6px; }
+.dpk-d { aspect-ratio: 1; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+.dpk-d:hover:not(:disabled) { background: color-mix(in srgb, var(--acc) 12%, transparent); color: var(--acc); }
+.dpk-d.today { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 45%, transparent); }
+.dpk-d.on { background: var(--acc); color: #fff; box-shadow: 0 6px 14px -6px var(--acc); }
+.dpk-d:disabled { color: var(--mute); opacity: .35; cursor: default; }
+.dpk-pop { scroll-margin-bottom: 96px; }

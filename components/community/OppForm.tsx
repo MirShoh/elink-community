@@ -4,8 +4,12 @@ import { useState } from 'react';
 import { cmAddOpp } from '@/lib/actions/opps';
 import { ct, type CmKey } from '@/lib/community/texts';
 import type { Lang } from '@/lib/i18n/core';
+import DatePick from './DatePick';
 
 const KINDS: [string, CmKey, string][] = [['grant', 'kGrant', 'fa-sack-dollar'], ['contest', 'kContest', 'fa-trophy'], ['job', 'kJob', 'fa-briefcase'], ['freelance', 'kFreelance', 'fa-laptop-code']];
+
+// Server 400 kungacha qabul qiladi
+const maxDate = (min: string) => { const t = new Date(min + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + 400); return t.toISOString().slice(0, 10); };
 
 export default function OppForm({ lang, initKind = '', minDate }: { lang: Lang; initKind?: string; minDate: string }) {
   const [f, setF] = useState({ kind: initKind, title: '', url: '', org: '', place: '', deadline: '', body: '' });
@@ -35,7 +39,8 @@ export default function OppForm({ lang, initKind = '', minDate }: { lang: Lang; 
       <label className="fl"><span>{ct(lang, 'oppTitle')}</span><input className="inp" value={f.title} onChange={set('title')} maxLength={140} placeholder={ct(lang, 'oppTitlePh')} required /></label>
       <div className="oppf-2 oppf-2w">
         <label className="fl"><span>{ct(lang, 'oppUrl')}</span><input className="inp" type="url" inputMode="url" value={f.url} onChange={set('url')} maxLength={600} placeholder="https://" required /></label>
-        <label className="fl"><span>{ct(lang, 'oppDeadline')} <small>({ct(lang, 'optional')})</small></span><input className="inp" type="date" min={minDate} value={f.deadline} onChange={set('deadline')} /></label>
+        <div className="fl"><label htmlFor="opp-dl">{ct(lang, 'oppDeadline')} <small>({ct(lang, 'optional')})</small></label>
+          <DatePick lang={lang} id="opp-dl" value={f.deadline} onChange={v => setF(x => ({ ...x, deadline: v }))} min={minDate} max={maxDate(minDate)} /></div>
       </div>
       <div className="oppf-2">
         <label className="fl"><span>{ct(lang, 'oppOrg')}</span><input className="inp" value={f.org} onChange={set('org')} maxLength={80} /></label>
