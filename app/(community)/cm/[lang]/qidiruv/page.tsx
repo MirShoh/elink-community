@@ -1,5 +1,6 @@
 // Qidiruv: postlar, odamlar, katalog resurslari
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
 import { cardViewer, catalogCategories, hitsFor, search, hitKey } from '@/lib/server/community';
@@ -29,7 +30,10 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const none = r.q.length >= 2 && !r.posts.length && !r.users.length && !r.resources.length;
   // Topilmasa — shu yerning o'zida qo'shish: so'rov havolaga o'xshasa, ulashish formasi u bilan ochiladi
   const t = raw.trim();
-  const addHref = P + '/yangi/' + (/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t) ? '?u=' + encodeURIComponent(t) : '');
+  const isUrl = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t);
+  const addHref = P + '/yangi/' + (isUrl ? '?u=' + encodeURIComponent(t) : '');
+  // Havola qidirilib, hech narsa topilmasa — darhol shu havola bilan qo'shish formasi ochiladi
+  if (none && isUrl) redirect(addHref);
   return (
     <>
       <main id="main" className="main">
@@ -59,7 +63,11 @@ export default async function SearchPage({ params, searchParams }: Props) {
             </div>
           </section>
         ) : null}
-        {none ? <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-magnifying-glass" /></span><p>{ct(lang, 'searchNone')}</p><p className="s-add-t">{ct(lang, 'searchAddHint')}</p><a className="btn btn-acc" href={addHref}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'searchAdd')}</a></div> : null}
+        {none ? <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-magnifying-glass" /></span><p>{ct(lang, 'searchNone')}</p><p className="s-add-t">{ct(lang, 'searchAddName').replace('{q}', t)}</p>
+          <form className="s-addf" action={P + '/yangi/'}>
+            <input className="inp" name="u" type="text" inputMode="url" required autoFocus placeholder={ct(lang, 'searchAddPh')} aria-label={ct(lang, 'urlLabel')} maxLength={500} />
+            <button type="submit" className="btn btn-acc"><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'ideasAdd')}</button>
+          </form></div> : null}
 
         {r.resources.length ? (
           <section aria-labelledby="sr-r">
