@@ -14,6 +14,8 @@ const tok = Object.fromEntries((process.env.CM_TOKENS && fs.existsSync(process.e
   .split('\n').filter(Boolean).map(l => l.trim().split('=')));
 const users = !!(tok.ali && tok.vali);
 
+/** 404 holati: loading.tsx sabab sahifa oqimda keladi va "topilmadi" sahifasi 200 kod bilan qaytadi — Next belgisiga qaraladi */
+const code = async (path, who) => { const r = await get(path, who); const t = await r.text(); return r.status === 404 || /NEXT_HTTP_ERROR_FALLBACK;404/.test(t) ? 404 : r.status; };
 const get = (path, who, opts = {}) => fetch(BASE + path, { redirect: 'manual', ...opts, headers: { ...(who ? { cookie: `${COOKIE}=${tok[who]}` } : {}), ...(opts.headers || {}) } });
 
 // Server Action identifikatorlari sahifa skriptlaridan nomi bilan olinadi. Next amalni faqat u ishlatiladigan
@@ -75,9 +77,9 @@ test('/api/auth/me — mehmon, keshlanmaydi', async () => {
 
 test('marshrutlar: slash, 404, moderatsiya yopiq', async () => {
   assert.ok([301, 308].includes((await get('/kashf')).status), 'slashsiz manzil yo\'naltiriladi');
-  assert.equal((await get('/moderatsiya/')).status, 404);
-  assert.equal((await get('/u/hech_kim_yoq_zz/')).status, 404);
-  assert.equal((await get('/p/999999999/')).status, 404);
+  assert.equal((await code('/moderatsiya/')), 404);
+  assert.equal((await code('/u/hech_kim_yoq_zz/')), 404);
+  assert.equal((await code('/p/999999999/')), 404);
   assert.equal((await get('/bildirishnomalar/')).status, 200);
   assert.equal((await fetch('https://test.elink.uz/cm/uz/', { redirect: 'manual' })).status, 404, 'katalog saytida /cm/ ochilmaydi');
 });
@@ -118,8 +120,8 @@ test('oddiy foydalanuvchi moderator amallarini bajara olmaydi', { skip: !users }
   assert.equal((await call('modPost', [id, 'hide', ''], 'vali')).data?.error, 'mNoAccess');
   assert.equal((await call('modUser', [1, 'ban', ''], 'vali')).data?.error, 'mNoAccess');
   assert.equal((await call('modReport', [1, 'dismiss', ''], 'vali')).data?.error, 'mNoAccess');
-  assert.equal((await get('/moderatsiya/', 'vali')).status, 404);
-  assert.equal((await get('/moderatsiya/', 'ali')).status, 200, 'moderatorga ochiladi');
+  assert.equal((await code('/moderatsiya/', 'vali')), 404);
+  assert.equal((await code('/moderatsiya/', 'ali')), 200, 'moderatorga ochiladi');
 });
 
 test('like: yoqish va qaytarish, son to\'g\'ri', { skip: !users }, async () => {
@@ -161,6 +163,37 @@ test('rate limit: 10 daqiqada 20 tadan ortiq izoh yo\'q', { skip: !users }, asyn
     else assert.equal(r?.ok, true, `izoh ${i}`);
   }
   assert.ok(blocked, '21-izoh bloklanishi kerak edi');
+});
+
+test('to\'liq adminlik: tasdiqlangan postni o\'chirish, qaytarish; izohni o\'chirish va qaytarish', { skip: !users }, async () => {
+  const html = await get('/moderatsiya/', 'ali').then(r => r.text());
+  const ids = [...html.matchAll(/href="\/p\/(\d+)\/"/g)].map(m => Number(m[1]));
+  assert.ok(ids.length, 'navbatda post bor');
+  const id = Math.max(...ids);
+  // mehmon: faqat chiqqan post ko'rinadi (loading.tsx tufayli sahifa oqimda keladi — 404 sahifasi 200 kod bilan, shuning uchun matnga qaraladi)
+  const st = async () => { const r = await get(`/p/${id}/`, null); const t = await r.text(); return r.status === 404 || /NEXT_HTTP_ERROR_FALLBACK;404/.test(t) ? 404 : r.status; };
+  assert.equal((await call('modPost', [id, 'delete', ''], 'vali')).data?.error, 'mNoAccess', 'oddiy a\'zo o\'chira olmaydi');
+  assert.equal((await call('modPost', [id, 'approve', ''], 'ali')).data?.ok, true, 'tasdiqlash');
+  assert.equal(await st(), 200);
+  assert.equal((await call('modPost', [id, 'delete', ''], 'ali')).data?.ok, true, 'tasdiqlangandan keyin o\'chirish');
+  assert.equal(await st(), 404);
+  assert.equal((await call('modPost', [id, 'delete', ''], 'ali')).data?.error, 'mState', 'ikki marta o\'chmaydi');
+  assert.equal((await call('modPost', [id, 'restore', ''], 'ali')).data?.ok, true, 'o\'chirilganni qaytarish');
+  assert.equal(await st(), 200);
+  assert.equal((await call('modPost', [id, 'hide', ''], 'ali')).data?.ok, true);
+  assert.equal((await call('modPost', [id, 'restore', ''], 'ali')).data?.ok, true, 'yashiringanni qaytarish');
+  // izoh
+  // izohni moderator yozadi: vali'ning izoh limiti (20 / 10 daqiqa) oldingi testda tugagan
+  assert.equal((await call('cmAddComment', [id, 'E2E izoh: o\'chirish sinovi', null], 'ali')).data?.ok, true);
+  const page = await get(`/p/${id}/`, 'ali').then(r => r.text());
+  const cid = Math.max(...[...page.matchAll(/id="c(\d+)"/g)].map(m => Number(m[1])));
+  assert.ok(cid > 0, 'izoh id topildi');
+  assert.equal((await call('modComment', [cid, 'delete', ''], 'ali')).data?.ok, true, 'izohni o\'chirish');
+  assert.ok(!(await get(`/p/${id}/`, null).then(r => r.text())).includes('o\'chirish sinovi'), 'o\'chgan izoh ko\'rinmaydi');
+  assert.equal((await call('modComment', [cid, 'restore', ''], 'ali')).data?.ok, true, 'izohni qaytarish');
+  // jurnal: "Bekor qilish" tugmalari chiqadi
+  const log = await get('/moderatsiya/?tab=jurnal', 'ali').then(r => r.text());
+  assert.ok(log.includes('mod-undo'), 'jurnalda Bekor qilish tugmasi');
 });
 
 test('ban: moderator ban qilsa — sessiya darhol tugaydi; moderator o\'zini ban qila olmaydi', { skip: !users }, async () => {
