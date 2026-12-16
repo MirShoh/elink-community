@@ -81,8 +81,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
                   <span className="n">{h.catName}</span>
                 </a>
               ))}
+              {/* Oxirgi kartochka — o'zi qo'shish (natijalar ichida, resurs kabi) */}
+              <a className="ctile ctile-add" href={addHref}>
+                <span className="ctile-add-ic" aria-hidden="true"><i className="fa-solid fa-plus" /></span>
+                <b>{ct(lang, 'ideasAdd')}</b>
+                <span className="n">{ct(lang, 'searchAddTile')}</span>
+              </a>
             </div>
-            <a className="s-add" href={addHref}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'searchAddMiss')}</a>
           </section>
         ) : null}
         {r.users.length ? (

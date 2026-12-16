@@ -1506,3 +1506,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* "+" menyu balandligiga ta'sir qilmasin: o'z joyida suzib turadi */
 .tabbar a.tb-new { position: relative; align-self: stretch; }
 .tb-plus { position: absolute; top: -22px; left: 50%; margin: 0 0 0 -29px; }
+/* Qidiruv natijalarida "Qo'shish" kartochkasi */
+.ctile-add { border: 1.5px dashed color-mix(in srgb, var(--acc) 45%, transparent) !important; background: color-mix(in srgb, var(--acc) 5%, var(--card)) !important; box-shadow: none !important; }
+.ctile-add-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-size: 18px; background: linear-gradient(140deg, #8b6dff, #5b3df5); box-shadow: 0 8px 16px -8px rgba(91, 61, 245, .7); }
+.ctile-add b { color: var(--acc); }
