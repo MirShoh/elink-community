@@ -5,27 +5,28 @@ import { useEffect, useRef, useState } from 'react';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 import { dayTitle } from '@/lib/community/day';
 import { tashkentDay } from '@/lib/community/pure';
+import { MethodsAuto } from './CmLogin';
 
 const T = {
   uz: { pick: 'Tilni tanlang', pickSub: "Keyin ham o'zgartirish mumkin", next: 'Davom etish', skip: "O'tkazib yuborish", back: 'Orqaga',
     s: [["Foydali saytlar bir joyda", "{n} dan ortiq tekshirilgan sayt va vosita — AI, dizayn, ta'lim, biznes va boshqalar."],
         ["Tajriba ulashing", "Sinab ko'rgan saytlaringiz haqida yozing, savol bering va boshqalarning tavsiyalarini o'qing."],
         ["Imkoniyatni qo'ldan boy bermang", "Har kuni yangi saytlar, grant va ishlar. Yoqqanini kutubxonangizga saqlang."]],
-    end: "Xush kelibsiz!", endSub: "Kirsangiz — post yozish, saqlash va tavsiya qilish ochiladi. Google yoki Telegram bilan bir necha soniya.",
+    end: "Xush kelibsiz!", endSub: "Post yozish, saqlash va tavsiya qilish uchun kiring.",
     login: 'Kirish', guest: "Mehmon sifatida ko'rish",
     c1: ['AI vositalar', 'Dizayn va kreativ', 'Bepul kurslar'], c1s: 'Kategoriya', d: ['Imkoniyatlar', '16-dekabr', 'AI yordamchi', 'AI vositalar', 'Dizayn vositasi', 'Foydali saytlar', 'Python kursi', "Bepul o'rganish", 'Startap granti', '⏳ 5 kun qoldi'], q: ['2 daqiqa oldin', 'Savol', "Video montaj uchun bepul va oson dastur bormi?", 'Eng yaxshi javob', 'Tajriba ulashdi', 'Video muharrir', "bepul · 1 yildan beri ishlataman"], p: ['Dilnoza', '@dilnoza · 2 soat', "Shu sayt orqali bepul dizayn kursini topdim, hammaga tavsiya qilaman 🔥", 'Tavsiya', 'Saqlandi'] },
   ru: { pick: 'Выберите язык', pickSub: 'Можно изменить позже', next: 'Далее', skip: 'Пропустить', back: 'Назад',
     s: [['Полезные сайты в одном месте', 'Более {n} проверенных сайтов и инструментов — AI, дизайн, обучение, бизнес и другое.'],
         ['Делитесь опытом', 'Пишите о сайтах, которые попробовали, задавайте вопросы и читайте рекомендации других.'],
         ['Не упустите возможности', 'Каждый день новые сайты, гранты и вакансии. Сохраняйте понравившееся в библиотеку.']],
-    end: 'Добро пожаловать!', endSub: 'После входа можно писать посты, сохранять и рекомендовать. Через Google или Telegram за пару секунд.',
+    end: 'Добро пожаловать!', endSub: 'Войдите, чтобы писать посты, сохранять и рекомендовать.',
     login: 'Войти', guest: 'Смотреть как гость',
     c1: ['AI-инструменты', 'Дизайн и креатив', 'Бесплатные курсы'], c1s: 'Категория', d: ['Возможности', '16 декабря', 'AI-помощник', 'AI-инструменты', 'Сервис для дизайна', 'Полезные сайты', 'Курс Python', 'Бесплатное обучение', 'Грант для стартапа', '⏳ осталось 5 дней'], q: ['2 мин назад', 'Вопрос', 'Есть бесплатная и простая программа для монтажа видео?', 'Лучший ответ', 'поделилась опытом', 'Видеоредактор', 'бесплатно · пользуюсь уже год'], p: ['Дильноза', '@dilnoza · 2 ч', 'Нашла здесь бесплатный курс по дизайну — всем советую 🔥', 'Рекомендую', 'Сохранено'] },
   en: { pick: 'Choose your language', pickSub: 'You can change it later', next: 'Continue', skip: 'Skip', back: 'Back',
     s: [['Useful sites in one place', 'Over {n} checked sites and tools — AI, design, learning, business and more.'],
         ['Share your experience', "Write about sites you've tried, ask questions and read what others recommend."],
         ["Don't miss opportunities", 'New sites, grants and jobs every day. Save the ones you like to your library.']],
-    end: 'Welcome!', endSub: 'Sign in to post, save and recommend. With Google or Telegram in a few seconds.',
+    end: 'Welcome!', endSub: 'Sign in to post, save and recommend.',
     login: 'Sign in', guest: 'Browse as a guest',
     c1: ['AI tools', 'Design & creative', 'Free courses'], c1s: 'Category', d: ['Opportunities', 'December 16', 'AI assistant', 'AI tools', 'Design tool', 'Useful sites', 'Python course', 'Free learning', 'Startup grant', '⏳ 5 days left'], q: ['2 min ago', 'Question', 'Is there a free and easy video editing app?', 'Best answer', 'shared experience', 'Video editor', 'free · using it for a year'], p: ['Dilnoza', '@dilnoza · 2h', 'Found a free design course here — recommending it to everyone 🔥', 'Recommend', 'Saved'] },
 } as const;
@@ -74,21 +75,6 @@ function Art({ n, t, lang }: { n: number; t: (typeof T)[Lang]; lang: Lang }) {
   );
 }
 
-function EndArt({ t }: { t: (typeof T)[Lang] }) {
-  return (
-    <div className="ia ia4" aria-hidden="true">
-      <div className="ia-post">
-        <div className="ia-post-h"><span className="ia-pav">D</span><div><b>{t.p[0]}</b><small>{t.p[1]}</small></div></div>
-        <p>{t.p[2]}</p>
-        <div className="ia-post-f"><span><i className="fa-solid fa-heart" /> 24</span><span><i className="fa-regular fa-comment" /> 6</span><span className="ia-sv"><i className="fa-solid fa-bookmark" /></span></div>
-      </div>
-      <span className="ia-pill p1"><i className="fa-solid fa-thumbs-up" /> {t.p[3]}</span>
-      <span className="ia-pill p2"><i className="fa-solid fa-circle-check" /> {t.p[4]}</span>
-      <div className="ia-avs"><span>A</span><span>M</span><span>S</span><span>N</span><b>+</b></div>
-    </div>
-  );
-}
-
 export default function Intro({ lang, size }: { lang: Lang; size: number }) {
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);   // 0 til, 1-3 slaydlar, 4 kirish
@@ -114,8 +100,7 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
     if (sel !== lang) { const rest = location.pathname.replace(/^\/(ru|en)(?=\/|$)/, '') || '/'; location.href = P + rest + location.search; return; }
     setShow(false);
   }
-  function login() { done(); location.href = `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`; }
-  const go = (d: number) => setStep(s => Math.max(0, Math.min(4, s + d)));
+  const go = (d: number) => setStep(s => { const n = Math.max(0, Math.min(4, s + d)); if (n === 4) done(); return n; });
   return (
     <div className="intro" role="dialog" aria-modal="true" aria-label="eLink"
       onTouchStart={e => { x0.current = e.touches[0].clientX; }}
@@ -123,7 +108,7 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
       <div className="intro-in">
         <div className="intro-top">
           {step > 0 ? <button type="button" className="intro-ib" onClick={() => go(-1)} aria-label={t.back}><i className="fa-solid fa-arrow-left" /></button> : <span className="intro-mark">e</span>}
-          {step > 0 && step < 4 ? <button type="button" className="intro-skip" onClick={() => setStep(4)}>{t.skip}</button> : null}
+          {step > 0 && step < 4 ? <button type="button" className="intro-skip" onClick={() => { done(); setStep(4); }}>{t.skip}</button> : null}
         </div>
 
         {step === 0 ? (
@@ -147,16 +132,18 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
           </div>
         ) : (
           <div className="intro-body intro-end" key="e">
-            <EndArt t={t} />
+            <div className="intro-avs" aria-hidden="true"><span>A</span><span>M</span><span className="intro-logo">e</span><span>S</span><span>N</span></div>
             <h1>{t.end}</h1>
             <p>{t.endSub}</p>
+            <div className="xhero intro-lg">
+              <MethodsAuto lang={sel} back={P + '/'} />
+            </div>
           </div>
         )}
 
         <div className="intro-foot">
           {step > 0 && step < 4 ? <div className="intro-dots" aria-hidden="true">{[1, 2, 3].map(i => <span key={i} className={i === step ? 'on' : ''} />)}</div> : null}
           {step < 4 ? <button type="button" className="intro-btn" onClick={() => go(1)}>{t.next}</button> : <>
-            <button type="button" className="intro-btn" onClick={login}><i className="fa-solid fa-right-to-bracket" /> {t.login}</button>
             <button type="button" className="intro-ghost" onClick={guest}>{t.guest}</button>
           </>}
         </div>

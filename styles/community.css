@@ -1353,3 +1353,20 @@ html.dark .ia-pill.p3 { background: var(--card); }
 .ia2q { height: 318px; } .ia-a { bottom: 0; } .ia-pill.p3 { top: auto; right: auto; bottom: -10px; left: 2%; z-index: 2; }
 .ia-pill.p3 { bottom: auto; left: auto; top: 112px; right: 4%; }
 .ia-like { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #f43f5e; background: color-mix(in srgb, #f43f5e 10%, var(--card)); }
+/* Intro oxirgi qadam: kirish usullari shu oynaning ichida (binafsha karta) */
+.intro-end { justify-content: flex-start; padding-top: 4px; }
+.intro-end .ia4 { height: 190px; transform: scale(.82); margin: -14px 0 -18px; }
+.intro-end h1 { margin-top: 6px; }
+.intro-lg { width: 100%; margin-top: 18px; padding: 18px 16px; border-radius: 26px; text-align: left; }
+.intro-lg .lg-stack { max-width: none; margin: 0; }
+.intro-lg .lg-btn { height: 52px; font-size: 15px; }
+.intro-lg .lg-tgw small { color: rgba(255, 255, 255, .8); }
+.intro-in:has(.intro-end) { overflow-y: auto; }
+.intro-end { padding-top: 16px; }
+.intro-avs { display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+.intro-avs > span { width: 44px; height: 44px; margin: 0 -6px; border-radius: 50%; border: 3px solid var(--bg); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; }
+.intro-avs > span:nth-child(1) { background: linear-gradient(135deg, #06b6d4, #3b82f6); transform: translateY(6px); }
+.intro-avs > span:nth-child(2) { background: linear-gradient(135deg, #f97316, #ec4899); }
+.intro-avs > span:nth-child(4) { background: linear-gradient(135deg, #10b981, #06b6d4); }
+.intro-avs > span:nth-child(5) { background: linear-gradient(135deg, #eab308, #f97316); transform: translateY(6px); }
+.intro-avs > .intro-logo { position: relative; z-index: 1; width: 72px; height: 72px; border-radius: 22px; font-size: 34px; margin: 0 -2px; border: 0; transform: rotate(-6deg); }
