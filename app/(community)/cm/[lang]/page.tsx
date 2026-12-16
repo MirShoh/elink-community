@@ -11,7 +11,7 @@ import { cardViewer, followingPosts, forYouPosts, hitsFor, latestPosts, PAGE, ty
 import { ct } from '@/lib/community/texts';
 import PostCard from '@/components/community/PostCard';
 import Rail from '@/components/community/Rail';
-import FeedHero from '@/components/community/FeedHero';
+import FeedHero, { RailStats } from '@/components/community/FeedHero';
 import Ideas from '@/components/community/Ideas';
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; oldin?: string; ochirildi?: string }> };
@@ -47,7 +47,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
       <main id="main" className="main">
         {sp.ochirildi && !me ? <div className="msg msg-ok fade" role="status" style={{ marginBottom: 12 }}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'delAccDone')}</div> : null}
         <FeedHero lang={lang} me={me} />
-        {tab === '' ? <><TodayCard lang={lang} /><QaCard lang={lang} /></> : null}
+        {tab === '' ? <><TodayCard lang={lang} /><div className="only-narrow"><QaCard lang={lang} /></div></> : null}
         <nav className="tabs" aria-label={ct(lang, 'feedTitle')}>
           {tabs.map(([k, label, ico]) => <a key={k} href={k ? `${P}/?tab=${k}` : P + '/'} aria-current={k === tab ? 'page' : undefined}><i className={'fa-solid ' + ico} aria-hidden="true" />{label}</a>)}
         </nav>
@@ -73,7 +73,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
         )}
         {next ? <div className="more"><a className="btn" href={`${P}/?tab=${tab}&oldin=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
       </main>
-      <Rail lang={lang} />
+      <Rail lang={lang} top={<><RailStats lang={lang} /><QaCard lang={lang} /></>} />
     </>
   );
 }

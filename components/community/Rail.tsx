@@ -7,10 +7,11 @@ import { domainOf } from '@/lib/community/url';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 import { hotResources, newMembers, siteInfo } from '@/lib/server/community';
 
-export default async function Rail({ lang }: { lang: Lang }) {
+export default async function Rail({ lang, top }: { lang: Lang; top?: React.ReactNode }) {
   const [hot, members, site] = await Promise.all([hotResources(lang, 6), newMembers(6), siteInfo()]);
   return (
     <aside className="rail" aria-label={ct(lang, 'navExplore')}>
+      {top}
       <div className="card cta">
         <b>{ct(lang, 'shareCta')}</b>
         <p>{ct(lang, 'shareCtaSub')}</p>
