@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { ct } from '@/lib/community/texts';
-import { currentUser } from '@/lib/server/auth';
-import { folderById, folderItems } from '@/lib/server/library';
+import { folderGate } from '@/lib/server/gates';
+import { folderItems } from '@/lib/server/library';
 import { userHref } from '@/components/community/PostCard';
 import Avatar from '@/components/community/Avatar';
 import LibItems from '@/components/community/LibItems';
@@ -13,11 +13,8 @@ import Rail from '@/components/community/Rail';
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ lang: string; id: string }> };
 
-async function load(id: string) {
-  const [f, me] = await Promise.all([folderById(Number(id)), currentUser()]);
-  if (!f || f.user.status !== 'active' || (!f.is_public && f.user_id !== me?.id)) return null;
-  return { f, me };
-}
+// "Bormi?" — lib/server/gates.ts (layout bilan bir xil, bitta so'rovda bir marta)
+const load = (id: string) => folderGate(id);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, id } = await params;

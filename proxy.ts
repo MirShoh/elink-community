@@ -13,6 +13,9 @@ export function proxy(req: NextRequest) {
   url.pathname = `/cm/${lang}${m ? (m[2] || '/') : p}`;
   const headers = new Headers(req.headers);
   headers.set('x-elink-lang', lang);
+  // Resurs sahifasi layout'i "bormi?" tekshiruvi uchun (layout searchParams ko'rmaydi). Mijozdan kelgan qiymatga ishonilmaydi — doim qayta yoziladi.
+  const k = req.nextUrl.searchParams.get('k');
+  if (k) headers.set('x-cm-k', encodeURIComponent(k.slice(0, 500))); else headers.delete('x-cm-k');
   return NextResponse.rewrite(url, { request: { headers } });
 }
 

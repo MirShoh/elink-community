@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
-import { currentUser } from '@/lib/server/auth';
+import { userGate } from '@/lib/server/gates';
 import { cardViewer, followCounts, hitsFor, isFollowing, isMod, savedPosts, userByName, userPosts, hitKey } from '@/lib/server/community';
 import ReportButton from '@/components/community/ReportButton';
 import ModButtons from '@/components/community/ModButtons';
@@ -28,9 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProfilePage({ params, searchParams }: Props) {
   const { lang: l, username } = await params;
   const lang: Lang = isLang(l) ? l : 'uz';
-  const [u, me] = await Promise.all([userByName(username), currentUser()]);
+  const g = await userGate(username);   // "bormi?" — layout bilan bir xil (lib/server/gates.ts)
+  if (!g) notFound();
+  const { u, me } = g;
   const mod = isMod(me);
-  if (!u || (u.status === 'banned' && me?.id !== u.id && !mod)) notFound();
   const own = me?.id === u.id;
   const tab = own && (await searchParams).tab === 'saqlangan' ? 'saqlangan' : '';
   const P = PREFIX[lang];

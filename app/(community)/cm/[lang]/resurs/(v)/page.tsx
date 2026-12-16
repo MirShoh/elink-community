@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
-import { cardViewer, catalogHit, categoryResources, hitsFor, isMod, refOf, resourcePosts, hitKey } from '@/lib/server/community';
+import { cardViewer, categoryResources, hitsFor, isMod, hitKey } from '@/lib/server/community';
 import { catalogClicks, myClaim, ownersOf, recState } from '@/lib/server/owners';
 import RecommendButton from '@/components/community/RecommendButton';
 import SaveButton from '@/components/community/SaveButton';
@@ -11,7 +11,7 @@ import ClaimPanel from '@/components/community/ClaimPanel';
 import FixButton from '@/components/community/FixButton';
 import OwnerStats from '@/components/community/OwnerStats';
 import { userHref } from '@/components/community/PostCard';
-import { currentUser } from '@/lib/server/auth';
+import { meOnce, resourceGate } from '@/lib/server/gates';
 import { paletteFor } from '@/lib/catalog/util';
 import { resHref } from '@/components/community/PostCard';
 import { ct } from '@/lib/community/texts';
@@ -22,13 +22,8 @@ import Rail from '@/components/community/Rail';
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ k?: string; ok?: string }> };
 
-async function load(lang: Lang, k: string | undefined) {
-  const key = String(k || '').slice(0, 500);
-  if (!key) return null;
-  const [hit, ref, posts] = await Promise.all([catalogHit(key, lang), refOf(key), resourcePosts(key)]);
-  if (!hit && !(ref && posts.length)) return null;   // katalogda yo'q va tasdiqlangan posti yo'q — sahifa yo'q
-  return { key, hit, ref, posts };
-}
+// "Bormi?" — lib/server/gates.ts (layout bilan bir xil, bitta so'rovda bir marta)
+const load = (lang: Lang, k: string | undefined) => resourceGate(lang, k);
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -48,7 +43,7 @@ export default async function ResourcePage({ params, searchParams }: Props) {
   const url = d.hit ? d.hit.url : d.posts[0].url;
   const name = d.hit ? d.hit.name : d.ref?.name || d.key;
   const domain = domainOf(url);
-  const me = await currentUser();
+  const me = await meOnce();
   const [hits, more, v, owners, claim, rec, saved] = await Promise.all([hitsFor(d.posts, lang), d.hit ? categoryResources(d.hit.catId, lang, 9) : Promise.resolve([]), cardViewer(me, d.posts), ownersOf(d.key), myClaim(d.key, me), recState(d.key, me), savedKeys(me)]);
   const isOwner = !!me && owners.some(o => o.id === me.id);
   // Statistika: faqat tasdiqlangan egaga va moderatorga

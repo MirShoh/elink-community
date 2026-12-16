@@ -2,8 +2,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
-import { currentUser } from '@/lib/server/auth';
-import { catalogCategories, hitsFor, isMod, modCounts, seedCandidates, modHiddenComments, modHiddenPosts, modLog, modQueue, modReports, hitKey } from '@/lib/server/community';
+import { modGate } from '@/lib/server/gates';
+import { catalogCategories, hitsFor, modCounts, seedCandidates, modHiddenComments, modHiddenPosts, modLog, modQueue, modReports, hitKey } from '@/lib/server/community';
 import { ago, ct } from '@/lib/community/texts';
 import PostCard, { postHref, userHref } from '@/components/community/PostCard';
 import PageHead from '@/components/community/PageHead';
@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ModerationPage({ params, searchParams }: Props) {
   const { lang: l } = await params;
   const lang: Lang = isLang(l) ? l : 'uz';
-  const me = await currentUser();
-  if (!isMod(me)) notFound();
+  const me = await modGate();   // layout bilan bir xil tekshiruv (lib/server/gates.ts)
+  if (!me) notFound();
   const sp = await searchParams;
   const t = sp.tab;
   const tab = (TABS as readonly string[]).includes(String(t)) ? (t as typeof TABS[number]) : 'navbat';
