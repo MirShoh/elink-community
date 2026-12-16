@@ -1,5 +1,7 @@
 // Kashf qilish: katalog bo'limlari (resurs va post sonlari bilan), tanlangan bo'lim (resurslari + postlari),
 // ko'p muhokama qilinayotganlar, yangi a'zolar
+import TodayCard from '@/components/community/TodayCard';
+import QaCard from '@/components/community/QaCard';
 import type { Metadata } from 'next';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
@@ -154,6 +156,8 @@ export default async function ExplorePage({ params, searchParams }: Props) {
                 </a>
               ))}
             </div>
+            {/* Telefonda bosh sahifa yengil bo'lsin: Imkoniyatlar va Savol-javob shu yerda (kompyuterda — chap menyu va o'ng ustunda) */}
+            <div className="only-narrow kx-links"><TodayCard lang={lang} /><QaCard lang={lang} /></div>
             {hot.length ? (
               <section aria-labelledby="hot">
                 <h2 id="hot" className="sec"><i className="fa-solid fa-fire" style={{ color: '#f97316' }} aria-hidden="true" /> {ct(lang, 'hot')}</h2>

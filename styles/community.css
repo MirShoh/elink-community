@@ -1429,3 +1429,10 @@ html.dark .ia-pill.p3 { background: var(--card); }
 .rstat > i { font-size: 11px; color: var(--mute); }
 .rail .qacard { margin: 0; }
 .rail .qacard .tcard-ic { display: none; }
+@media (max-width: 1180px) { .only-wide { display: none !important; } }
+.kx-links { display: flex; flex-direction: column; margin-top: 12px; }
+.kx-links .qacard { margin-top: 0; }
+/* Kartalar orasida nafas olish joyi */
+.kx-links { margin-top: 18px; gap: 10px; }
+.kx-links .tcard { margin: 0; }
+.only-wide > .tcard { margin-top: 16px; }

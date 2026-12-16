@@ -33,8 +33,7 @@ export async function RailStats({ lang }: { lang: Lang }) {
   );
 }
 
-export default async function FeedHero({ lang, me }: { lang: Lang; me: SessionUser | null }) {
-  const stats = await statList(lang);
+export default function FeedHero({ lang, me }: { lang: Lang; me: SessionUser | null }) {
   const P = PREFIX[lang];
   return (
     <>
@@ -52,14 +51,6 @@ export default async function FeedHero({ lang, me }: { lang: Lang; me: SessionUs
             : <a className="btn btn-ghost" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'join')}</a>}
         </div>
       </section>
-      <div className="xstats x3 only-narrow">
-        {stats.map(x => (
-          <a key={x.label} className="xstat" href={x.href}>
-            <span className="xstat-ico" style={{ background: `linear-gradient(135deg, ${x.c[0]}, ${x.c[1]})` }} aria-hidden="true"><i className={'fa-solid ' + x.icon} /></span>
-            <b>{fmt(x.n, lang)}</b><span>{x.label}</span>
-          </a>
-        ))}
-      </div>
     </>
   );
 }
