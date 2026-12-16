@@ -16,6 +16,7 @@ import { ct } from '@/lib/community/texts';
 import UserMenu from '@/components/community/UserMenu';
 import ThemeToggle from '@/components/community/ThemeToggle';
 import Intro from '@/components/community/Intro';
+import BackButton from '@/components/community/BackButton';
 import { SideNav, TabBar, type NavItem } from '@/components/community/Nav';
 
 export const dynamic = 'force-dynamic';
@@ -53,6 +54,7 @@ export default async function CommunityLayout({ children, params }: { children: 
         <a className="skip" href="#main">{lang === 'uz' ? "Asosiy qismga o'tish" : lang === 'ru' ? 'К основному содержимому' : 'Skip to content'}</a>
         <header className="hdr">
           <div className="hdr-in">
+            <BackButton home={P + '/'} label={ct(lang, 'goBack')} />
             <a className="logo" href={P + '/'} aria-label={ct(lang, 'brand')}>
               <span className="logo-mark" aria-hidden="true">e</span>
               <span>eLink<small>community</small></span>

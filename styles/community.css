@@ -1444,3 +1444,4 @@ html.dark .ia-pill.p3 { background: var(--card); }
 .rstat .xstat-ico { width: 32px; height: 32px; font-size: 13px; border-radius: 10px; }
 .rstat-t b { font-size: 17px; }
 .rstat-t span { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-back { flex-shrink: 0; margin-right: 2px; } .hdr-back i { font-size: 15px; color: var(--ink); }
