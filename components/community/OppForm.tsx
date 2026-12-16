@@ -33,12 +33,14 @@ export default function OppForm({ lang, initKind = '', minDate }: { lang: Lang; 
         ))}
       </div>
       <label className="fl"><span>{ct(lang, 'oppTitle')}</span><input className="inp" value={f.title} onChange={set('title')} maxLength={140} placeholder={ct(lang, 'oppTitlePh')} required /></label>
-      <label className="fl"><span>{ct(lang, 'oppUrl')}</span><input className="inp" type="url" inputMode="url" value={f.url} onChange={set('url')} maxLength={600} placeholder="https://" required /></label>
+      <div className="oppf-2 oppf-2w">
+        <label className="fl"><span>{ct(lang, 'oppUrl')}</span><input className="inp" type="url" inputMode="url" value={f.url} onChange={set('url')} maxLength={600} placeholder="https://" required /></label>
+        <label className="fl"><span>{ct(lang, 'oppDeadline')} <small>({ct(lang, 'optional')})</small></span><input className="inp" type="date" min={minDate} value={f.deadline} onChange={set('deadline')} /></label>
+      </div>
       <div className="oppf-2">
         <label className="fl"><span>{ct(lang, 'oppOrg')}</span><input className="inp" value={f.org} onChange={set('org')} maxLength={80} /></label>
         <label className="fl"><span>{ct(lang, 'oppPlace')}</span><input className="inp" value={f.place} onChange={set('place')} maxLength={60} placeholder={ct(lang, 'oppPlacePh')} /></label>
       </div>
-      <label className="fl"><span>{ct(lang, 'oppDeadline')}</span><input className="inp" type="date" min={minDate} value={f.deadline} onChange={set('deadline')} /></label>
       <label className="fl"><span>{ct(lang, 'oppBody')}</span><textarea className="inp" rows={3} value={f.body} onChange={set('body')} maxLength={1000} placeholder={ct(lang, 'oppBodyPh')} /></label>
       {msg ? <div className={'msg ' + (msg.ok ? 'msg-ok' : 'msg-err')} role="status">{msg.t}</div> : null}
       <button className="btn btn-acc" disabled={busy || !f.kind || f.title.trim().length < 5 || !f.url}><i className={'fa-solid ' + (busy ? 'fa-spinner fa-spin' : 'fa-paper-plane')} aria-hidden="true" />{ct(lang, 'send')}</button>

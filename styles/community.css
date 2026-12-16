@@ -1798,3 +1798,35 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .note-i .t { flex: 1; min-width: 0; }
 .mod-undo { margin-left: auto; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .mod-undo small { font-size: 11.5px; }
+
+/* ── Resurs sarlavhasi v2: holat belgisi bo'lim yonida, burchakda faqat Saqlash ── */
+.rhead-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rhead-chips .rhead-badge { position: static; box-shadow: none; }
+.rhead-chips .rhead-cat { margin-top: 0; }
+.rhead-top { padding-right: 48px; align-items: flex-start; }
+.rhead h1 { font-size: 22px; }
+.rhead::before { background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 9%, transparent), transparent 150px); }
+@media (max-width: 420px) { .rhead-top { padding-right: 46px; padding-top: 0; } .rhead { padding: 18px; } }
+@media (min-width: 1000px) {
+  /* Kompyuter: chapda ma'lumot, o'ngda amallar ustuni */
+  .rhead { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 32px; align-items: start; padding: 26px 28px; }
+  .rhead > * { grid-column: 1; }
+  .rhead-corner { top: 18px; right: 18px; }
+  .rhead-top { padding-right: 0; }
+  .rhead h1 { font-size: 28px; }
+  .rhead-acts { grid-column: 2; grid-row: 1 / span 6; display: flex; flex-direction: column; gap: 10px; margin-top: 54px; }
+  .rhead-main { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 0; }
+  .rhead-main .btn { width: 100%; height: 46px; }
+  .rhead-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-top: 0; padding-top: 0; margin-top: 2px; }
+  .rhead-more .rbtn { flex-direction: column; min-height: 62px; font-size: 11.5px; gap: 5px; padding: 8px 4px; }
+  .rhead-more > .claim, .rhead-more > .claim-ok { grid-column: 1 / -1; }
+}
+
+/* ── E'lon qo'shish formasi: kompyuterda 2 ustun, tugma o'ngda ── */
+.oppf .fl > span small { font-weight: 500; color: var(--mute); }
+@media (min-width: 1000px) {
+  .oppf { gap: 14px; }
+  .oppf-2w { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .oppf > .btn { align-self: flex-end; min-width: 180px; justify-content: center; }
+  .oppf textarea.inp { min-height: 110px; }
+}

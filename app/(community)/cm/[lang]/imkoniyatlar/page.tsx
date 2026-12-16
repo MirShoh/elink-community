@@ -67,7 +67,7 @@ export default async function OppsPage({ params, searchParams }: Props) {
         ) : null}
         {me ? (
           <section className="card dsec" id="qoshish" aria-labelledby="oa">
-            <h2 id="oa" className="dsec-h"><span className="dsec-ico" style={{ background: 'linear-gradient(135deg, #7c5cff, #5b3df5)' }} aria-hidden="true"><i className="fa-solid fa-plus" /></span>{ct(lang, 'oppAdd')}</h2>
+            <h2 id="oa" className="dsec-h"><span className="dsec-ico" style={{ background: 'linear-gradient(135deg, #7c5cff, #5b3df5)', color: '#fff' }} aria-hidden="true"><i className="fa-solid fa-plus" /></span>{ct(lang, 'oppAdd')}</h2>
             <OppForm lang={lang} initKind={initKind} minDate={tashkentDay(Date.now())} />
           </section>
         ) : (

@@ -202,6 +202,7 @@ export const T = {
   xTitlePh: ['Masalan: Canva bilan 1 oyda 50 ta post qildim', 'Например: Сделал 50 постов в Canva за месяц', 'E.g. I made 50 posts with Canva in a month'],
   xBodyPh: ["Nima qildingiz, natija qanday bo'ldi, boshqalarga maslahatingiz", 'Что сделали, какой результат, ваш совет другим', 'What you did, the result, your advice'],
   linkOptional: ['Havola (ixtiyoriy)', 'Ссылка (необязательно)', 'Link (optional)'],
+  optional: ['ixtiyoriy', 'необязательно', 'optional'],
   catRequired: ["Bo'lim", 'Раздел', 'Category'],
   eBodyShort: ["Matn juda qisqa: kamida 30 belgi yozing.", 'Слишком коротко: минимум 30 символов.', 'Too short: at least 30 characters.'],
   eKind: ["Post turini tanlang.", 'Выберите тип поста.', 'Pick a post type.'],

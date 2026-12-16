@@ -63,11 +63,8 @@ export default async function ResourcePage({ params, searchParams }: Props) {
         {sp.ok === '1' ? <div className="msg msg-ok fade" role="status" style={{ marginBottom: 14 }}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'okPublished')}</div> : null}
         {/* Ixcham sarlavha: logo + nom yonma-yon, qisqa sonlar qatori, asosiy 2 tugma, kichik amallar */}
         <section className="card rhead fade" aria-labelledby="rn" style={{ ['--c1' as string]: pal[0], ['--c2' as string]: pal[1] }}>
-          {/* Holat belgisi — o'ng yuqori burchakda */}
+          {/* Burchakda faqat Saqlash; holat belgisi bo'lim yonida — sarlavhaga joy ko'proq */}
           <div className="rhead-corner">
-            <span className={'rhead-badge' + (d.hit ? '' : ' rhead-badge-new')}>
-              <i className={'fa-solid ' + (d.hit ? 'fa-circle-check' : 'fa-seedling')} aria-hidden="true" />{ct(lang, d.hit ? 'inCatalog' : 'newResource')}
-            </span>
             <SaveButton lang={lang} k={d.key} saved={saved.includes(d.key)} signedIn={!!me} loginHref={loginHref} variant="corner" />
           </div>
           <div className="rhead-top">
@@ -75,7 +72,12 @@ export default async function ResourcePage({ params, searchParams }: Props) {
             <div className="rhead-id">
               <h1 id="rn">{name}</h1>
               <div className="rhead-sub" title={domain}>{domain}</div>
-              {d.hit ? <a className="rhead-cat" href={`${P}/kashf/?b=${d.hit.catId}`}><i className="fa-solid fa-layer-group" aria-hidden="true" />{d.hit.catName}</a> : null}
+              <div className="rhead-chips">
+                <span className={'rhead-badge' + (d.hit ? '' : ' rhead-badge-new')}>
+                  <i className={'fa-solid ' + (d.hit ? 'fa-circle-check' : 'fa-seedling')} aria-hidden="true" />{ct(lang, d.hit ? 'inCatalog' : 'newResource')}
+                </span>
+                {d.hit ? <a className="rhead-cat" href={`${P}/kashf/?b=${d.hit.catId}`}><i className="fa-solid fa-layer-group" aria-hidden="true" />{d.hit.catName}</a> : null}
+              </div>
             </div>
           </div>
           {owners.length ? <div className="rhead-own"><i className="fa-solid fa-certificate" aria-hidden="true" />{ct(lang, 'ownersLine')}: {owners.map((o, i) => <a key={o.id} href={userHref(lang, o.username)}>{i ? ', ' : ''}@{o.username}</a>)}</div> : null}
