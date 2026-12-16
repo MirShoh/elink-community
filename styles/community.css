@@ -1549,3 +1549,28 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .back-chip:active { transform: scale(.97); }
 @media (min-width: 861px) { .backbar { display: none; } }
 .backbar { margin-bottom: 2px; }
+/* ── Kirish: yorug' karta (to'q binafsha fon o'rniga) — matn o'qilishi oson, tugmalar aniq ajraladi ── */
+.lg-hero, .xhero.intro-lg { color: var(--ink); background: radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--acc) 12%, transparent), transparent 70%), var(--card); border: 1px solid var(--line); box-shadow: 0 24px 50px -30px rgba(60, 40, 160, .35); }
+.lg-hero::before, .lg-hero::after, .xhero.intro-lg::before, .xhero.intro-lg::after { display: none; }
+.lg-hero h1 { color: var(--ink); }
+.lg-hero .xhero-lead { color: var(--mute); opacity: 1; }
+.lg-hero .xo { display: none; }
+.lg-hero .xhero-badge { background: linear-gradient(140deg, #8b6dff, #5b3df5); color: #fff; border: 0; box-shadow: 0 16px 30px -14px rgba(91, 61, 245, .7); }
+.lg-hero .lg-or, .intro-lg .lg-or { color: var(--mute); opacity: 1; }
+.lg-hero .lg-or::before, .lg-hero .lg-or::after, .intro-lg .lg-or::before, .intro-lg .lg-or::after { background: var(--line); }
+.lg-hero .lg-tgw small, .intro-lg .lg-tgw small { color: var(--mute); opacity: 1; }
+.lg-hero .lg-tgw small i, .intro-lg .lg-tgw small i { color: #229ED9; }
+.lg-hero .lg-tgw small.lg-tgerr, .intro-lg .lg-tgw small.lg-tgerr { color: #b91c1c; background: color-mix(in srgb, #ef4444 12%, var(--card)); }
+.lg-hero .lg-mail > label, .intro-lg .lg-mail > label { color: var(--ink); opacity: 1; }
+.lg-hero .lg-mail-row, .intro-lg .lg-mail-row { background: var(--bg); border: 1.5px solid var(--line); box-shadow: none; }
+.lg-hero .lg-mail-row:focus-within, .intro-lg .lg-mail-row:focus-within { border-color: var(--acc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 14%, transparent); }
+.lg-hero .lg-mail-row .share-go, .intro-lg .lg-mail-row .share-go { background: linear-gradient(140deg, #8b6dff, #5b3df5); color: #fff; }
+.lg-hero .lg-mail-row .share-go[disabled], .intro-lg .lg-mail-row .share-go[disabled] { opacity: .45; }
+.lg-hero .lg-foot, .intro-lg .lg-foot { color: var(--mute); opacity: 1; }
+.lg-hero .lg-sent, .intro-lg .lg-sent, .lg-hero .lg-mail-act button, .intro-lg .lg-mail-act button { background: color-mix(in srgb, var(--acc) 9%, var(--card)); color: var(--ink2); }
+.lg-hero .lg-tgwait, .lg-hero .lg-me, .intro-lg .lg-tgwait, .intro-lg .lg-me { background: var(--bg); border-color: var(--line); color: var(--ink); }
+.lg-hero .lg-tglink, .intro-lg .lg-tglink { color: var(--acc); }
+.lg-hero .lg-sk, .intro-lg .lg-sk { background: var(--bg2); }
+.lg-hero .btn-white.lg-btn, .intro-lg .btn-white.lg-btn { border: 1.5px solid var(--line); }
+.lg-hero .btn-ghost, .intro-lg .btn-ghost { color: var(--ink2); border-color: var(--line); }
+.lg-hero .share-err { color: #b91c1c; }
