@@ -1474,3 +1474,19 @@ html.dark .ia-pill.p3 { background: var(--card); }
 .rstat-t { align-items: center; }
 .rstat-t b { font-size: 18px; letter-spacing: -.02em; }
 .rstat-t span { font-size: 11.5px; max-width: 100%; }
+/* Telefon — ilova kabi: menyu ustunlari doim teng, sahifa yonga siljimaydi, bosish darhol */
+html { scrollbar-gutter: stable; }
+html, body { overflow-x: clip; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tabbar a > span:not(.sr):not(.tb-plus) { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabbar a:active > i { transform: scale(.9); }
+.tabbar a > i { transition: background .15s, color .15s, transform .1s; }
+/* Yuklanish skeleti */
+.sk { border-radius: 22px; background: linear-gradient(90deg, var(--bg2) 0%, color-mix(in srgb, var(--bg2) 40%, var(--card)) 50%, var(--bg2) 100%); background-size: 200% 100%; animation: sk 1.1s ease-in-out infinite; margin-bottom: 14px; }
+.sk-hero { height: 190px; border-radius: 30px; }
+.sk-row { height: 48px; border-radius: 16px; }
+.sk-card { height: 150px; }
+@keyframes sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+@media (max-width: 359px) { .tabbar a { font-size: 9.5px; } }

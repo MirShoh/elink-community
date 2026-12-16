@@ -1,5 +1,6 @@
 'use client';
 // Chap menyu (kompyuter) va pastki panel (telefon). Faol sahifa — brauzerdagi manzil bo'yicha.
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Avatar from './Avatar';
 
@@ -17,13 +18,13 @@ export function SideNav({ items, extra, user }: { items: NavItem[]; extra?: { hr
   return (
     <nav className="side" aria-label="Community">
       {items.map(it => (
-        <a key={it.href} href={it.href} aria-current={on(it) ? 'page' : undefined}><i className={'fa-solid ' + it.icon} aria-hidden="true" />{it.label}</a>
+        <Link key={it.href} href={it.href} aria-current={on(it) ? 'page' : undefined}><i className={'fa-solid ' + it.icon} aria-hidden="true" />{it.label}</Link>
       ))}
       {user ? (
-        <a className="side-me" href={user.href}>
+        <Link className="side-me" href={user.href}>
           <Avatar name={user.name} src={user.avatar} size={36} />
           <span className="t"><b>{user.name}</b><small>@{user.username}</small></span>
-        </a>
+        </Link>
       ) : null}
       {extra ? (
         <a className="side-cat" href={extra.href}>
@@ -40,10 +41,10 @@ export function TabBar({ items }: { items: NavItem[] }) {
   return (
     <nav className="tabbar" aria-label="Community">
       {items.map(it => (
-        <a key={it.href} href={it.href} className={it.cls} aria-current={on(it) ? 'page' : undefined}>
+        <Link key={it.href} href={it.href} className={it.cls} aria-current={on(it) ? 'page' : undefined}>
           {it.cls === 'tb-new' ? <><span className="tb-plus" aria-hidden="true"><i className={'fa-solid ' + it.icon} /></span><span className="sr">{it.label}</span></>
             : <><i className={'fa-solid ' + it.icon} aria-hidden="true" /><span>{it.label}</span></>}
-        </a>
+        </Link>
       ))}
     </nav>
   );

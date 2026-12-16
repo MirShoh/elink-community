@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
+import Link from 'next/link';
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import '@fortawesome/fontawesome-free/css/solid.min.css';
 import '@fortawesome/fontawesome-free/css/regular.min.css';
@@ -55,12 +56,12 @@ export default async function CommunityLayout({ children, params }: { children: 
         <header className="hdr">
           <div className="hdr-in">
             <BackButton home={P + '/'} label={ct(lang, 'goBack')} />
-            <a className="logo" href={P + '/'} aria-label={ct(lang, 'brand')}>
+            <Link className="logo" href={P + '/'} aria-label={ct(lang, 'brand')}>
               <span className="logo-mark" aria-hidden="true">e</span>
               <span>eLink<small>community</small></span>
-            </a>
+            </Link>
             <span className="hdr-sp" />
-            <a className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></a>
+            <Link className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></Link>
             <ThemeToggle toDark={ct(lang, 'themeToDark')} toLight={ct(lang, 'themeToLight')} />
             <a className="btn btn-acc hide-m" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
             {me ? null : <a className="btn hdr-login" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`}>{ct(lang, 'signIn')}</a>}
@@ -74,7 +75,7 @@ export default async function CommunityLayout({ children, params }: { children: 
           {children}
         </div>
         {me ? null : <Intro lang={lang} size={size} />}
-        <TabBar items={[...nav.slice(0, 3), { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, nav[3]]} />
+        <TabBar items={[nav[0], { ...nav[1], label: ct(lang, 'tabExplore') }, nav[2], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, nav[3]]} />
       </body>
     </html>
   );

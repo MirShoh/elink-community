@@ -477,6 +477,7 @@ export const T = {
   searchAddMiss: ["Kerakli resurs yo'qmi? Qo'shing", 'Нужного нет? Добавьте', 'Not here? Add it'],
   searchAddName: ["“{q}” katalogda yo'q. Manzilini yozing — darhol qo'shamiz:", '«{q}» нет в каталоге. Укажите адрес — сразу добавим:', '“{q}” is not in the catalog. Type its address to add it:'],
   searchAddPh: ['masalan: kun.uz', 'например: kun.uz', 'e.g. kun.uz'],
+  tabExplore: ['Kashf', 'Обзор', 'Explore'],
   goBack: ['Orqaga', 'Назад', 'Back'],
   qaTitle: ['Savol-javob', 'Вопросы и ответы', 'Q&A'],
   qaLead: ['Resurslar va vositalar haqida savol bering — hamjamiyat tajribasi bilan javob beradi.', 'Спрашивайте о ресурсах и инструментах — сообщество ответит из своего опыта.', 'Ask about resources and tools — the community answers from experience.'],
