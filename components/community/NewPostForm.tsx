@@ -7,8 +7,9 @@ import { domainOf } from '@/lib/community/url';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 import ResIcon from './ResIcon';
 import Avatar from './Avatar';
+import { CatPicker, TagInput, HScroll, OTHER, type Cat as PCat } from './FormBits';
 
-type Cat = { id: string; title: string };
+type Cat = PCat;
 export type Idea = { key: string; name: string; url: string; logo?: string | null; catName: string };
 
 /** Sayt yangi versiyaga o'tgan bo'lsa (eski sahifadagi server action topilmaydi) — sahifa bir marta yangilanadi */
@@ -37,7 +38,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
   const step2 = useRef<HTMLFormElement>(null);
   useEffect(() => {
     setOk(new URLSearchParams(window.location.search).get('ok')); sessionStorage.removeItem('cm_reloaded');
-    setCanPaste(!!navigator.clipboard?.readText);
+    void clipLink();
     if (initialUrl) void check(undefined, initialUrl);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -53,13 +54,23 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
       if (!r.ok) setErr(ct(lang, r.error || 'eServer'));
       else {
         setChk(r); setUrl(r.url || u);
-        if (r.siteTitle) setTitle(t => t || r.siteTitle!.slice(0, 140));
-        else if (r.catalog) setTitle(t => t || r.catalog!.name.slice(0, 140));
         setTimeout(() => (document.getElementById('cm-next') || step2.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
       }
     } catch (e) { if (staleReload(e)) return; setErr(ct(lang, 'eServer')); }
     setBusy('');
   }
+
+  // "Qo'yish" tugmasi faqat nusxada havola bo'lsa chiqadi (brauzer ruxsati allaqachon berilgan bo'lsa tekshiriladi, so'ralmaydi)
+  async function clipLink() {
+    try {
+      if (!navigator.clipboard?.readText || !navigator.permissions) return;
+      const p = await navigator.permissions.query({ name: 'clipboard-read' as PermissionName });
+      if (p.state !== 'granted') return;
+      const t = (await navigator.clipboard.readText()).trim();
+      setCanPaste(/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t) && t.length < 1000);
+    } catch { /* qo'llab-quvvatlanmaydi */ }
+  }
+  useEffect(() => { const f = () => { if (document.visibilityState === 'visible') void clipLink(); }; document.addEventListener('visibilitychange', f); window.addEventListener('focus', f); return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f); }; }, []);
 
   async function paste() {
     try { const t = (await navigator.clipboard.readText()).trim(); if (t) void check(undefined, t.slice(0, 1000)); } catch { /* ruxsat berilmadi */ }
@@ -70,9 +81,11 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
   async function publish(e: React.FormEvent) {
     e.preventDefault();
     if (!chk?.url || busy) return;
+    const nm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    if ([chk.catalog?.name, chk.siteTitle, domainOf(chk.url)].some(x => x && nm(x) === nm(title))) { setErr(ct(lang, 'eTitleSame')); document.getElementById('cm-title')?.focus(); return; }
     setBusy('post'); setErr('');
     try {
-      const r = await cmCreatePost({ url: chk.url, title, body, category: cat, tags, lang });
+      const r = await cmCreatePost({ url: chk.url, title, body, category: cat === OTHER ? '' : cat, tags, lang });
       if (!r.ok) { setErr(ct(lang, r.error || 'eServer')); setBusy(''); return; }
       const msg = r.status === 'published' ? 'ok=1' : 'ok=pending';
       window.location.href = r.status === 'published' ? `${P}/resurs/?k=${encodeURIComponent(r.key || '')}&${msg}` : `${P}/yangi/?${msg}`;
@@ -121,7 +134,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
       {!chk && !busy && ideas.length ? (
         <section aria-labelledby="sh-try">
           <h2 id="sh-try" className="sec">{ct(lang, 'shareTry')}</h2>
-          <div className="hscroll">
+          <HScroll label={ct(lang, 'shareTry')}>
             {ideas.map(r => (
               <button key={r.key} type="button" className="hcard" onClick={() => check(undefined, r.url)}>
                 <ResIcon name={r.name} domain={domainOf(r.url)} logo={r.logo} size={44} />
@@ -129,7 +142,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
                 <span>{r.catName}</span>
               </button>
             ))}
-          </div>
+          </HScroll>
         </section>
       ) : null}
 
@@ -183,25 +196,22 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
           </div>
           <div className="field">
             <label htmlFor="cm-body">{ct(lang, 'bodyLabel')}</label>
-            <textarea id="cm-body" className="inp" maxLength={2000} placeholder={ct(lang, 'bodyPh')} value={body} onChange={e => setBody(e.target.value)} />
+            <textarea id="cm-body" className="inp" rows={3} maxLength={2000} placeholder={ct(lang, 'bodyPh')} value={body} onChange={e => setBody(e.target.value)} />
             <div className="hint"><span /><span>{body.length}/2000</span></div>
           </div>
           {!chk.catalog ? (
             <div className="field">
               <label htmlFor="cm-cat">{ct(lang, 'catLabel')}</label>
-              <select id="cm-cat" className="inp" required value={cat} onChange={e => setCat(e.target.value)}>
-                <option value="">{ct(lang, 'catPick')}</option>
-                {cats.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
-              </select>
+              <CatPicker lang={lang} cats={cats} value={cat} onChange={setCat} id="cm-cat" />
             </div>
           ) : null}
           <div className="field">
-            <label htmlFor="cm-tags">{ct(lang, 'tagsLabel')}</label>
-            <input id="cm-tags" className="inp" maxLength={200} placeholder="ai, bepul, talaba" value={tags} onChange={e => setTags(e.target.value)} />
+            <label htmlFor="cm-tags">{ct(lang, 'tagsLabel2')}</label>
+            <TagInput lang={lang} value={tags} onChange={setTags} id="cm-tags" />
           </div>
           {!chk.catalog ? <p style={{ margin: 0, fontSize: 13, color: 'var(--mute)' }}>{ct(lang, 'pendingHint')}</p> : null}
           {err ? <div className="msg msg-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{err}</div> : null}
-          <button className="btn btn-acc share-pub" disabled={!!busy || title.trim().length < 2}><i className="fa-solid fa-share-nodes" aria-hidden="true" />{busy === 'post' ? ct(lang, 'publishing') : ct(lang, 'publish')}</button>
+          <button className="btn btn-acc share-pub" disabled={!!busy || title.trim().length < 2 || (!chk.catalog && !cat)}><i className="fa-solid fa-share-nodes" aria-hidden="true" />{busy === 'post' ? ct(lang, 'publishing') : ct(lang, 'publish')}</button>
         </form>
       ) : null}
     </div>

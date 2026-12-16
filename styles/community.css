@@ -1370,3 +1370,39 @@ html.dark .ia-pill.p3 { background: var(--card); }
 .intro-avs > span:nth-child(4) { background: linear-gradient(135deg, #10b981, #06b6d4); }
 .intro-avs > span:nth-child(5) { background: linear-gradient(135deg, #eab308, #f97316); transform: translateY(6px); }
 .intro-avs > .intro-logo { position: relative; z-index: 1; width: 72px; height: 72px; border-radius: 22px; font-size: 34px; margin: 0 -2px; border: 0; transform: rotate(-6deg); }
+/* ── Formalar: qidiruvli bo'lim tanlash, teglar, yonga surish tugmalari ── */
+.catp { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--acc) 3%, var(--card)); }
+.catp-s { position: relative; }
+.catp-s > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--mute); font-size: 14px; }
+.catp-s .inp { padding-left: 40px; }
+.catp-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 236px; overflow-y: auto; padding: 2px; }
+.catp-o { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid transparent; background: var(--card); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; }
+.catp-o i { width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; display: grid; place-items: center; font-size: 12px; color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--card)); }
+.catp-o span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catp-o:hover { border-color: color-mix(in srgb, var(--acc) 35%, transparent); }
+.catp-o.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 8%, var(--card)); }
+.catp-other i { color: var(--mute); background: var(--bg2); }
+.catp-none { margin: 0; font-size: 13px; color: var(--mute); }
+.catp-cur { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 16px; border: 1.5px solid var(--acc); background: color-mix(in srgb, var(--acc) 6%, var(--card)); font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.catp-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, #8b6dff, #5b3df5); flex-shrink: 0; }
+.catp-cur b { flex: 1; font-size: 14.5px; }
+.catp-ch { font-size: 12.5px; font-weight: 700; color: var(--acc); }
+.tagi { display: flex; flex-direction: column; gap: 8px; }
+.tagi-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 48px; padding: 7px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: text; }
+.tagi-box:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 18%, transparent); }
+.tagi-box input { flex: 1; min-width: 140px; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); padding: 4px 2px; }
+.tagi-t { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--acc) 12%, var(--card)); color: var(--acc); font-size: 13px; font-weight: 700; }
+.tagi-t button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; font-size: 11px; }
+.tagi-t button:hover { background: color-mix(in srgb, var(--acc) 18%, transparent); }
+.tagi-s { display: flex; flex-wrap: wrap; gap: 6px; }
+.tagi-s button { padding: 5px 11px; border-radius: 99px; border: 1px dashed color-mix(in srgb, var(--acc) 35%, var(--line)); background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink2); cursor: pointer; }
+.tagi-s button:hover { border-style: solid; color: var(--acc); background: color-mix(in srgb, var(--acc) 6%, transparent); }
+.hsw { position: relative; }
+.hsw-b { position: absolute; top: calc(50% - 7px); z-index: 2; width: 38px; height: 38px; margin-top: -19px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); box-shadow: 0 10px 20px -10px rgba(30, 20, 80, .45); cursor: pointer; display: grid; place-items: center; }
+.hsw-b:hover { color: var(--acc); }
+.hsw-l { left: -8px; } .hsw-r { right: -8px; }
+@media (hover: none) { .hsw-b { display: none; } }
+.hscroll > button { scroll-snap-align: start; }
+.catp-o span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+/* Matn maydoni kichik boshlanadi va yozgan sari o'sadi */
+.form textarea.inp { min-height: 92px; max-height: 320px; field-sizing: content; resize: vertical; }

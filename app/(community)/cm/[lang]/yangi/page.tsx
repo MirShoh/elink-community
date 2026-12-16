@@ -37,7 +37,7 @@ export default async function NewPostPage({ params, searchParams }: Props) {
       ))}
     </nav>
   );
-  const [cats, ideas] = me ? await Promise.all([catalogCategories(lang).then(cs => cs.map(c => ({ id: c.id, title: c.title }))), shareIdeas(lang, 8)]) : [[], []];
+  const [cats, ideas] = me ? await Promise.all([catalogCategories(lang).then(cs => cs.map(c => ({ id: c.id, title: c.title, icon: c.icon }))), shareIdeas(lang, 8)]) : [[], []];
   return (
     <>
       <main id="main" className="main">

@@ -74,11 +74,13 @@ export async function cmCreatePost(input: NewPost): Promise<PostResult> {
   if (!(await hit(`cm_post:${me.id}`, 3600, isMod(me) ? 60 : 10))) return { ok: false, error: 'eLimit' };
 
   const cat = await catalogHit(key, lang);
+  const nm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  if (cat && nm(title) === nm(cat.name)) return { ok: false, error: 'eTitleSame' };   // sarlavha sayt nomining o'zi bo'lmasin
   let category = cat ? cat.catId : String(input.category || '');
   const meta: Record<string, string> = {};
   if (!cat) {
     const cats = await catalogCategories(lang);
-    if (!cats.some(c => c.id === category)) return { ok: false, error: 'eCat' };
+    if (category && !cats.some(c => c.id === category)) return { ok: false, error: 'eCat' };   // bo'sh = "Boshqa" (moderator katalogga qo'shganda bo'limni o'zi belgilaydi)
     const site = await checkOne(url);
     if (!site.ok) return { ok: false, error: 'eBadUrl' };
     if (site.title) meta.site_title = site.title.slice(0, 140);
@@ -310,9 +312,9 @@ export async function cmCreateTextPost(input: TextPost): Promise<PostResult> {
       body: JSON.stringify({ url_key: key, name: (cat ? cat.name : meta.site_title || key).slice(0, 200), category_id: category || null, in_catalog: !!cat }) });
     if (ref.status >= 300) return { ok: false, error: 'eServer' };
   }
-  if (!cats.some(c => c.id === category)) return { ok: false, error: 'eCat' };
+  if (category && !cats.some(c => c.id === category)) return { ok: false, error: 'eCat' };   // bo'sh = savol yoki "Boshqa"
   const r = await dbRequest('/rest/v1/cm_posts?select=id', { method: 'POST', prefer: 'return=representation', body: JSON.stringify({
-    user_id: me.id, kind, url_key: key, url, title, body, category_id: category, tags: parseTags(input.tags), meta,
+    user_id: me.id, kind, url_key: key, url, title, body, category_id: category || null, tags: parseTags(input.tags), meta,
     status, published_at: status === 'published' ? new Date().toISOString() : null }) });
   if (r.status >= 300) { console.warn('[cm] text post', r.status, r.body.slice(0, 200)); return { ok: false, error: 'eServer' }; }
   return { ok: true, id: (JSON.parse(r.body) as { id: number }[])[0]?.id, status, key: key || '' };
