@@ -25,6 +25,17 @@ export default async function Ideas({ lang, interests, shift = 0, base = '/' }: 
         ))}
       </div>
       <a className="ideas-more" href={`${P}${base}${base.includes('?') ? '&' : '?'}g=${(shift + 1) % 50}#ideas-t`}><i className="fa-solid fa-rotate" aria-hidden="true" />{ct(lang, 'ideasMore')}</a>
+      {/* Ro'yxatda kerakli resurs yo'qmi — katalogdan qidirish yoki o'zi qo'shish */}
+      <div className="ideas-alt">
+        <span>{ct(lang, 'ideasAlt')}</span>
+        <div className="ideas-row">
+          <form className="ideas-s" action={P + '/qidiruv/'} role="search">
+            <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+            <input name="q" type="search" placeholder={ct(lang, 'ideasSearchPh')} aria-label={ct(lang, 'searchTitle')} maxLength={60} />
+          </form>
+          <a className="btn btn-acc ideas-add" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'ideasAdd')}</a>
+        </div>
+      </div>
     </section>
   );
 }
