@@ -1495,3 +1495,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* "+" — oldingi dizayn, faqat menyudan biroz yuqoriroq */
 .tb-plus { margin-top: 0; position: relative; top: -18px; }
 .tabbar a.tb-new { align-self: start; }
+/* Menyu ikonkalari kattaroq (orqa dumaloq olib tashlangani uchun) */
+.tabbar a > i { font-size: 21px; height: 30px; }
+.tabbar a { font-size: 11px; }
+@media (max-width: 359px) { .tabbar a > i { font-size: 19px; } .tabbar a { font-size: 9.5px; } }
