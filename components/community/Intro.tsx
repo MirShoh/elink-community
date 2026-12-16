@@ -13,21 +13,21 @@ const T = {
         ["Imkoniyatni qo'ldan boy bermang", "Har kuni yangi saytlar, grant va ishlar. Yoqqanini kutubxonangizga saqlang."]],
     end: "Xush kelibsiz!", endSub: "Kirsangiz — post yozish, saqlash va tavsiya qilish ochiladi. Google yoki Telegram bilan bir necha soniya.",
     login: 'Kirish', guest: "Mehmon sifatida ko'rish",
-    c1: ['AI vositalar', 'Dizayn va kreativ', 'Bepul kurslar'], c1s: 'Kategoriya', d: ['Imkoniyatlar', '16-dekabr', 'AI yordamchi', 'AI vositalar', 'Dizayn vositasi', 'Foydali saytlar', 'Python kursi', "Bepul o'rganish", 'Startap granti', '⏳ 5 kun qoldi'], p: ['Dilnoza', '@dilnoza · 2 soat', "Shu sayt orqali bepul dizayn kursini topdim, hammaga tavsiya qilaman 🔥", 'Tavsiya', 'Saqlandi'] },
+    c1: ['AI vositalar', 'Dizayn va kreativ', 'Bepul kurslar'], c1s: 'Kategoriya', d: ['Imkoniyatlar', '16-dekabr', 'AI yordamchi', 'AI vositalar', 'Dizayn vositasi', 'Foydali saytlar', 'Python kursi', "Bepul o'rganish", 'Startap granti', '⏳ 5 kun qoldi'], q: ['2 daqiqa oldin', 'Savol', "Video montaj uchun bepul va oson dastur bormi?", 'Eng yaxshi javob', 'Tajriba ulashdi', 'Video muharrir', "bepul · 1 yildan beri ishlataman"], p: ['Dilnoza', '@dilnoza · 2 soat', "Shu sayt orqali bepul dizayn kursini topdim, hammaga tavsiya qilaman 🔥", 'Tavsiya', 'Saqlandi'] },
   ru: { pick: 'Выберите язык', pickSub: 'Можно изменить позже', next: 'Далее', skip: 'Пропустить', back: 'Назад',
     s: [['Полезные сайты в одном месте', 'Более {n} проверенных сайтов и инструментов — AI, дизайн, обучение, бизнес и другое.'],
         ['Делитесь опытом', 'Пишите о сайтах, которые попробовали, задавайте вопросы и читайте рекомендации других.'],
         ['Не упустите возможности', 'Каждый день новые сайты, гранты и вакансии. Сохраняйте понравившееся в библиотеку.']],
     end: 'Добро пожаловать!', endSub: 'После входа можно писать посты, сохранять и рекомендовать. Через Google или Telegram за пару секунд.',
     login: 'Войти', guest: 'Смотреть как гость',
-    c1: ['AI-инструменты', 'Дизайн и креатив', 'Бесплатные курсы'], c1s: 'Категория', d: ['Возможности', '16 декабря', 'AI-помощник', 'AI-инструменты', 'Сервис для дизайна', 'Полезные сайты', 'Курс Python', 'Бесплатное обучение', 'Грант для стартапа', '⏳ осталось 5 дней'], p: ['Дильноза', '@dilnoza · 2 ч', 'Нашла здесь бесплатный курс по дизайну — всем советую 🔥', 'Рекомендую', 'Сохранено'] },
+    c1: ['AI-инструменты', 'Дизайн и креатив', 'Бесплатные курсы'], c1s: 'Категория', d: ['Возможности', '16 декабря', 'AI-помощник', 'AI-инструменты', 'Сервис для дизайна', 'Полезные сайты', 'Курс Python', 'Бесплатное обучение', 'Грант для стартапа', '⏳ осталось 5 дней'], q: ['2 мин назад', 'Вопрос', 'Есть бесплатная и простая программа для монтажа видео?', 'Лучший ответ', 'поделилась опытом', 'Видеоредактор', 'бесплатно · пользуюсь уже год'], p: ['Дильноза', '@dilnoza · 2 ч', 'Нашла здесь бесплатный курс по дизайну — всем советую 🔥', 'Рекомендую', 'Сохранено'] },
   en: { pick: 'Choose your language', pickSub: 'You can change it later', next: 'Continue', skip: 'Skip', back: 'Back',
     s: [['Useful sites in one place', 'Over {n} checked sites and tools — AI, design, learning, business and more.'],
         ['Share your experience', "Write about sites you've tried, ask questions and read what others recommend."],
         ["Don't miss opportunities", 'New sites, grants and jobs every day. Save the ones you like to your library.']],
     end: 'Welcome!', endSub: 'Sign in to post, save and recommend. With Google or Telegram in a few seconds.',
     login: 'Sign in', guest: 'Browse as a guest',
-    c1: ['AI tools', 'Design & creative', 'Free courses'], c1s: 'Category', d: ['Opportunities', 'December 16', 'AI assistant', 'AI tools', 'Design tool', 'Useful sites', 'Python course', 'Free learning', 'Startup grant', '⏳ 5 days left'], p: ['Dilnoza', '@dilnoza · 2h', 'Found a free design course here — recommending it to everyone 🔥', 'Recommend', 'Saved'] },
+    c1: ['AI tools', 'Design & creative', 'Free courses'], c1s: 'Category', d: ['Opportunities', 'December 16', 'AI assistant', 'AI tools', 'Design tool', 'Useful sites', 'Python course', 'Free learning', 'Startup grant', '⏳ 5 days left'], q: ['2 min ago', 'Question', 'Is there a free and easy video editing app?', 'Best answer', 'shared experience', 'Video editor', 'free · using it for a year'], p: ['Dilnoza', '@dilnoza · 2h', 'Found a free design course here — recommending it to everyone 🔥', 'Recommend', 'Saved'] },
 } as const;
 const LANGS: { id: Lang; name: string; code: string }[] = [{ id: 'uz', name: "O'zbekcha", code: 'UZ' }, { id: 'ru', name: 'Русский', code: 'RU' }, { id: 'en', name: 'English', code: 'EN' }];
 const KEY = 'cm_intro';
@@ -45,11 +45,17 @@ function Art({ n, t, lang }: { n: number; t: (typeof T)[Lang]; lang: Lang }) {
     </div>
   );
   if (n === 2) return (
-    <div className="ia ia2" aria-hidden="true">
-      <span className="ia-ring r1" /><span className="ia-ring r2" />
-      <span className="ia-logo">e</span>
-      {['A', 'D', 'M', 'S', 'N', 'J'].map((x, i) => <span key={i} className={'ia-av av' + i}>{x}</span>)}
-      {[0, 1, 2, 3].map(i => <span key={i} className={'ia-dot d' + i} />)}
+    <div className="ia ia2q" aria-hidden="true">
+      <div className="ia-q">
+        <div className="ia-post-h"><span className="ia-pav" style={{ background: 'linear-gradient(135deg, #06b6d4, #3b82f6)' }}>A</span><div><b>Aziz</b><small>{t.q[0]}</small></div><span className="ia-tag ia-tag-q"><i className="fa-solid fa-circle-question" /> {t.q[1]}</span></div>
+        <p>{t.q[2]}</p>
+      </div>
+      <div className="ia-a">
+        <span className="ia-tag ia-tag-ok"><i className="fa-solid fa-circle-check" /> {t.q[3]}</span>
+        <div className="ia-post-h"><span className="ia-pav" style={{ background: 'linear-gradient(135deg, #7c5cff, #a855f7)' }}>M</span><div><b>Madina</b><small>{t.q[4]}</small></div></div>
+        <div className="ia-res"><span className="ia-ic" style={{ background: '#ef4444' }}><i className="fa-solid fa-film" /></span><div><b>{t.q[5]}</b><small>{t.q[6]}</small></div><i className="fa-solid fa-arrow-up-right-from-square" /></div>
+      </div>
+      <span className="ia-pill p3"><i className="fa-solid fa-heart" /> 18</span>
     </div>
   );
   return (
