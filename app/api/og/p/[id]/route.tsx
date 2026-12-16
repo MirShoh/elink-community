@@ -11,8 +11,8 @@ const latin = (s: string) => /^[\x20-\x7E\u00C0-\u024F\u02BB\u02BC\u2018\u2019]+
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const p = await postById(Number((await ctx.params).id));
   if (!p || p.status !== 'published' || p.user?.status === 'banned') return new Response('not found', { status: 404 });
-  const hit = await catalogHit(p.url_key, 'uz');
-  const domain = domainOf(p.url);
+  const hit = p.url_key ? await catalogHit(p.url_key, 'uz') : null;
+  const domain = p.url ? domainOf(p.url) : (p.kind === 'question' ? 'Savol-javob' : 'Tajriba');
   const rawName = hit?.name || p.meta?.site_title || domain;
   const name = latin(rawName) ? rawName.slice(0, 40) : domain;
   const letter = (name.match(/[A-Za-z0-9]/)?.[0] || 'e').toUpperCase();
@@ -36,7 +36,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
           <div style={{ display: 'flex', opacity: 0.92 }}>{user}</div>
           <div style={{ display: 'flex', gap: 28, opacity: 0.92 }}>
             <div style={{ display: 'flex' }}>{`${p.like_count} like`}</div>
-            <div style={{ display: 'flex' }}>{`${p.comment_count} izoh`}</div>
+            <div style={{ display: 'flex' }}>{`${p.comment_count} ${p.kind === 'question' ? 'javob' : 'izoh'}`}</div>
           </div>
         </div>
       </div>

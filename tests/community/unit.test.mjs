@@ -1,7 +1,7 @@
 // Elink Community: sof mantiq testlari. Ishga tushirish: npm test  (Node 24, .ts fayllarni o'zi o'qiydi)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanQuery, cleanText, cleanNote, parseTags, feedScore, okId } from '../../lib/community/pure.ts';
+import { cleanQuery, cleanText, cleanNote, parseTags, feedScore, okId, tashkentDay, dayNumber, dailyPick, seededShuffle, daysLeft } from '../../lib/community/pure.ts';
 import { ct, ago, T } from '../../lib/community/texts.ts';
 
 test('qidiruv: PostgREST filtrini buzadigan belgilar olib tashlanadi', () => {
@@ -78,4 +78,28 @@ test('"qancha oldin"', () => {
   assert.equal(ago('ru', new Date(now - 2 * 86400_000).toISOString(), now), `2 ${ct('ru', 'dAgo')}`);
   assert.equal(ago('uz', null, now), '');
   assert.equal(ago('uz', 'emas', now), '');
+});
+
+test('kunlik tanlov: har kuni boshqacha, aylanma tugaguncha takrorlanmaydi', () => {
+  const pool = Array.from({ length: 23 }, (_, i) => 'r' + i);
+  assert.deepEqual(seededShuffle(pool, 'x'), seededShuffle(pool, 'x'), 'bir xil seed — bir xil tartib');
+  const d0 = 20000;
+  const seen = new Set();
+  for (let d = d0; d < d0 + 4; d++) {
+    const p = dailyPick(pool, 5, 'sites', d);
+    assert.equal(p.length, 5);
+    assert.equal(new Set(p).size, 5, 'bir kunda takror yo\'q');
+    for (const x of p) { assert.ok(!seen.has(x), 'oldingi kunlarda chiqqani qaytmaydi'); seen.add(x); }
+  }
+  assert.deepEqual(dailyPick(pool, 5, 'sites', d0), dailyPick(pool, 5, 'sites', d0), 'kun ichida o\'zgarmaydi');
+  assert.deepEqual(dailyPick([], 3, 's', d0), []);
+  assert.equal(dailyPick(['a', 'b'], 5, 's', d0).length, 2, 'hovuz kichik bo\'lsa — bor-yo\'g\'i');
+});
+
+test('Toshkent sanasi va muddat', () => {
+  assert.equal(tashkentDay(Date.parse('2026-12-15T19:30:00Z')), '2026-12-16', 'UTC 19:30 = Toshkentda ertasi kun');
+  assert.equal(tashkentDay(Date.parse('2026-12-15T18:59:00Z')), '2026-12-15');
+  assert.equal(dayNumber('2026-12-16') - dayNumber('2026-12-15'), 1);
+  assert.equal(daysLeft('2026-12-20', '2026-12-16'), 4);
+  assert.equal(daysLeft('2026-12-16', '2026-12-16'), 0);
 });

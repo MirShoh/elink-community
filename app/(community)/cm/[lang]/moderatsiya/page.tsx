@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
-import { catalogCategories, hitsFor, isMod, modCounts, seedCandidates, modHiddenComments, modHiddenPosts, modLog, modQueue, modReports } from '@/lib/server/community';
+import { catalogCategories, hitsFor, isMod, modCounts, seedCandidates, modHiddenComments, modHiddenPosts, modLog, modQueue, modReports, hitKey } from '@/lib/server/community';
 import { ago, ct } from '@/lib/community/texts';
 import PostCard, { postHref, userHref } from '@/components/community/PostCard';
 import PageHead from '@/components/community/PageHead';
@@ -11,11 +11,14 @@ import ModButtons from '@/components/community/ModButtons';
 import Avatar from '@/components/community/Avatar';
 import QuickPost from '@/components/community/QuickPost';
 import ModOwnerButtons from '@/components/community/ModOwnerButtons';
+import ModOppButtons from '@/components/community/ModOppButtons';
+import OppCard from '@/components/community/OppCard';
+import { pendingOpps } from '@/lib/server/daily';
 import { modClaims, modExtraCounts, modFixes } from '@/lib/server/owners';
 import { resHref } from '@/components/community/PostCard';
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; b?: string }> };
-const TABS = ['navbat', 'shikoyatlar', 'egalik', 'tuzatish', 'yashirin', 'boshlash', 'jurnal'] as const;
+const TABS = ['navbat', 'shikoyatlar', 'elonlar', 'egalik', 'tuzatish', 'yashirin', 'boshlash', 'jurnal'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -33,7 +36,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
   const tab = (TABS as readonly string[]).includes(String(t)) ? (t as typeof TABS[number]) : 'navbat';
   const P = PREFIX[lang];
   const base = P + '/moderatsiya/';
-  const [counts, extra] = await Promise.all([modCounts(), modExtraCounts()]);
+  const [counts, extra, popps] = await Promise.all([modCounts(), modExtraCounts(), pendingOpps()]);
 
   let body: React.ReactNode = null;
   if (tab === 'navbat') {
@@ -42,15 +45,15 @@ export default async function ModerationPage({ params, searchParams }: Props) {
     body = posts.length ? (
       <div className="feed">
         {posts.map(p => {
-          const hit = hits[p.url_key];
+          const hit = p.url_key ? hits[hitKey(p)] : null;
           return (
             <div key={p.id} className="mod-item">
               <PostCard post={p} lang={lang} hit={hit} />
               <div className="card mod-box">
-                {!hit ? <p className="mod-meta"><span className="chip chip-acc"><i className="fa-solid fa-seedling" aria-hidden="true" />{ct(lang, 'modNotInCat')}</span>
+                {!hit && p.url ? <p className="mod-meta"><span className="chip chip-acc"><i className="fa-solid fa-seedling" aria-hidden="true" />{ct(lang, 'modNotInCat')}</span>
                   {p.meta?.site_title ? <> {ct(lang, 'modSiteTitle')}: <b>{p.meta.site_title}</b></> : null}
                   {p.meta?.site_desc ? <><br /><small>{p.meta.site_desc}</small></> : null}</p> : null}
-                <ModButtons lang={lang} kind="post" id={p.id} acts={hit ? ['approve', 'reject'] : ['approve', 'approve_catalog', 'reject']} />
+                <ModButtons lang={lang} kind="post" id={p.id} acts={hit || !p.url ? ['approve', 'reject'] : ['approve', 'approve_catalog', 'reject']} />
               </div>
             </div>
           );
@@ -90,7 +93,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
       <>
         {posts.length ? <div className="feed">{posts.map(p => (
           <div key={p.id} className="mod-item">
-            <PostCard post={p} lang={lang} hit={hits[p.url_key]} />
+            <PostCard post={p} lang={lang} hit={hits[hitKey(p)]} />
             <div className="card mod-box"><ModButtons lang={lang} kind="post" id={p.id} acts={['restore']} /></div>
           </div>
         ))}</div> : null}
@@ -107,6 +110,9 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         ) : null}
       </>
     ) : <Empty icon="fa-eye-slash" text={ct(lang, 'modEmptyH')} />;
+  } else if (tab === 'elonlar') {
+    body = popps.length ? <div className="opps">{popps.map(o => <OppCard key={o.id} lang={lang} o={o} extra={<ModOppButtons lang={lang} id={o.id} />} />)}</div>
+      : <Empty icon="fa-briefcase" text={ct(lang, 'modEmptyOpps')} />;
   } else if (tab === 'egalik') {
     const rows = await modClaims();
     body = rows.length ? (
@@ -180,6 +186,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
 
   const label = (x: typeof TABS[number]) => x === 'navbat' ? `${ct(lang, 'modQueue')}${counts.queue ? ` (${counts.queue})` : ''}`
     : x === 'shikoyatlar' ? `${ct(lang, 'modReports')}${counts.reports ? ` (${counts.reports})` : ''}`
+    : x === 'elonlar' ? `${ct(lang, 'modOpps')}${popps.length ? ` (${popps.length})` : ''}`
     : x === 'egalik' ? `${ct(lang, 'modClaims')}${extra.claims ? ` (${extra.claims})` : ''}`
     : x === 'tuzatish' ? `${ct(lang, 'modFixes')}${extra.fixes ? ` (${extra.fixes})` : ''}`
     : x === 'yashirin' ? ct(lang, 'modHidden') : x === 'boshlash' ? ct(lang, 'modSeed') : ct(lang, 'modLog');

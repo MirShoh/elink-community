@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
-import { cardViewer, catalogCategories, hitsFor, search } from '@/lib/server/community';
+import { cardViewer, catalogCategories, hitsFor, search, hitKey } from '@/lib/server/community';
 import { paletteFor } from '@/lib/catalog/util';
 import { ct } from '@/lib/community/texts';
 import { domainOf } from '@/lib/community/url';
@@ -90,7 +90,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
         {r.posts.length ? (
           <section aria-labelledby="sr-p">
             <h2 id="sr-p" className="sec">{ct(lang, 'userPosts')}</h2>
-            <div className="feed">{r.posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} v={v} />)}</div>
+            <div className="feed">{r.posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[hitKey(p)]} v={v} />)}</div>
           </section>
         ) : null}
       </main>

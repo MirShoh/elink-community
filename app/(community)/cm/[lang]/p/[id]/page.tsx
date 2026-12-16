@@ -48,7 +48,7 @@ export default async function PostPage({ params }: Props) {
   const mod = isMod(me);
   const p = await load(id, me?.id ?? null, mod);
   if (!p) notFound();
-  const [hit, comments, v, owners] = await Promise.all([catalogHit(p.url_key, lang), p.status === 'published' ? commentsOf(p.id) : Promise.resolve([]), cardViewer(me, [p]), ownersOf(p.url_key)]);
+  const [hit, comments, v, owners] = await Promise.all([p.url_key ? catalogHit(p.url_key, lang) : Promise.resolve(null), p.status === 'published' ? commentsOf(p.id) : Promise.resolve([]), cardViewer(me, [p]), p.url_key ? ownersOf(p.url_key) : Promise.resolve([])]);
   const P = PREFIX[lang];
   return (
     <>
@@ -59,13 +59,14 @@ export default async function PostPage({ params }: Props) {
         ) : null}
         {mod ? (
           <div className="mod-bar"><b><i className="fa-solid fa-shield-halved" aria-hidden="true" /> {ct(lang, 'modTitle')}</b>
-            <ModButtons lang={lang} kind="post" id={p.id} acts={p.status === 'published' ? ['hide'] : p.status === 'hidden' ? ['restore'] : p.status === 'pending' ? (hit ? ['approve', 'reject'] : ['approve', 'approve_catalog', 'reject']) : []} />
+            <ModButtons lang={lang} kind="post" id={p.id} acts={p.status === 'published' ? ['hide'] : p.status === 'hidden' ? ['restore'] : p.status === 'pending' ? (hit || !p.url ? ['approve', 'reject'] : ['approve', 'approve_catalog', 'reject']) : []} />
           </div>
         ) : null}
         {p.status === 'published' ? (
           <Comments lang={lang} postId={p.id} comments={comments}
             me={me ? { id: me.id, name: me.display_name, avatar: me.avatar_url, mod } : null}
-            loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(`${P}/p/${p.id}/#izohlar`)}`} owners={owners.map(o => o.id)} />
+            loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(`${P}/p/${p.id}/#izohlar`)}`} owners={owners.map(o => o.id)}
+            question={p.kind === 'question' ? { authorId: p.user_id, accepted: p.accepted_comment_id } : null} />
         ) : p.status === 'pending' ? <div className="note" style={{ marginTop: 14 }}><i className="fa-solid fa-hourglass-half" aria-hidden="true" />{ct(lang, 'pendingHint')}</div>
           : <div className="note" style={{ marginTop: 14 }}><i className="fa-solid fa-eye-slash" aria-hidden="true" />{ct(lang, 'postHiddenNote')}</div>}
       </main>

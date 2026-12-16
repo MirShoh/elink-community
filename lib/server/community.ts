@@ -13,7 +13,9 @@ import { officialPairs } from './owners';
 
 export type Author = { id: number; username: string; display_name: string; avatar_url: string | null; status?: string };
 export type Post = {
-  id: number; user_id: number; url_key: string; url: string; title: string; body: string;
+  id: number; user_id: number; url_key: string | null; url: string | null; title: string; body: string;
+  /** share = sayt ulashish, experience = tajriba, question = savol (tajriba/savolda sayt ixtiyoriy) */
+  kind: 'share' | 'experience' | 'question'; accepted_comment_id: number | null;
   category_id: string | null; tags: string[]; status: 'pending' | 'published' | 'hidden' | 'removed';
   like_count: number; comment_count: number; created_at: string; published_at: string | null;
   meta: { site_title?: string; site_desc?: string };
@@ -22,7 +24,7 @@ export type Post = {
 export type CatalogHit = { key: string; name: string; url: string; desc: string; catId: string; catName: string; logo: string };
 export type Profile = Author & { bio: string; role: string; created_at: string; status: string };
 
-const POST_COLS = 'id,user_id,url_key,url,title,body,category_id,tags,status,like_count,comment_count,created_at,published_at,meta';
+const POST_COLS = 'id,user_id,url_key,url,title,body,category_id,tags,status,like_count,comment_count,created_at,published_at,meta,kind,accepted_comment_id';
 const POST_SEL = POST_COLS + ',user:cm_users!cm_posts_user_id_fkey(id,username,display_name,avatar_url,status)';
 // Oddiy ro'yxatlar: faqat faol (ban qilinmagan) mualliflarning postlari — !inner + user.status filtri bazaning o'zida
 const POST_SEL_ACTIVE = POST_COLS + ',user:cm_users!cm_posts_user_id_fkey!inner(id,username,display_name,avatar_url,status)';
@@ -54,11 +56,19 @@ async function catalogIndex(): Promise<Idx> {
     for (const i of c.items) {
       const k = resourceKey(i.u);
       if (!k || map.has(k)) continue;
-      map.set(k, { n: String(i.n || ''), u: String(i.u), d: i.d, cat: c.id, catTitle: c.title, logo: String(i.logoUrl || i.logo_url || ''), v: !!i.v });
+      map.set(k, { n: String(i.n || ''), u: String(i.u), d: i.d, cat: c.id, catTitle: c.title, logo: String(i.logoUrl || i.logo_url || i.l || ''), v: !!i.v });
     }
   }
   IDX = { version: st.version, map, cats, byCat, total };
   return IDX;
+}
+
+/** Bo'limlardagi resurs kalitlari (takrorsiz, katalog tartibida) */
+export async function catalogKeys(catIds: string[]): Promise<string[]> {
+  const idx = await catalogIndex();
+  const out = new Set<string>();
+  for (const c of catIds) for (const k of idx.byCat.get(c) || []) out.add(k);
+  return [...out];
 }
 
 /** Katalogdagi resurs (kalit bo'yicha), shu tildagi nomi va tavsifi bilan */
@@ -86,8 +96,9 @@ async function list(q: string, all = false): Promise<Post[]> {
 }
 
 /** Eng yangi (ixtiyoriy: bo'lim, kursor = oldingi sahifaning oxirgi published_at) */
-export function latestPosts(opts: { before?: string; category?: string; limit?: number } = {}) {
+export function latestPosts(opts: { before?: string; category?: string; limit?: number; kind?: Post['kind'] } = {}) {
   let q = 'status=eq.published&order=published_at.desc,id.desc&limit=' + (opts.limit || PAGE + 1);
+  if (opts.kind) q += '&kind=eq.' + opts.kind;
   if (opts.before) q += '&published_at=lt.' + enc(opts.before);
   if (opts.category) q += '&category_id=eq.' + enc(opts.category);
   return list(q);
@@ -214,10 +225,23 @@ export async function siteInfo() {
   return { host, test, catalog: test ? 'https://test.elink.uz' : 'https://elink.uz' };
 }
 
+/** hitsFor natijasidagi kalit: saytli postda resurs kaliti, saytsizida bo'lim */
+export const hitKey = (p: Pick<Post, 'url_key' | 'category_id'>) => p.url_key || 'cat:' + (p.category_id || '');
+
 /** Postlar ro'yxati uchun katalog ma'lumotlari (kalit → resurs) */
 export async function hitsFor(posts: Post[], lang: Lang): Promise<Record<string, CatalogHit | null>> {
   const out: Record<string, CatalogHit | null> = {};
-  for (const p of posts) if (!(p.url_key in out)) out[p.url_key] = await catalogHit(p.url_key, lang);
+  const cats = posts.some(p => !p.url_key) ? await catalogCategories(lang) : [];
+  for (const p of posts) {
+    const k = hitKey(p);
+    if (k in out) continue;
+    if (p.url_key) out[k] = await catalogHit(p.url_key, lang);
+    else {
+      // Saytsiz savol/tajriba: kartada faqat bo'lim nomi kerak
+      const c = cats.find(x => x.id === p.category_id);
+      out[k] = c ? { key: '', name: '', url: '', desc: '', catId: c.id, catName: c.title, logo: '' } : null;
+    }
+  }
   return out;
 }
 

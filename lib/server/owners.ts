@@ -21,8 +21,8 @@ export async function myClaim(key: string, me: SessionUser | null): Promise<Clai
 }
 
 /** Postlar ro'yxati uchun: qaysi postlar sayt egasining o'zidan ("<url_key>|<user_id>") */
-export async function officialPairs(posts: { url_key: string; user_id: number }[]): Promise<string[]> {
-  const keys = [...new Set(posts.map(p => p.url_key))];
+export async function officialPairs(posts: { url_key: string | null; user_id: number }[]): Promise<string[]> {
+  const keys = [...new Set(posts.map(p => p.url_key).filter((k): k is string => !!k))];
   if (!keys.length) return [];
   const list = keys.map(k => `"${k.replace(/"/g, '\\"')}"`).join(',');
   const r = await dbGet<{ url_key: string; user_id: number }[]>(`/rest/v1/cm_resource_owners?select=url_key,user_id&status=eq.verified&url_key=in.(${enc(list)})&limit=500`);
@@ -67,4 +67,33 @@ export async function modExtraCounts() {
 export async function interestsOf(userId: number): Promise<string[]> {
   const r = await dbGet<{ interests: string[] }[]>(`/rest/v1/cm_users?select=interests&id=eq.${userId}&limit=1`);
   return (r && r[0]?.interests) || [];
+}
+
+// ── Tavsiyalar va bo'lim ichida saralash ──
+/** Resurs sahifasi: tavsiyalar soni va men tavsiya qilganmanmi */
+export async function recState(key: string, me: SessionUser | null): Promise<{ count: number; mine: boolean }> {
+  const [c, m] = await Promise.all([
+    dbGet<{ rec_count: number }[]>(`/rest/v1/cm_resource_refs?select=rec_count&url_key=eq.${enc(key)}&limit=1`),
+    me ? dbGet<unknown[]>(`/rest/v1/cm_recommends?select=user_id&url_key=eq.${enc(key)}&user_id=eq.${me.id}&limit=1`) : Promise.resolve(null),
+  ]);
+  return { count: (c && c[0]?.rec_count) || 0, mine: !!(m && m.length) };
+}
+
+/** Bo'lim resurslari uchun: kalit → tavsiyalar va postlar soni (faol mualliflar) */
+export async function resourceCounts(keys: string[]): Promise<Record<string, { rec: number; posts: number }>> {
+  const out: Record<string, { rec: number; posts: number }> = {};
+  if (!keys.length) return out;
+  for (const k of keys) out[k] = { rec: 0, posts: 0 };
+  // Uzun ro'yxat URL'ni haddan oshirmasin: 60 tadan bo'laklab so'raladi
+  for (let i = 0; i < keys.length; i += 60) {
+    const part = keys.slice(i, i + 60);
+    const inl = enc(part.map(k => `"${k.replace(/"/g, '\\"')}"`).join(','));
+    const [refs, posts] = await Promise.all([
+      dbGet<{ url_key: string; rec_count: number }[]>(`/rest/v1/cm_resource_refs?select=url_key,rec_count&url_key=in.(${inl})&rec_count=gt.0&limit=500`),
+      dbGet<{ url_key: string }[]>(`/rest/v1/cm_posts?select=url_key,user:cm_users!cm_posts_user_id_fkey!inner(status)&status=eq.published&user.status=eq.active&url_key=in.(${inl})&limit=5000`),
+    ]);
+    for (const r of refs || []) if (out[r.url_key]) out[r.url_key].rec = r.rec_count;
+    for (const p of posts || []) if (out[p.url_key]) out[p.url_key].posts++;
+  }
+  return out;
 }

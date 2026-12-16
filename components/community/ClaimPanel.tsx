@@ -51,7 +51,7 @@ export default function ClaimPanel({ lang, k, signedIn, loginHref, init }: { lan
       <button type="button" className="claim-x" onClick={cancel} disabled={!!busy}>{ct(lang, 'claimLeave')}</button></div>
   );
   if (!open) return (
-    <button type="button" className="claim-link" onClick={start}><i className="fa-solid fa-tag" aria-hidden="true" />{ct(lang, 'claimLink')}</button>
+    <button type="button" className="claim-link rbtn" onClick={start}><i className="fa-solid fa-tag" aria-hidden="true" /><span>{ct(lang, 'claimLink')}</span></button>
   );
   return (
     <section className="card claim fade" aria-labelledby="cl-h">

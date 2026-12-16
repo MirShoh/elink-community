@@ -1,6 +1,6 @@
 'use server';
-// Akkaunt sozlamalari: ism, foydalanuvchi nomi, bio. Faqat o'z akkaunti (sessiya cookie'si bo'yicha).
-import { currentUser, hit } from '@/lib/server/auth';
+// Akkaunt sozlamalari: ism, foydalanuvchi nomi, bio, bildirishnomalar, akkauntni o'chirish. Faqat o'z akkaunti (sessiya cookie'si bo'yicha).
+import { currentUser, dropSession, hit } from '@/lib/server/auth';
 import { dbRequest } from '@/lib/server/db';
 import type { CmKey } from '@/lib/community/texts';
 
@@ -33,4 +33,21 @@ export async function cmSetTgNotify(on: boolean): Promise<{ ok: boolean; error?:
   if (!(await hit(`cm_profile:${me.id}`, 600, 20))) return { ok: false, error: 'eLimit' };
   const r = await dbRequest(`/rest/v1/cm_users?id=eq.${me.id}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ tg_notify: !!on }) });
   return r.status < 300 ? { ok: true } : { ok: false, error: 'eServer' };
+}
+
+/**
+ * Akkauntni butunlay o'chirish: foydalanuvchi qatori o'chadi, bazadagi bog'lanishlar (postlar, izohlar, like,
+ * obunalar, tavsiyalar, kirish usullari, sessiyalar) o'zi bilan o'chadi. Tasdiq: foydalanuvchi nomini yozish.
+ * Admin o'zini o'chira olmaydi (avval rolni boshqaga berish kerak).
+ */
+export async function cmDeleteAccount(confirm: string): Promise<{ ok: boolean; error?: CmKey }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (String(confirm || '').trim().toLowerCase().replace(/^@/, '') !== me.username) return { ok: false, error: 'eDelConfirm' };
+  if (me.role === 'admin') return { ok: false, error: 'eDelAdmin' };
+  if (!(await hit(`cm_delacc:${me.id}`, 3600, 5))) return { ok: false, error: 'eLimit' };
+  const r = await dbRequest(`/rest/v1/cm_users?id=eq.${me.id}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => ({ status: 0, body: '' }));
+  if (r.status < 200 || r.status >= 300) return { ok: false, error: 'eServer' };
+  await dropSession();
+  return { ok: true };
 }

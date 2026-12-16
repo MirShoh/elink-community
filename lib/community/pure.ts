@@ -38,3 +38,43 @@ export function parseTags(s: unknown): string[] {
 
 /** Musbat butun son (id) */
 export const okId = (n: unknown): n is number => Number.isInteger(n) && (n as number) > 0;
+
+// ── "Bugun": har kuni boshqacha tanlov ──
+/** Toshkent sanasi (UTC+5), 'YYYY-MM-DD' */
+export function tashkentDay(now: number): string {
+  return new Date(now + 5 * 3600_000).toISOString().slice(0, 10);
+}
+/** Sana → kun raqami (1970-01-01 dan beri) */
+export function dayNumber(day: string): number {
+  return Math.floor(Date.parse(day + 'T00:00:00Z') / 86400_000);
+}
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+/** Doimiy (seed bo'yicha) aralashtirish: bir xil seed → bir xil tartib */
+export function seededShuffle<T>(arr: T[], seed: string): T[] {
+  const a = arr.slice();
+  let x = hashStr(seed) || 1;
+  const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/**
+ * Kunlik tanlov: ro'yxat bir marta (seed bo'yicha) aralashtiriladi, har kuni keyingi n ta olinadi.
+ * Shuning uchun ro'yxat to'liq aylanib chiqmaguncha bir resurs ikki marta chiqmaydi — bugungisi kechagidan farq qiladi.
+ */
+export function dailyPick<T>(pool: T[], n: number, seed: string, day: number): T[] {
+  if (!pool.length || n <= 0) return [];
+  const p = seededShuffle(pool, seed);
+  const k = Math.min(n, p.length);
+  const start = ((day * k) % p.length + p.length) % p.length;
+  const out: T[] = [];
+  for (let i = 0; i < k; i++) out.push(p[(start + i) % p.length]);
+  return out;
+}
+/** Muddatgacha necha kun qoldi (bugun = 0; o'tgan bo'lsa manfiy) */
+export function daysLeft(deadline: string, today: string): number {
+  return dayNumber(deadline) - dayNumber(today);
+}

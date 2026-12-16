@@ -7,8 +7,9 @@ import { ct } from '@/lib/community/texts';
 import NewPostForm from '@/components/community/NewPostForm';
 import Rail from '@/components/community/Rail';
 import PageHead from '@/components/community/PageHead';
+import TextPostForm from '@/components/community/TextPostForm';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ u?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ u?: string; tur?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -19,15 +20,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NewPostPage({ params, searchParams }: Props) {
   const { lang: l } = await params;
   const lang: Lang = isLang(l) ? l : 'uz';
-  const u = String((await searchParams).u || '').slice(0, 1000);
+  const sp = await searchParams;
+  const u = String(sp.u || '').slice(0, 1000);
+  const tur = sp.tur === 'savol' ? 'question' : sp.tur === 'tajriba' ? 'experience' : 'share';
   const me = await currentUser();
   const P = PREFIX[lang];
-  const back = P + '/yangi/' + (u ? '?u=' + encodeURIComponent(u) : '');
+  const back = P + '/yangi/' + (u ? '?u=' + encodeURIComponent(u) : tur !== 'share' ? '?tur=' + sp.tur : '');
+  const kinds: [string, string, string, Parameters<typeof ct>[1], Parameters<typeof ct>[1]][] = [
+    ['share', '', 'fa-share-nodes', 'kindShare', 'kindShareSub'], ['experience', 'tajriba', 'fa-lightbulb', 'kindExperience', 'kindExperienceSub'], ['question', 'savol', 'fa-circle-question', 'kindQuestion', 'kindQuestionSub']];
+  const picker = (
+    <nav className="kpick" aria-label={ct(lang, 'newTitle')}>
+      {kinds.map(([k, q, ic, t, s]) => (
+        <a key={k} href={P + '/yangi/' + (q ? '?tur=' + q : '')} className={'kpick-i kpick-' + k} aria-current={tur === k ? 'page' : undefined}>
+          <span className="kpick-ico" aria-hidden="true"><i className={'fa-solid ' + ic} /></span><b>{ct(lang, t)}</b><small>{ct(lang, s)}</small>
+        </a>
+      ))}
+    </nav>
+  );
   const [cats, ideas] = me ? await Promise.all([catalogCategories(lang).then(cs => cs.map(c => ({ id: c.id, title: c.title }))), shareIdeas(lang, 8)]) : [[], []];
   return (
     <>
       <main id="main" className="main">
-        {me ? <NewPostForm lang={lang} cats={cats} initialUrl={u} username={me.username} ideas={ideas.map(r => ({ key: r.key, name: r.name, url: r.url, logo: r.logo, catName: r.catName }))} />
+        {me ? <>{picker}{tur === 'share' ? <NewPostForm lang={lang} cats={cats} initialUrl={u} username={me.username} ideas={ideas.map(r => ({ key: r.key, name: r.name, url: r.url, logo: r.logo, catName: r.catName }))} /> : <TextPostForm lang={lang} kind={tur} cats={cats} />}</>
           : (<>
             <PageHead id="nt" title={ct(lang, 'newTitle')} icon="fa-share-nodes" colors={['#7c5cff', '#c026d3']} lead={ct(lang, 'newLead')} />
             <div className="card empty">

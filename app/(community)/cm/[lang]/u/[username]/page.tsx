@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
-import { cardViewer, followCounts, hitsFor, isFollowing, isMod, savedPosts, userByName, userPosts } from '@/lib/server/community';
+import { cardViewer, followCounts, hitsFor, isFollowing, isMod, savedPosts, userByName, userPosts, hitKey } from '@/lib/server/community';
 import ReportButton from '@/components/community/ReportButton';
 import ModButtons from '@/components/community/ModButtons';
 import { ct } from '@/lib/community/texts';
@@ -13,6 +13,7 @@ import Rail from '@/components/community/Rail';
 import PageHead from '@/components/community/PageHead';
 import FollowButton from '@/components/community/FollowButton';
 import { paletteFor } from '@/lib/catalog/util';
+import { publicFolders } from '@/lib/server/library';
 
 type Props = { params: Promise<{ lang: string; username: string }>; searchParams: Promise<{ tab?: string }> };
 
@@ -38,7 +39,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     userPosts(u.id, own), tab ? savedPosts(u.id) : Promise.resolve([]), followCounts(u.id), isFollowing(me, u.id),
   ]);
   const posts = tab ? saved : mine;
-  const [hits, v] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts)]);
+  const [hits, v, colls] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts), publicFolders(u.id)]);
   const joined = new Date(u.created_at).toLocaleDateString(lang === 'uz' ? 'uz-UZ' : lang === 'ru' ? 'ru-RU' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Tashkent' });
   const pub = mine.filter(p => p.status === 'published').length;
   return (
@@ -71,7 +72,12 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             <a href={base + '?tab=saqlangan'} aria-current={tab ? 'page' : undefined}><i className="fa-solid fa-bookmark" aria-hidden="true" /> {ct(lang, 'savedTab')}</a>
           </nav>
         ) : <h2 className="sec">{ct(lang, 'userPosts')}</h2>}
-        {posts.length ? <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} v={v} />)}</div>
+        {colls.length && !tab ? (
+          <div className="ucolls"><h3 className="ucolls-h"><i className="fa-solid fa-book-bookmark" aria-hidden="true" /> {ct(lang, 'libPublicFolders')}</h3>
+            {colls.map(c => <a key={c.id} className="libf libf-s" href={`${P}/toplam/${c.id}/`}><span className="libf-ico" aria-hidden="true"><i className="fa-solid fa-folder-open" /></span><b>{c.title}</b><small>{c.item_count} {ct(lang, 'libItems')}</small></a>)}
+          </div>
+        ) : null}
+        {posts.length ? <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[hitKey(p)]} v={v} />)}</div>
           : (
             <div className="card empty">
               <span className="empty-ico" aria-hidden="true"><i className={tab ? 'fa-regular fa-bookmark' : 'fa-solid fa-share-nodes'} /></span>

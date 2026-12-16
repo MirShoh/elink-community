@@ -1,16 +1,17 @@
 // Lenta: Siz uchun / Obunalar / Eng yangi
+import TodayCard from '@/components/community/TodayCard';
 import { interestsOf } from '@/lib/server/owners';
 import type { Metadata } from 'next';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
-import { cardViewer, followingPosts, forYouPosts, hitsFor, latestPosts, PAGE, type Post } from '@/lib/server/community';
+import { cardViewer, followingPosts, forYouPosts, hitsFor, latestPosts, PAGE, type Post, hitKey } from '@/lib/server/community';
 import { ct } from '@/lib/community/texts';
 import PostCard from '@/components/community/PostCard';
 import Rail from '@/components/community/Rail';
 import FeedHero from '@/components/community/FeedHero';
 import Ideas from '@/components/community/Ideas';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; oldin?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; oldin?: string; ochirildi?: string }> };
 const TABS = ['', 'obunalar', 'yangi'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -41,7 +42,9 @@ export default async function FeedPage({ params, searchParams }: Props) {
   return (
     <>
       <main id="main" className="main">
+        {sp.ochirildi && !me ? <div className="msg msg-ok fade" role="status" style={{ marginBottom: 12 }}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'delAccDone')}</div> : null}
         <FeedHero lang={lang} me={me} />
+        {tab === '' ? <TodayCard lang={lang} /> : null}
         <nav className="tabs" aria-label={ct(lang, 'feedTitle')}>
           {tabs.map(([k, label, ico]) => <a key={k} href={k ? `${P}/?tab=${k}` : P + '/'} aria-current={k === tab ? 'page' : undefined}><i className={'fa-solid ' + ico} aria-hidden="true" />{label}</a>)}
         </nav>
@@ -49,7 +52,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
           <a className="int-banner fade" href={`${P}/sozlamalar/#qiziqish`}><i className="fa-solid fa-heart" aria-hidden="true" /><span>{ct(lang, 'intBanner')}</span><b>{ct(lang, 'intPick')} <i className="fa-solid fa-arrow-right" aria-hidden="true" /></b></a>
         ) : null}
         {posts.length ? (
-          <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} v={v} />)}</div>
+          <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[hitKey(p)]} v={v} />)}</div>
         ) : (
           <>
             <div className="card empty">

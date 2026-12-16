@@ -32,9 +32,10 @@ const L = (l: unknown): Lang => (isLang(l) ? l : 'uz');
 const enc = encodeURIComponent;
 
 async function existing(key: string, userId: number) {
-  const rows = await dbGet<{ user_id: number; status: string }[]>(`/rest/v1/cm_posts?select=user_id,status&url_key=eq.${enc(key)}&status=in.(published,pending)&limit=500`);
+  const rows = await dbGet<{ user_id: number; status: string; kind: string }[]>(`/rest/v1/cm_posts?select=user_id,status,kind&url_key=eq.${enc(key)}&status=in.(published,pending)&limit=500`);
   const r = rows || [];
-  return { posts: r.filter(x => x.status === 'published').length, mine: r.some(x => x.user_id === userId) };
+  // "Allaqachon ulashgansiz" faqat sayt ulashishga taalluqli (shu sayt haqida savol/tajriba yozgan bo'lsa ham ulasha oladi)
+  return { posts: r.filter(x => x.status === 'published').length, mine: r.some(x => x.user_id === userId && (x.kind || 'share') === 'share') };
 }
 
 /** 1-qadam: havolani tekshirish — katalogda bormi, avval yozilganmi, sayt ochiladimi */
@@ -265,4 +266,69 @@ export async function cmDeletePost(id: number): Promise<{ ok: boolean; error?: C
   if (r.status >= 300 || !JSON.parse(r.body || '[]').length) return { ok: false, error: 'eServer' };
   await dbRequest(`/rest/v1/cm_notifications?post_id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' });
   return { ok: true };
+}
+
+// ── 2-qism: tajriba va savol postlari, "eng yaxshi javob" ──
+export type TextPost = { kind: string; title: string; body?: string; category?: string; tags?: string; url?: string; lang?: string };
+
+/**
+ * Tajriba yoki savol. Sayt havolasi ixtiyoriy: katalogdagi sayt bo'lsa post darhol chiqadi va resursga bog'lanadi;
+ * katalogda yo'q sayt bo'lsa — moderatsiyaga (ulashishdagi kabi). Havolasiz post darhol chiqadi (bo'lim majburiy).
+ */
+export async function cmCreateTextPost(input: TextPost): Promise<PostResult> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  const kind = input.kind === 'question' || input.kind === 'experience' ? input.kind : '';
+  if (!kind) return { ok: false, error: 'eKind' };
+  const lang = L(input.lang);
+  const title = norm(input.title);
+  const body = cleanText(input.body);
+  if (title.length < 5 || title.length > 140) return { ok: false, error: 'eTitle' };
+  if (body.length > 2000) return { ok: false, error: 'eBody' };
+  if (kind === 'experience' && body.length < 30) return { ok: false, error: 'eBodyShort' };
+  if (!(await hit(`cm_post:${me.id}`, 3600, isMod(me) ? 60 : 10))) return { ok: false, error: 'eLimit' };
+
+  const cats = await catalogCategories(lang);
+  let category = String(input.category || '');
+  let url: string | null = null, key: string | null = null;
+  const meta: Record<string, string> = {};
+  let status: 'published' | 'pending' = 'published';
+  if (String(input.url || '').trim()) {
+    url = cleanUrl(String(input.url));
+    key = resourceKey(url);
+    if (!url || !key) return { ok: false, error: 'eBadUrl' };
+    const cat = await catalogHit(key, lang);
+    if (cat) category = category || cat.catId;
+    else {
+      const site = await checkOne(url);
+      if (!site.ok) return { ok: false, error: 'eBadUrl' };
+      if (site.title) meta.site_title = site.title.slice(0, 140);
+      if (site.desc) meta.site_desc = site.desc.slice(0, 300);
+      status = 'pending';
+    }
+    const ref = await dbRequest('/rest/v1/cm_resource_refs?on_conflict=url_key', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal',
+      body: JSON.stringify({ url_key: key, name: (cat ? cat.name : meta.site_title || key).slice(0, 200), category_id: category || null, in_catalog: !!cat }) });
+    if (ref.status >= 300) return { ok: false, error: 'eServer' };
+  }
+  if (!cats.some(c => c.id === category)) return { ok: false, error: 'eCat' };
+  const r = await dbRequest('/rest/v1/cm_posts?select=id', { method: 'POST', prefer: 'return=representation', body: JSON.stringify({
+    user_id: me.id, kind, url_key: key, url, title, body, category_id: category, tags: parseTags(input.tags), meta,
+    status, published_at: status === 'published' ? new Date().toISOString() : null }) });
+  if (r.status >= 300) { console.warn('[cm] text post', r.status, r.body.slice(0, 200)); return { ok: false, error: 'eServer' }; }
+  return { ok: true, id: (JSON.parse(r.body) as { id: number }[])[0]?.id, status, key: key || '' };
+}
+
+/** Savol muallifi javobni "eng yaxshi" deb belgilaydi (yoki belgini oladi: commentId = null) */
+export async function cmAcceptAnswer(postId: number, commentId: number | null): Promise<{ ok: boolean; error?: CmKey }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (!Number.isInteger(postId) || postId <= 0) return { ok: false, error: 'eServer' };
+  if (commentId !== null) {
+    if (!Number.isInteger(commentId) || commentId <= 0) return { ok: false, error: 'eServer' };
+    // Faqat shu savoldagi, boshqa odam yozgan, chiqqan asosiy (javob-javob emas) izoh
+    const c = await dbGet<{ user_id: number }[]>(`/rest/v1/cm_comments?select=user_id&id=eq.${commentId}&post_id=eq.${postId}&status=eq.published&parent_id=is.null&limit=1`);
+    if (!c || !c[0] || c[0].user_id === me.id) return { ok: false, error: 'eServer' };
+  }
+  const r = await dbRequest(`/rest/v1/cm_posts?id=eq.${postId}&user_id=eq.${me.id}&kind=eq.question&status=eq.published&select=id`, { method: 'PATCH', prefer: 'return=representation', body: JSON.stringify({ accepted_comment_id: commentId }) });
+  return r.status < 300 && JSON.parse(r.body || '[]').length ? { ok: true } : { ok: false, error: 'eServer' };
 }

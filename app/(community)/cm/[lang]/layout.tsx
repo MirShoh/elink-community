@@ -57,6 +57,7 @@ export default async function CommunityLayout({ children, params }: { children: 
               <span>eLink<small>community</small></span>
             </a>
             <span className="hdr-sp" />
+            <a className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></a>
             <ThemeToggle toDark={ct(lang, 'themeToDark')} toLight={ct(lang, 'themeToLight')} />
             <a className="btn btn-acc hide-m" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
             {me ? null : <a className="btn hdr-login" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`}>{ct(lang, 'signIn')}</a>}
@@ -65,11 +66,11 @@ export default async function CommunityLayout({ children, params }: { children: 
           </div>
         </header>
         <div className="wrap">
-          <SideNav items={[...nav.slice(0, 2), { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle') + (unread ? ` (${unread})` : ''), icon: 'fa-bell', match: '/bildirishnomalar/' }] : []), ...nav.slice(2), ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle') + (modN ? ` (${modN})` : ''), icon: 'fa-shield-halved', match: '/moderatsiya/' }] : [])]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
+          <SideNav items={[nav[0], { href: P + '/bugun/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/bugun/' }, nav[1], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle') + (unread ? ` (${unread})` : ''), icon: 'fa-bell', match: '/bildirishnomalar/' }] : []), ...nav.slice(2), ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle') + (modN ? ` (${modN})` : ''), icon: 'fa-shield-halved', match: '/moderatsiya/' }] : [])]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
           {children}
         </div>
-        <TabBar items={[...nav.slice(0, 3), { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, nav[3]]} />
+        <TabBar items={[...nav.slice(0, 3), { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, nav[3]]} />
       </body>
     </html>
   );

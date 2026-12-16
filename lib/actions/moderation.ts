@@ -45,7 +45,7 @@ export async function modPost(id: number, action: 'approve' | 'approve_catalog' 
 
   if (action === 'approve' || action === 'approve_catalog') {
     if (p.status !== 'pending') return { ok: false, error: 'mState' };
-    if (action === 'approve_catalog' && !(await catalogHit(p.url_key, 'uz'))) {
+    if (action === 'approve_catalog' && p.url_key && p.url && !(await catalogHit(p.url_key, 'uz'))) {
       const ref = await dbGet<{ name: string }[]>(`/rest/v1/cm_resource_refs?select=name&url_key=eq.${encodeURIComponent(p.url_key)}&limit=1`);
       const name = (ref && ref[0]?.name) || p.meta?.site_title || p.title;
       const r = await addSuggestedResource({ name, url: p.url, description: p.meta?.site_desc || p.body || '' });

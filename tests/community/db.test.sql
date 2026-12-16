@@ -120,11 +120,58 @@ select pg_temp.fails($q$insert into cm_moderation_log(moderator_id, action, targ
 insert into cm_moderation_log(moderator_id, action, target_type, target_id) select a, 'owner_approve', 'owner', 1 from t_ids;
 select pg_temp.ok(true, 'jurnal: owner nishoni qabul qilinadi');
 
+-- ── 009: tavsiyalar ──
+insert into cm_recommends(url_key, user_id) select 'zz-test-owner.uz', a from t_ids;
+insert into cm_recommends(url_key, user_id) select 'zz-test-owner.uz', b from t_ids;
+select pg_temp.ok((select rec_count from cm_resource_refs where url_key = 'zz-test-owner.uz') = 2, 'tavsiya soni: 2');
+select pg_temp.fails($q$insert into cm_recommends(url_key, user_id) select 'zz-test-owner.uz', a from t_ids$q$, '23505', 'bitta odam — bitta tavsiya');
+update cm_users set status = 'banned' where id = (select b from t_ids);
+select pg_temp.ok((select rec_count from cm_resource_refs where url_key = 'zz-test-owner.uz') = 1, 'ban qilinganning tavsiyasi hisoblanmaydi');
+update cm_users set status = 'active' where id = (select b from t_ids);
+select pg_temp.ok((select rec_count from cm_resource_refs where url_key = 'zz-test-owner.uz') = 2, 'qaytarilganda yana hisoblanadi');
+delete from cm_recommends where url_key = 'zz-test-owner.uz' and user_id = (select a from t_ids);
+select pg_temp.ok((select rec_count from cm_resource_refs where url_key = 'zz-test-owner.uz') = 1, 'tavsiya qaytarib olinsa son kamayadi');
+
+-- ── 010: imkoniyatlar ──
+insert into cm_opps(user_id, kind, title, url) select a, 'grant', 'ZZ grant test', 'https://example.com/g' from t_ids;
+select pg_temp.fails($q$insert into cm_opps(user_id, kind, title, url) select a, 'lottery', 'ZZ noto''g''ri', 'https://example.com' from t_ids$q$, '23514', 'noma''lum e''lon turi');
+select pg_temp.fails($q$insert into cm_opps(user_id, kind, title, url) select a, 'job', 'ZZ ish', 'javascript:alert(1)' from t_ids$q$, '23514', 'e''lon havolasi faqat http(s)');
+select pg_temp.fails($q$insert into cm_opps(user_id, kind, title, url) select a, 'job', 'abc', 'https://example.com' from t_ids$q$, '23514', 'e''lon sarlavhasi juda qisqa');
+select pg_temp.ok((select status from cm_opps where title = 'ZZ grant test') = 'pending', 'yangi e''lon tekshiruvga tushadi');
+
+-- ── 011: post turlari ──
+insert into cm_posts(user_id, kind, title, body, category_id, status, published_at) select a, 'question', 'ZZ savol bormi?', '', 'tools', 'published', now() from t_ids;
+select pg_temp.ok((select count(*) from cm_posts where title = 'ZZ savol bormi?' and url is null) = 1, 'savol saytsiz bo''lishi mumkin');
+select pg_temp.fails($q$insert into cm_posts(user_id, kind, title) select a, 'share', 'ZZ saytsiz ulashish' from t_ids$q$, '23514', 'sayt ulashishda havola majburiy');
+select pg_temp.fails($q$insert into cm_posts(user_id, kind, title, url) select a, 'question', 'ZZ yarim', 'https://zz.example' from t_ids$q$, '23514', 'url va url_key birga bo''ladi');
+select pg_temp.fails($q$insert into cm_posts(user_id, kind, title) select a, 'poll', 'ZZ so''rovnoma' from t_ids$q$, '23514', 'noma''lum post turi');
+insert into cm_posts(user_id, kind, url_key, url, title, status, published_at) select a, 'question', 'zz-test.example/a', 'https://zz-test.example/a', 'ZZ shu sayt haqida savol', 'published', now() from t_ids;
+select pg_temp.ok(true, 'bitta saytga ulashishdan tashqari savol ham yozsa bo''ladi');
+insert into cm_comments(post_id, user_id, body) select (select id from cm_posts where title = 'ZZ savol bormi?'), b, 'ZZ javob' from t_ids;
+update cm_posts set accepted_comment_id = (select id from cm_comments where body = 'ZZ javob') where title = 'ZZ savol bormi?';
+delete from cm_comments where body = 'ZZ javob';
+select pg_temp.ok((select accepted_comment_id from cm_posts where title = 'ZZ savol bormi?') is null, 'javob o''chsa belgi ham tushadi');
+
+-- ── 012: kutubxona (papkalar) ──
+insert into cm_resource_refs(url_key, name) values ('zz-lib.example', 'ZZ lib') on conflict do nothing;
+insert into cm_collections(user_id, title, is_default) select b, 'Saqlanganlar', true from t_ids;
+select pg_temp.fails($q$insert into cm_collections(user_id, title, is_default) select b, 'Ikkinchi', true from t_ids$q$, '23505', 'har kimda bitta asosiy papka');
+select pg_temp.ok((select is_public from cm_collections where user_id = (select b from t_ids) and is_default) = false, 'papka sukut bo''yicha yopiq');
+insert into cm_collection_items(collection_id, url_key) select id, 'zz-lib.example' from cm_collections where user_id = (select b from t_ids) and is_default;
+select pg_temp.ok((select item_count from cm_collections where user_id = (select b from t_ids) and is_default) = 1, 'papka soni +1');
+delete from cm_collection_items where url_key = 'zz-lib.example';
+select pg_temp.ok((select item_count from cm_collections where user_id = (select b from t_ids) and is_default) = 0, 'papka soni -1');
+select pg_temp.fails($q$insert into cm_collections(user_id, title) select b, '' from t_ids$q$, '23514', 'bo''sh papka nomi');
+
 -- ── O'chirish zanjiri: akkaunt o'chsa — postlari, like'lari, sessiyalari ham ──
 delete from cm_users where username = 'zz_test';
 select pg_temp.ok((select count(*) from cm_posts where title = 'ZZ post') = 0, 'post o''chdi');
 select pg_temp.ok((select count(*) from cm_sessions where token_hash = repeat('a',64)) = 0, 'sessiya o''chdi');
 select pg_temp.ok((select count(*) from cm_follows where follower_id = (select a from t_ids)) = 0, 'obuna o''chdi');
+select pg_temp.ok((select count(*) from cm_resource_owners where url_key = 'zz-test-owner.uz') = 0, 'egalik so''rovi o''chdi');
+select pg_temp.ok((select count(*) from cm_opps where title = 'ZZ grant test') = 0, 'akkaunt o''chsa e''loni ham o''chadi');
+delete from cm_users where username = 'zz_test_2';
+select pg_temp.ok((select rec_count from cm_resource_refs where url_key = 'zz-test-owner.uz') = 0, 'akkaunt o''chsa tavsiyasi ham sanoqdan chiqadi');
 
 -- ── Tashqi rollar: anon / authenticated hech narsa ko'rmaydi va qila olmaydi ──
 -- (42501 = ruxsat yo'q; 42P01/42883 = sxemaga kirish huquqi yo'qligi sababli jadval/funksiya umuman ko'rinmaydi)
@@ -138,6 +185,8 @@ select pg_temp.fails('select cm_stats()', '42501|42P01|42883', 'anon cm_stats ch
 select pg_temp.fails($q$select cm_tg_confirm(repeat('1',64),'1','x','x')$q$, '42501|42P01|42883', 'anon cm_tg_confirm chaqira olmaydi');
 select pg_temp.fails('select count(*) from cm_tg_logins', '42501|42P01|42883', 'anon cm_tg_logins o''qiy olmaydi');
 select pg_temp.fails('select count(*) from cm_resource_owners', '42501|42P01|42883', 'anon cm_resource_owners o''qiy olmaydi');
+select pg_temp.fails('select count(*) from cm_opps', '42501|42P01|42883', 'anon cm_opps o''qiy olmaydi');
+select pg_temp.fails('select count(*) from cm_recommends', '42501|42P01|42883', 'anon cm_recommends o''qiy olmaydi');
 select pg_temp.fails('select count(*) from cm_fix_requests', '42501|42P01|42883', 'anon cm_fix_requests o''qiy olmaydi');
 select pg_temp.fails('select cm_cleanup()', '42501|42P01|42883', 'anon cm_cleanup chaqira olmaydi');
 reset role;

@@ -7,7 +7,7 @@ import type { Lang } from '@/lib/i18n/core';
 
 const KINDS: [string, CmKey][] = [['broken', 'fixBroken'], ['name', 'fixName'], ['desc', 'fixDesc'], ['category', 'fixCategory'], ['logo', 'fixLogo'], ['other', 'fixOther']];
 
-export default function FixButton({ lang, k, signedIn, loginHref }: { lang: Lang; k: string; signedIn: boolean; loginHref: string }) {
+export default function FixButton({ lang, k, signedIn, loginHref, cls = 'btn btn-sm' }: { lang: Lang; k: string; signedIn: boolean; loginHref: string; cls?: string }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [kind, setKind] = useState('');
   const [note, setNote] = useState('');
@@ -27,7 +27,7 @@ export default function FixButton({ lang, k, signedIn, loginHref }: { lang: Lang
   }
   return (
     <>
-      <button type="button" className="btn btn-sm" onClick={open}><i className="fa-solid fa-circle-exclamation" aria-hidden="true" />{ct(lang, 'fixBtn')}</button>
+      <button type="button" className={cls} onClick={open}><i className="fa-solid fa-circle-exclamation" aria-hidden="true" /><span>{ct(lang, 'fixBtn')}</span></button>
       <dialog ref={dlg} className="dlg" aria-labelledby="fix-t" onClick={e => { if (e.target === dlg.current) dlg.current?.close(); }}>
         <form onSubmit={send} className="dlg-in">
           <h2 id="fix-t">{ct(lang, 'fixTitle')}</h2>

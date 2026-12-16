@@ -1,5 +1,5 @@
 'use server';
-// Sayt egasi bo'lish (so'rov → meta-teg yoki moderator), "Ma'lumot noto'g'ri" so'rovi, qiziqishlar.
+// Sayt egasi bo'lish (so'rov → meta-teg yoki moderator), "Ma'lumot noto'g'ri" so'rovi, qiziqishlar, "Tavsiya qilaman".
 import crypto from 'node:crypto';
 import { currentUser, hit, type SessionUser } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
@@ -152,4 +152,24 @@ export async function modFix(id: number, action: 'done' | 'dismiss', noteRaw = '
   if (r.status >= 300 || !JSON.parse(r.body || '[]').length) return { ok: false, error: 'mState' };
   await log(me, 'fix_' + action, 'fix', id, cleanNote(noteRaw));
   return { ok: true };
+}
+
+// ── "Tavsiya qilaman" ──
+/** Resursni tavsiya qilish (on=true) yoki tavsiyani qaytarib olish. Javob: yangi son */
+export async function cmRecommend(key: string, on: boolean): Promise<{ ok: boolean; error?: CmKey; count?: number }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (!(await hit(`cm_rec:${me.id}`, 3600, 60))) return { ok: false, error: 'eLimit' };
+  const res = await resource(key);
+  if (!res) return { ok: false, error: 'eServer' };
+  if (on) {
+    await dbRequest('/rest/v1/cm_resource_refs?on_conflict=url_key', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal',
+      body: JSON.stringify({ url_key: res.key, name: res.name.slice(0, 200), category_id: res.catId || null, in_catalog: res.inCatalog }) });
+    const r = await dbRequest('/rest/v1/cm_recommends?on_conflict=url_key,user_id', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal', body: JSON.stringify({ url_key: res.key, user_id: me.id }) });
+    if (r.status >= 300) return { ok: false, error: 'eServer' };
+  } else {
+    await dbRequest(`/rest/v1/cm_recommends?url_key=eq.${enc(res.key)}&user_id=eq.${me.id}`, { method: 'DELETE', prefer: 'return=minimal' });
+  }
+  const c = await dbGet<{ rec_count: number }[]>(`/rest/v1/cm_resource_refs?select=rec_count&url_key=eq.${enc(res.key)}&limit=1`);
+  return { ok: true, count: (c && c[0]?.rec_count) || 0 };
 }

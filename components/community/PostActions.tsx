@@ -6,7 +6,7 @@ import { ct } from '@/lib/community/texts';
 import type { Lang } from '@/lib/i18n/core';
 import ReportButton from './ReportButton';
 
-type Props = { lang: Lang; postId: number; title?: string; likes: number; comments: number; liked: boolean; saved: boolean; signedIn: boolean; loginHref: string; postHref: string; own?: boolean };
+type Props = { lang: Lang; postId: number; title?: string; likes: number; comments: number; answers?: boolean; liked: boolean; saved: boolean; signedIn: boolean; loginHref: string; postHref: string; own?: boolean };
 
 export default function PostActions(p: Props) {
   const [liked, setLiked] = useState(p.liked);
@@ -71,8 +71,8 @@ export default function PostActions(p: Props) {
       <button type="button" className={'act' + (liked ? ' act-on act-like' : '')} onClick={like} aria-pressed={liked} aria-label={`${ct(p.lang, 'like')} (${likes})`} title={p.signedIn ? ct(p.lang, 'like') : ct(p.lang, 'signInToAct')}>
         <i className={(liked ? 'fa-solid' : 'fa-regular') + ' fa-heart'} aria-hidden="true" /><span>{likes}</span>
       </button>
-      <a className="act" href={p.postHref + '#izohlar'} aria-label={`${ct(p.lang, 'commentsTitle')} (${p.comments})`}>
-        <i className="fa-regular fa-comment" aria-hidden="true" /><span>{p.comments}</span>
+      <a className="act" href={p.postHref + '#izohlar'} aria-label={`${ct(p.lang, p.answers ? 'answersTitle' : 'commentsTitle')} (${p.comments})`}>
+        <i className={'fa-regular ' + (p.answers ? 'fa-comments' : 'fa-comment')} aria-hidden="true" /><span>{p.comments}</span>
       </a>
       <span className="acts-sp" />
       <button type="button" className={'act' + (saved ? ' act-on act-save' : '')} onClick={save} aria-pressed={saved} aria-label={saved ? ct(p.lang, 'saved') : ct(p.lang, 'save')} title={saved ? ct(p.lang, 'saved') : ct(p.lang, 'save')}>

@@ -11,6 +11,7 @@ import Avatar from '@/components/community/Avatar';
 import ProfileForm from '@/components/community/ProfileForm';
 import TgNotifyToggle from '@/components/community/TgNotifyToggle';
 import InterestsPicker from '@/components/community/InterestsPicker';
+import DeleteAccount from '@/components/community/DeleteAccount';
 import { catalogCategories } from '@/lib/server/community';
 import { dbGet } from '@/lib/server/db';
 
@@ -92,6 +93,12 @@ export default async function SettingsPage({ params, searchParams }: Props) {
               <button className="btn" type="submit"><i className="fa-solid fa-laptop-mobile" aria-hidden="true" />{ct(lang, 'logoutAll')}</button></form>
           </div>
           <p className="st-hint">{ct(lang, 'logoutAllHint')}</p>
+        </section>
+
+        <section className="card form st-danger" aria-labelledby="st-d">
+          <h2 id="st-d" className="form-h"><i className="fa-solid fa-user-xmark" aria-hidden="true" /> {ct(lang, 'delAcc')}</h2>
+          <p className="st-hint">{ct(lang, me.role === 'admin' ? 'eDelAdmin' : 'delAccHint')}</p>
+          {me.role === 'admin' ? null : <DeleteAccount lang={lang} username={me.username} />}
         </section>
       </div>
     </main>

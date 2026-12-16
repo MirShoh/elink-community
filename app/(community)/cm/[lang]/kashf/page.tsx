@@ -5,7 +5,7 @@ import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
 import { paletteFor } from '@/lib/catalog/util';
 import {
-  cardViewer, catalogCategories, catalogSize, categoryResources, communityStats, hitsFor, hotResources, latestPosts, newMembers, PAGE, postsPerCategory, siteInfo,
+  cardViewer, catalogCategories, catalogSize, categoryResources, communityStats, hitsFor, hotResources, latestPosts, newMembers, PAGE, postsPerCategory, siteInfo, hitKey,
 } from '@/lib/server/community';
 import { ct } from '@/lib/community/texts';
 import { domainOf } from '@/lib/community/url';
@@ -14,11 +14,14 @@ import ResIcon from '@/components/community/ResIcon';
 import Avatar from '@/components/community/Avatar';
 import PageHead from '@/components/community/PageHead';
 import Rail from '@/components/community/Rail';
+import { resourceCounts } from '@/lib/server/owners';
 
 /** Bo'lim sahifasida avval shuncha resurs ko'rinadi, qolgani tugma bosilganda shu joyda ochiladi */
 const FIRST = 10;
+/** Bo'lim ichida saralash: '' = tekshirilganlar oldin (katalogdagi tartib) */
+const SORTS = ['', 'tavsiya', 'muhokama', 'az'] as const;
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ b?: string; oldin?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ b?: string; oldin?: string; s?: string }> };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -42,6 +45,12 @@ export default async function ExplorePage({ params, searchParams }: Props) {
   let next = '';
   if (posts.length > PAGE) { posts = posts.slice(0, PAGE); next = posts[posts.length - 1].published_at || ''; }
   const [hits, top, v] = await Promise.all([hitsFor(posts, lang), cat ? categoryResources(cat.id, lang) : Promise.resolve([]), cardViewer(me, posts)]);
+  const sort = (SORTS as readonly string[]).includes(sp.s || '') ? sp.s || '' : '';
+  const cnt = cat ? await resourceCounts(top.map(r => r.key)) : {};
+  const c0 = { rec: 0, posts: 0 };
+  if (sort === 'tavsiya') top.sort((a, b) => ((cnt[b.key] || c0).rec - (cnt[a.key] || c0).rec) || ((cnt[b.key] || c0).posts - (cnt[a.key] || c0).posts));
+  else if (sort === 'muhokama') top.sort((a, b) => ((cnt[b.key] || c0).posts - (cnt[a.key] || c0).posts) || ((cnt[b.key] || c0).rec - (cnt[a.key] || c0).rec));
+  else if (sort === 'az') top.sort((a, b) => a.name.localeCompare(b.name, lang === 'en' ? 'en' : 'ru', { sensitivity: 'base' }));
 
   const grid = (
     <div className="ctiles">
@@ -63,6 +72,12 @@ export default async function ExplorePage({ params, searchParams }: Props) {
     <a key={r.key} className="res-r" href={resHref(lang, r.key)}>
       <ResIcon name={r.name} domain={domainOf(r.url)} logo={r.logo} size={32} />
       <span className="t"><b>{r.name}</b><small>{domainOf(r.url)}</small></span>
+      {cnt[r.key]?.rec || cnt[r.key]?.posts ? (
+        <span className="res-n">
+          {cnt[r.key].rec ? <span title={ct(lang, 'recN')}><i className="fa-solid fa-thumbs-up" aria-hidden="true" />{cnt[r.key].rec}</span> : null}
+          {cnt[r.key].posts ? <span title={ct(lang, 'posts')}><i className="fa-regular fa-comment" aria-hidden="true" />{cnt[r.key].posts}</span> : null}
+        </span>
+      ) : null}
     </a>
   );
   const nf = (n: number) => n.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU');
@@ -88,6 +103,13 @@ export default async function ExplorePage({ params, searchParams }: Props) {
                   <span className="ideas-ico" aria-hidden="true"><i className={'fa-solid ' + cat.icon} /></span>
                   <div><h2 id="ct">{ct(lang, 'catTop')} <small className="ideas-n">{cat.count}</small></h2><p>{ct(lang, 'ideasSub')}</p></div>
                 </div>
+                <nav className="res-sort" aria-label={ct(lang, 'sortBy')}>
+                  {SORTS.map(x => (
+                    <a key={x} className="chip" href={`${P}/kashf/?b=${cat.id}${x ? `&s=${x}` : ''}#ct`} aria-current={x === sort ? 'true' : undefined}>
+                      {ct(lang, x === 'tavsiya' ? 'sortRec' : x === 'muhokama' ? 'sortTalk' : x === 'az' ? 'sortAz' : 'sortDefault')}
+                    </a>
+                  ))}
+                </nav>
                 <div className="res-c">{top.slice(0, FIRST).map(r => resRow(r))}</div>
                 {top.length > FIRST ? (
                   // Qolgan resurslar: JavaScript'siz ochiladi/yopiladi (details), ro'yxat ixchamligicha qoladi
@@ -102,9 +124,9 @@ export default async function ExplorePage({ params, searchParams }: Props) {
               </section>
             ) : null}
             <h2 className="sec">{ct(lang, 'catPosts')}</h2>
-            {posts.length ? <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[p.url_key]} v={v} />)}</div>
+            {posts.length ? <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[hitKey(p)]} v={v} />)}</div>
               : <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-share-nodes" /></span><p>{ct(lang, 'emptyFeed')}</p><a className="btn btn-acc" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a></div>}
-            {next ? <div className="more"><a className="btn" href={`${P}/kashf/?b=${cat.id}&oldin=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
+            {next ? <div className="more"><a className="btn" href={`${P}/kashf/?b=${cat.id}${sort ? `&s=${sort}` : ''}&oldin=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
             <h2 className="sec">{ct(lang, 'categories')}</h2>
             {grid}
           </>
