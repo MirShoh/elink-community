@@ -3,6 +3,8 @@
 // Faqat mehmonlarga, bir marta (localStorage 'cm_intro'). Brauzerda chiziladi — sahifa HTML'iga (va qidiruv tizimlariga) ta'sir qilmaydi.
 import { useEffect, useRef, useState } from 'react';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
+import { dayTitle } from '@/lib/community/day';
+import { tashkentDay } from '@/lib/community/pure';
 
 const T = {
   uz: { pick: 'Tilni tanlang', pickSub: "Keyin ham o'zgartirish mumkin", next: 'Davom etish', skip: "O'tkazib yuborish", back: 'Orqaga',
@@ -11,26 +13,26 @@ const T = {
         ["Imkoniyatni qo'ldan boy bermang", "Har kuni yangi saytlar, grant va ishlar. Yoqqanini kutubxonangizga saqlang."]],
     end: "Xush kelibsiz!", endSub: "Kirsangiz — post yozish, saqlash va tavsiya qilish ochiladi. Google yoki Telegram bilan bir necha soniya.",
     login: 'Kirish', guest: "Mehmon sifatida ko'rish",
-    c1: ['AI vositalar', 'Dizayn va kreativ', 'Bepul kurslar'], c1s: 'Kategoriya', c3: [['3', 'Har kuni yangi sayt'], ['3', 'AI vosita'], ['2', 'Bepul kurs'], ['🎁', 'Grant va ishlar']], p: ['Dilnoza', '@dilnoza · 2 soat', "Shu sayt orqali bepul dizayn kursini topdim, hammaga tavsiya qilaman 🔥", 'Tavsiya', 'Saqlandi'] },
+    c1: ['AI vositalar', 'Dizayn va kreativ', 'Bepul kurslar'], c1s: 'Kategoriya', d: ['Imkoniyatlar', '16-dekabr', 'AI yordamchi', 'AI vositalar', 'Dizayn vositasi', 'Foydali saytlar', 'Python kursi', "Bepul o'rganish", 'Startap granti', '⏳ 5 kun qoldi'], p: ['Dilnoza', '@dilnoza · 2 soat', "Shu sayt orqali bepul dizayn kursini topdim, hammaga tavsiya qilaman 🔥", 'Tavsiya', 'Saqlandi'] },
   ru: { pick: 'Выберите язык', pickSub: 'Можно изменить позже', next: 'Далее', skip: 'Пропустить', back: 'Назад',
     s: [['Полезные сайты в одном месте', 'Более {n} проверенных сайтов и инструментов — AI, дизайн, обучение, бизнес и другое.'],
         ['Делитесь опытом', 'Пишите о сайтах, которые попробовали, задавайте вопросы и читайте рекомендации других.'],
         ['Не упустите возможности', 'Каждый день новые сайты, гранты и вакансии. Сохраняйте понравившееся в библиотеку.']],
     end: 'Добро пожаловать!', endSub: 'После входа можно писать посты, сохранять и рекомендовать. Через Google или Telegram за пару секунд.',
     login: 'Войти', guest: 'Смотреть как гость',
-    c1: ['AI-инструменты', 'Дизайн и креатив', 'Бесплатные курсы'], c1s: 'Категория', c3: [['3', 'Новых сайта в день'], ['3', 'AI-инструмента'], ['2', 'Бесплатных курса'], ['🎁', 'Гранты и работа']], p: ['Дильноза', '@dilnoza · 2 ч', 'Нашла здесь бесплатный курс по дизайну — всем советую 🔥', 'Рекомендую', 'Сохранено'] },
+    c1: ['AI-инструменты', 'Дизайн и креатив', 'Бесплатные курсы'], c1s: 'Категория', d: ['Возможности', '16 декабря', 'AI-помощник', 'AI-инструменты', 'Сервис для дизайна', 'Полезные сайты', 'Курс Python', 'Бесплатное обучение', 'Грант для стартапа', '⏳ осталось 5 дней'], p: ['Дильноза', '@dilnoza · 2 ч', 'Нашла здесь бесплатный курс по дизайну — всем советую 🔥', 'Рекомендую', 'Сохранено'] },
   en: { pick: 'Choose your language', pickSub: 'You can change it later', next: 'Continue', skip: 'Skip', back: 'Back',
     s: [['Useful sites in one place', 'Over {n} checked sites and tools — AI, design, learning, business and more.'],
         ['Share your experience', "Write about sites you've tried, ask questions and read what others recommend."],
         ["Don't miss opportunities", 'New sites, grants and jobs every day. Save the ones you like to your library.']],
     end: 'Welcome!', endSub: 'Sign in to post, save and recommend. With Google or Telegram in a few seconds.',
     login: 'Sign in', guest: 'Browse as a guest',
-    c1: ['AI tools', 'Design & creative', 'Free courses'], c1s: 'Category', c3: [['3', 'New sites daily'], ['3', 'AI tools'], ['2', 'Free courses'], ['🎁', 'Grants & jobs']], p: ['Dilnoza', '@dilnoza · 2h', 'Found a free design course here — recommending it to everyone 🔥', 'Recommend', 'Saved'] },
+    c1: ['AI tools', 'Design & creative', 'Free courses'], c1s: 'Category', d: ['Opportunities', 'December 16', 'AI assistant', 'AI tools', 'Design tool', 'Useful sites', 'Python course', 'Free learning', 'Startup grant', '⏳ 5 days left'], p: ['Dilnoza', '@dilnoza · 2h', 'Found a free design course here — recommending it to everyone 🔥', 'Recommend', 'Saved'] },
 } as const;
 const LANGS: { id: Lang; name: string; code: string }[] = [{ id: 'uz', name: "O'zbekcha", code: 'UZ' }, { id: 'ru', name: 'Русский', code: 'RU' }, { id: 'en', name: 'English', code: 'EN' }];
 const KEY = 'cm_intro';
 
-function Art({ n, t }: { n: number; t: (typeof T)[Lang] }) {
+function Art({ n, t, lang }: { n: number; t: (typeof T)[Lang]; lang: Lang }) {
   if (n === 1) return (
     <div className="ia ia1" aria-hidden="true">
       {[['fa-robot', '#7c5cff'], ['fa-palette', '#f97316'], ['fa-graduation-cap', '#10b981']].map(([ic, c], i) => (
@@ -50,16 +52,19 @@ function Art({ n, t }: { n: number; t: (typeof T)[Lang] }) {
       {[0, 1, 2, 3].map(i => <span key={i} className={'ia-dot d' + i} />)}
     </div>
   );
-  const wave = (c: string, d: string) => <svg viewBox="0 0 60 24" className="ia-wave"><path d={d} fill="none" stroke={c} strokeWidth="2.4" strokeLinecap="round" /></svg>;
-  const W = ['M2 14 Q8 2 14 12 T26 10 T38 16 T50 6 T58 12', 'M2 12 Q8 20 14 10 T26 14 T38 6 T50 14 T58 8', 'M2 16 Q10 6 18 12 T34 8 T46 16 T58 6', 'M2 10 Q8 18 16 12 T30 14 T42 4 T58 12'];
   return (
     <div className="ia ia3" aria-hidden="true">
-      {t.c3.map((x, i) => (
-        <div key={i} className={'ia-stat st' + i}>
-          <div className="ia-stat-h"><b>{x[0]}</b>{wave(['#7c5cff', '#f97316', '#06b6d4', '#10b981'][i], W[i])}</div>
-          <small>{x[1]}<i className="fa-solid fa-chevron-right" /></small>
-        </div>
-      ))}
+      <div className="ia-day">
+        <div className="ia-day-h"><span className="ia-day-ic"><i className="fa-solid fa-gift" /></span><div><b>{t.d[0]}</b><small>{dayTitle(lang, tashkentDay(Date.now()))}</small></div><span className="ia-day-n">3 · 3 · 2</span></div>
+        {[['fa-robot', '#7c5cff'], ['fa-palette', '#f97316'], ['fa-graduation-cap', '#10b981']].map(([ic, c], i) => (
+          <div key={i} className="ia-day-r">
+            <span className="ia-ic" style={{ background: c }}><i className={'fa-solid ' + ic} /></span>
+            <div><b>{t.d[2 + i * 2]}</b><small>{t.d[3 + i * 2]}</small></div>
+            <i className={(i === 0 ? 'fa-solid' : 'fa-regular') + ' fa-bookmark ia-bm'} />
+          </div>
+        ))}
+      </div>
+      <div className="ia-grant"><span className="ia-ic" style={{ background: '#f59e0b' }}><i className="fa-solid fa-trophy" /></span><div><b>{t.d[8]}</b><small>{t.d[9]}</small></div></div>
     </div>
   );
 }
@@ -131,7 +136,7 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
           </div>
         ) : step < 4 ? (
           <div className="intro-body" key={'s' + step}>
-            <Art n={step} t={t} />
+            <Art n={step} t={t} lang={sel} />
             <h1>{t.s[step - 1][0]}</h1>
             <p>{t.s[step - 1][1].replace('{n}', (Math.floor(size / 100) * 100).toLocaleString(sel === 'en' ? 'en-US' : 'ru-RU'))}</p>
           </div>
