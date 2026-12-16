@@ -1785,3 +1785,5 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .intro-foot .lg-legal a, .lg-hero .lg-legal a { color: var(--mute); font-weight: 600; text-decoration: underline; }
 .lg-hero .lg-legal { margin: 14px auto 0; }
 .intro-foot { gap: 12px; }
+/* Kirish qadami: blok yuqoriga yopishmasin — vertikal o'rtada */
+.intro-end { justify-content: center; padding-top: 0; padding-bottom: 8px; }
