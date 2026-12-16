@@ -47,7 +47,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
       <main id="main" className="main">
         {sp.ochirildi && !me ? <div className="msg msg-ok fade" role="status" style={{ marginBottom: 12 }}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'delAccDone')}</div> : null}
         <FeedHero lang={lang} me={me} />
-        {tab === '' ? <div className="only-wide"><TodayCard lang={lang} /></div> : null}
+        {tab === '' ? <div className="home-today"><TodayCard lang={lang} /></div> : null}
         <nav className="tabs" aria-label={ct(lang, 'feedTitle')}>
           {tabs.map(([k, label, ico]) => <a key={k} href={k ? `${P}/?tab=${k}` : P + '/'} aria-current={k === tab ? 'page' : undefined}><i className={'fa-solid ' + ico} aria-hidden="true" />{label}</a>)}
         </nav>

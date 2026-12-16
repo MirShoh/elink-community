@@ -1436,3 +1436,4 @@ html.dark .ia-pill.p3 { background: var(--card); }
 .kx-links { margin-top: 18px; gap: 10px; }
 .kx-links .tcard { margin: 0; }
 .only-wide > .tcard { margin-top: 16px; }
+.home-today > .tcard { margin-top: 16px; }
