@@ -3,7 +3,7 @@
 // Katalogda bor resurs → post darhol chiqadi; yo'q bo'lsa → moderatsiyaga (pending), katalogga hech narsa yozilmaydi.
 import { currentUser, hit } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
-import { catalogCategories, catalogHit, isMod, type CatalogHit } from '@/lib/server/community';
+import { catalogCategories, catalogHit, catalogSearch, isMod, type CatalogHit } from '@/lib/server/community';
 import { checkOne } from '@/lib/server/site-check';
 import { staffNotify, tgNotify } from '@/lib/server/tg-notify';
 import { cleanUrl, resourceKey } from '@/lib/community/url';
@@ -17,7 +17,10 @@ export type UrlCheck = {
   posts?: number; mine?: boolean; siteTitle?: string; siteDesc?: string;
   /** Bu resurs haqidagi eng ko'p muhokama qilingan postlar (muhokamaga qo'shilish uchun) */
   top?: TopPost[];
+  /** Havola emas, nom yozilgan bo'lsa ("kun") — katalogdan mos resurslar */
+  suggest?: Suggest[];
 };
+export type Suggest = { name: string; url: string; logo: string; catName: string };
 export type TopPost = { id: number; title: string; likes: number; comments: number; author: { username: string; display_name: string; avatar_url: string | null } };
 
 /** Resurs haqidagi eng faol postlar (muallifi bloklanmagan) */
@@ -59,12 +62,17 @@ export async function cmCheckUrl(raw: string, lang: string): Promise<UrlCheck> {
   if (!(await hit(`cm_check:${me.id}`, 600, 40))) return { ok: false, error: 'eLimit' };
   const url = cleanUrl(raw);
   const key = resourceKey(url);
-  if (!url || !key) return { ok: false, error: 'eBadUrl' };
+  if (!url || !key) {
+    // Nom yozilgan bo'lsa (nuqtasiz, masalan "kun") — katalogdan shunga o'xshash resurslarni taklif qilamiz
+    const q = String(raw || '').trim();
+    const suggest = q && !q.includes('.') && !/\s{2,}/.test(q) ? (await catalogSearch(q.slice(0, 80), L(lang), 5)).map(h => ({ name: h.name, url: h.url, logo: h.logo, catName: h.catName })) : [];
+    return { ok: false, error: 'eNotUrl', suggest };
+  }
   const [cat, ex] = await Promise.all([catalogHit(key, L(lang)), existing(key, me.id)]);
   const top = ex.posts ? await topPosts(key) : [];
   if (cat) return { ok: true, url, key, catalog: cat, ...ex, top };
   const site = await siteInfo(url);
-  if (!site.ok) return { ok: false, error: 'eBadUrl' };
+  if (!site.ok) return { ok: false, error: 'eSiteDown' };
   return { ok: true, url, key, catalog: null, ...ex, top, siteTitle: site.title.slice(0, 140), siteDesc: site.desc.slice(0, 300) };
 }
 

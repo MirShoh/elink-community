@@ -1908,3 +1908,28 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* ── Profil menyusi (2026-12-16): telefonda avatar tugmasi dumaloq (ism va strelka yashirin — o'ngda bo'sh joy qolmasin); til va tungi rejim orasida bitta chiziq ── */
 @media (max-width: 860px) { .me.um-btn:not(.um-gbtn) { padding: 3px; gap: 0; } }
 .um-seg + .um-theme { border-top: 0; margin-top: 0; }
+
+/* ── Ulashish natijasi (2026-12-16): resurs + aniq xulosa (katalogda bor / yo'q / allaqachon yozgansiz) + "Post yozish" ── */
+.share-res { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 24px; min-width: 0; }
+.share-res .share-found { padding: 0; border-radius: 0; align-items: center; }
+.share-res .share-found .res-t { flex: 1; min-width: 0; }
+.share-res .share-found .res-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-verdict { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; font-size: 14px; }
+.share-verdict .v-ico { margin-top: 3px; font-size: 16px; }
+.share-verdict b { display: block; font-size: 15px; color: var(--ink); }
+.share-verdict p { margin: 2px 0 0; color: var(--ink2); line-height: 1.45; }
+.share-verdict a { color: var(--acc); font-weight: 700; text-decoration: underline; }
+.v-ok { background: var(--okSoft); } .v-ok .v-ico { color: var(--ok); }
+.v-warn { background: var(--warnSoft); } .v-warn .v-ico { color: var(--warn); }
+.v-mine { background: color-mix(in srgb, var(--acc) 10%, var(--card)); } .v-mine .v-ico { color: var(--acc); }
+.share-next { height: 48px; width: 100%; font-size: 15px; justify-content: center; gap: 10px; }
+
+/* ── Ulashish: havola o'rniga nom yozilsa — katalogdan takliflar ── */
+.share-sug { margin-top: 12px; padding: 10px; border-radius: 18px; background: rgba(255, 255, 255, .96); color: #17142b; display: grid; gap: 4px; }
+.share-sug-h { margin: 2px 6px 4px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #5b3df5; }
+.share-sug-i { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.share-sug-i:hover, .share-sug-i:focus-visible { background: #f1edff; }
+.share-sug-i .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.share-sug-i b { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-sug-i small { font-size: 12.5px; color: #6b6585; }
+.share-sug-i > .fa-arrow-right { color: #5b3df5; }

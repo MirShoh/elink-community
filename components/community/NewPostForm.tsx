@@ -1,7 +1,7 @@
 'use client';
 // Post ulashish formasi: 1) havolani tekshirish (katalog / dublikat / sayt ochiladimi) 2) sarlavha, matn, bo'lim, teglar
 import { useEffect, useRef, useState } from 'react';
-import { cmCheckUrl, cmCreatePost, type UrlCheck } from '@/lib/actions/community';
+import { cmCheckUrl, cmCreatePost, type UrlCheck, type Suggest } from '@/lib/actions/community';
 import { ct } from '@/lib/community/texts';
 import { domainOf } from '@/lib/community/url';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
@@ -21,11 +21,15 @@ function staleReload(e: unknown) {
   return false;
 }
 
+/** Qatorda ko'rsatish uchun: "https://kun.uz/" → "kun.uz" (yo'l va so'rov qismi saqlanadi) */
+const shortUrl = (x: string) => x.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/^([^/?#]+)\/$/, '$1');
+
 export default function NewPostForm({ lang, cats, initialUrl, username, ideas }: { lang: Lang; cats: Cat[]; initialUrl: string; username: string; ideas: Idea[] }) {
   const [url, setUrl] = useState(initialUrl);
   const [chk, setChk] = useState<UrlCheck | null>(null);
   const [busy, setBusy] = useState<'' | 'check' | 'post'>('');
   const [err, setErr] = useState('');
+  const [sug, setSug] = useState<Suggest[]>([]);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [cat, setCat] = useState('');
@@ -53,14 +57,15 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
     e?.preventDefault();
     const u = (given ?? url).trim();
     if (!u || busy) return;
-    if (given !== undefined) setUrl(given);
-    setBusy('check'); setErr(''); setChk(null); setMode('');
+    if (given !== undefined) setUrl(shortUrl(given));
+    setBusy('check'); setErr(''); setSug([]); setChk(null); setMode('');
     try {
       const r = await cmCheckUrl(u, lang);
-      if (!r.ok) setErr(ct(lang, r.error || 'eServer'));
+      if (!r.ok) { setErr(ct(lang, r.error || 'eServer')); setSug(r.suggest || []); }
       else {
-        setChk(r); setUrl(r.url || u);
-        setTimeout(() => (document.getElementById('cm-next') || step2.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+        setChk(r); setUrl(shortUrl(u));   // qatorda odam yozgandek qisqa ko'rinish; to'liq manzil chk.url da
+        // Formaga sakramaymiz: avval natija (katalogda bormi, yangimi, allaqachon yozilganmi) ko'rinsin
+        setTimeout(() => document.getElementById('cm-found')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
       }
     } catch (e) { if (staleReload(e)) return; setErr(ct(lang, 'eServer')); }
     setBusy('');
@@ -82,7 +87,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
     try { const t = (await navigator.clipboard.readText()).trim(); if (t) void check(undefined, t.slice(0, 1000)); } catch { /* ruxsat berilmadi */ }
   }
 
-  function reset() { setMode(''); setChk(null); setUrl(''); setTitle(''); setErr(''); try { const c = localStorage.getItem('cm_last_cat'); if (c && cats.some(x => x.id === c)) setCat(c); } catch { /* */ } setTimeout(() => document.getElementById('cm-url')?.focus(), 50); }
+  function reset() { setMode(''); setChk(null); setUrl(''); setTitle(''); setErr(''); setSug([]); try { const c = localStorage.getItem('cm_last_cat'); if (c && cats.some(x => x.id === c)) setCat(c); } catch { /* */ } setTimeout(() => document.getElementById('cm-url')?.focus(), 50); }
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
@@ -104,6 +109,15 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
   const cur = chk && !chk.mine ? (busy === 'post' ? 2 : 1) : 0;
   const choose = !!chk && !chk.mine && !!chk.posts && mode === '';
   const resHref = chk ? `${P}/resurs/?k=${encodeURIComponent(chk.key || '')}` : '';
+  // Hali hech kim yozmagan resurs: natija kartasidagi "Tajriba yozish" tugmasi formani ochadi
+  const showGo = !!chk && !chk.mine && !chk.posts && mode === '';
+  function goWrite() {
+    setMode('write');
+    setTimeout(() => { step2.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('cm-title')?.focus({ preventScroll: true }); }, 80);
+  }
+  const verdict = !chk ? null : chk.mine ? { cls: 'v-mine', ico: 'fa-copy', t: ct(lang, 'youPosted'), d: ct(lang, 'vMineD') }
+    : chk.catalog ? { cls: 'v-ok', ico: 'fa-circle-check', t: ct(lang, 'vCatT'), d: ct(lang, 'vCatD') }
+    : { cls: 'v-warn', ico: 'fa-hourglass-half', t: ct(lang, 'vNewT'), d: ct(lang, 'vNewD') };
 
   return (
     <div className="feed share">
@@ -134,7 +148,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
           <label className="sr" htmlFor="cm-url">{ct(lang, 'urlLabel')}</label>
           <input id="cm-url" type="text" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" maxLength={1000}
             placeholder={ct(lang, 'urlPh')} value={url} autoFocus={!initialUrl} autoComplete="url"
-            onChange={e => { setUrl(e.target.value); setChk(null); setErr(''); }}
+            onChange={e => { setUrl(e.target.value); setChk(null); setErr(''); setSug([]); }}
             onPaste={e => { const t = e.clipboardData.getData('text').trim(); if (t) { e.preventDefault(); void check(undefined, t.slice(0, 1000)); } }} />
           {!url && canPaste ? <button type="button" className="share-paste" onClick={paste}><i className="fa-regular fa-clipboard" aria-hidden="true" />{ct(lang, 'paste')}</button> : null}
           <button type="submit" className="share-go" disabled={!url.trim() || !!busy} aria-label={ct(lang, 'check')}>
@@ -142,7 +156,19 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
           </button>
         </form>
         {busy === 'check' ? <p className="share-wait" role="status">{ct(lang, 'checking')}</p> : null}
-        {err && !chk ? <div className="share-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{err}</div> : null}
+        {err && !chk && !sug.length ? <div className="share-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{err}</div> : null}
+        {sug.length && !chk ? (
+          <div className="share-sug" role="status">
+            <p className="share-sug-h"><i className="fa-solid fa-lightbulb" aria-hidden="true" />{ct(lang, 'suggestTitle')}</p>
+            {sug.map(x => (
+              <button key={x.url} type="button" className="share-sug-i" onClick={() => check(undefined, x.url)}>
+                <ResIcon name={x.name} domain={domainOf(x.url)} logo={x.logo} size={36} />
+                <span className="t"><b>{x.name}</b><small>{domainOf(x.url)}{x.catName ? ' · ' + x.catName : ''}</small></span>
+                <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        ) : null}
       </section>
 
       <ol className="mstep" aria-label={ct(lang, 'newTitle')}>
@@ -168,16 +194,20 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
         </section>
       ) : null}
 
-      {chk ? (
-        <div className="card share-found fade">
-          <ResIcon name={name || '?'} domain={domainOf(chk.url)} logo={chk.catalog?.logo} size={52} />
-          <span className="res-t"><b>{name}</b><span>{domainOf(chk.url)}{chk.catalog ? ' · ' + chk.catalog.catName : ''}</span>
-            <span className={'chip ' + (chk.catalog ? 'chip-ok' : 'chip-warn')}><i className={'fa-solid ' + (chk.catalog ? 'fa-circle-check' : 'fa-hourglass-half')} aria-hidden="true" />{chk.catalog ? ct(lang, 'foundInCatalog') : ct(lang, 'notInCatalogShort')}</span>
-          </span>
-          <button type="button" className="btn btn-sm" onClick={reset}><i className="fa-solid fa-rotate-left" aria-hidden="true" /><span className="hide-m">{ct(lang, 'change')}</span></button>
-        </div>
+      {chk && verdict ? (
+        <section id="cm-found" className="card share-res fade" aria-live="polite">
+          <div className="share-found">
+            <ResIcon name={name || '?'} domain={domainOf(chk.url)} logo={chk.catalog?.logo} size={48} />
+            <span className="res-t"><b>{name}</b><span>{domainOf(chk.url)}{chk.catalog ? ' · ' + chk.catalog.catName : ''}</span></span>
+            <button type="button" className="btn btn-sm" onClick={reset} aria-label={ct(lang, 'change')}><i className="fa-solid fa-rotate-left" aria-hidden="true" /><span className="hide-m">{ct(lang, 'change')}</span></button>
+          </div>
+          <div className={'share-verdict ' + verdict.cls} role="status">
+            <i className={'fa-solid ' + verdict.ico + ' v-ico'} aria-hidden="true" />
+            <span><b>{verdict.t}</b><p>{verdict.d}{chk.mine ? <> <a href={`${P}/u/${username}/`}>{ct(lang, 'myPosts')}</a></> : null}</p></span>
+          </div>
+          {showGo ? <button type="button" className="btn btn-acc share-next" onClick={goWrite}><i className="fa-solid fa-pen-nib" aria-hidden="true" />{ct(lang, 'pickWriteGo')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></button> : null}
+        </section>
       ) : null}
-      {chk?.mine ? <div className="msg msg-err" role="alert"><i className="fa-solid fa-copy" aria-hidden="true" /><span>{ct(lang, 'youPosted')} <a href={`${P}/u/${username}/`} style={{ textDecoration: 'underline' }}>{ct(lang, 'myPosts')}</a></span></div> : null}
 
       {choose || (chk?.mine && chk.top?.length) ? (
         <section id="cm-next" className="pick fade" aria-labelledby="pick-h">
@@ -208,7 +238,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
         </section>
       ) : null}
 
-      {chk && !chk.mine && !choose ? (
+      {chk && !chk.mine && mode === 'write' ? (
         <form ref={step2} className="card form fade" onSubmit={publish}>
           <h2 className="form-h">{ct(lang, 'shareStep2')}</h2>
           <div className="field">
@@ -231,7 +261,6 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
             <label htmlFor="cm-tags">{ct(lang, 'tagsLabel2')}</label>
             <TagInput lang={lang} value={tags} onChange={setTags} id="cm-tags" />
           </div>
-          {!chk.catalog ? <p style={{ margin: 0, fontSize: 13, color: 'var(--mute)' }}>{ct(lang, 'pendingHint')}</p> : null}
           {err ? <div className="msg msg-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{err}</div> : null}
           <button className="btn btn-acc share-pub" disabled={!!busy || title.trim().length < 2 || (!chk.catalog && !cat)}><i className="fa-solid fa-share-nodes" aria-hidden="true" />{busy === 'post' ? ct(lang, 'publishing') : ct(lang, 'publish')}</button>
         </form>
