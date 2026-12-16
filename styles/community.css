@@ -1437,3 +1437,10 @@ html.dark .ia-pill.p3 { background: var(--card); }
 .kx-links .tcard { margin: 0; }
 .only-wide > .tcard { margin-top: 16px; }
 .home-today > .tcard { margin-top: 16px; }
+/* O'ng ustundagi sonlar — bir qatorda, uchta ixcham ustun */
+.rstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 8px; }
+.rstat { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
+.rstat > i { display: none; }
+.rstat .xstat-ico { width: 32px; height: 32px; font-size: 13px; border-radius: 10px; }
+.rstat-t b { font-size: 17px; }
+.rstat-t span { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
