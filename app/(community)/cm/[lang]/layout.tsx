@@ -31,6 +31,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#5b3df5' };
 
 const THEME_HEAD = `(function(){try{var t=localStorage.getItem('cm_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();`;
+// Mehmonning birinchi tashrifi: intro chizilguncha sayt ko'rinib qolmasin (Intro.tsx klassni olib tashlaydi; CSS 4 s dan keyin baribir ko'rsatadi)
+const INTRO_HEAD = `(function(){try{if(!localStorage.getItem('cm_intro')&&!/\\/(kirish|toplam)\\//.test(location.pathname))document.documentElement.classList.add('cm-intro-wait');}catch(e){}})();`;
 
 export default async function CommunityLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
   const { lang: l } = await params;
@@ -55,7 +57,7 @@ export default async function CommunityLayout({ children, params }: { children: 
     <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <head>
         {/* Mavzu sahifa chizilishidan oldin qo'yiladi (oq miltillash bo'lmasin). next/script: 404 kabi brauzerda chiziladigan sahifalarda ham ishlaydi */}
-        <Script id="cm-theme" strategy="beforeInteractive" nonce={nonce}>{THEME_HEAD}</Script>
+        <Script id="cm-theme" strategy="beforeInteractive" nonce={nonce}>{me ? THEME_HEAD : THEME_HEAD + INTRO_HEAD}</Script>
         <meta name="robots" content={site.test ? 'noindex, nofollow' : 'index, follow'} />
       </head>
       <body>

@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Avatar from './Avatar';
+import { switchTheme } from '@/lib/community/theme';
 import { LANGS, PREFIX, type Lang } from '@/lib/i18n/core';
 
 const NAMES: Record<Lang, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English' };
@@ -27,11 +28,9 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
   // Kun/tun rejimi shu menyuning ichida (ThemeToggle bilan bir xil saqlanadi: cm_theme)
   const [dark, setDark] = useState(false);
   useEffect(() => { setDark(document.documentElement.classList.contains('dark')); }, [open]);
-  const flipTheme = () => {
+  const flipTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const d = !document.documentElement.classList.contains('dark');
-    document.documentElement.classList.toggle('dark', d);
-    try { localStorage.setItem('cm_theme', d ? 'dark' : 'light'); } catch { /* */ }
-    setDark(d);
+    switchTheme(d, e.currentTarget.querySelector('.um-sw') || e.currentTarget, () => setDark(d));
   };
   const themeRow = (
     <button type="button" className="um-theme" role="menuitemcheckbox" aria-checked={dark} onClick={flipTheme}>

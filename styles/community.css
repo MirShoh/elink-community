@@ -1933,3 +1933,19 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .share-sug-i b { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .share-sug-i small { font-size: 12.5px; color: #6b6585; }
 .share-sug-i > .fa-arrow-right { color: #5b3df5; }
+
+/* ── Birinchi tashrif: intro chizilguncha sayt ko'rinmaydi (Intro.tsx olib tashlaydi; JS ishlamasa 4 s dan keyin o'zi ko'rinadi) ── */
+@keyframes cmReveal { to { visibility: visible; } }
+html.cm-intro-wait body { visibility: hidden; animation: cmReveal 0s 4s forwards; }
+html.cm-intro-wait .intro { visibility: visible; }
+
+/* ── Kun/tun almashishi (lib/community/theme.ts): yangi rejim tugmadan doira bo'lib kengayadi ── */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+/* Tugmadagi ikonka: quyosh botib oy chiqadi (va aksincha) — aylanib, kattalashib paydo bo'ladi */
+@keyframes cmIconIn { from { transform: rotate(-120deg) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+html:is(.theme-vt, .theme-anim).dark .theme-sun, html:is(.theme-vt, .theme-anim):not(.dark) .theme-moon { animation: cmIconIn .55s cubic-bezier(.34, 1.56, .64, 1); }
+.um-sw > span { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background .35s; }
+.um-sw { transition: background .35s; }
+@media (prefers-reduced-motion: reduce) { html.dark .theme-sun, html:not(.dark) .theme-moon { animation: none; } }

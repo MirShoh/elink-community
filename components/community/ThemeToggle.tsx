@@ -2,6 +2,7 @@
 // Yorug' / tungi mavzu. Tugmada qaysi rejimga o'tilishi ko'rinadi: kunduzi — oy, kechasi — quyosh.
 // Tanlov brauzerda (cm_theme). Hali tanlanmagan bo'lsa — qurilma sozlamasiga ergashadi (o'zgarsa ham).
 import { useEffect, useState } from 'react';
+import { switchTheme } from '@/lib/community/theme';
 
 export default function ThemeToggle({ toDark, toLight }: { toDark: string; toLight: string }) {
   const [dark, setDark] = useState<boolean | null>(null);   // null — sahifa hali yuklanmoqda (ikkala ikonka CSS bilan)
@@ -25,14 +26,10 @@ export default function ThemeToggle({ toDark, toLight }: { toDark: string; toLig
     return () => mq.removeEventListener('change', sys);
   }, []);
 
-  const flip = () => {
-    const d = document.documentElement;
-    const next = !d.classList.contains('dark');
-    d.classList.add('theme-anim');                 // ranglar silliq almashadi
-    d.classList.toggle('dark', next);
-    setDark(next);
-    window.setTimeout(() => d.classList.remove('theme-anim'), 350);
-    try { localStorage.setItem('cm_theme', next ? 'dark' : 'light'); } catch { /* yashirin rejim */ }
+  // Yangi rejim tugmadan doira bo'lib kengayadi (lib/community/theme.ts)
+  const flip = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next = !document.documentElement.classList.contains('dark');
+    switchTheme(next, e.currentTarget, () => setDark(next));
   };
 
   const label = dark ? toLight : toDark;

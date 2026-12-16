@@ -33,6 +33,20 @@ const T = {
 } as const;
 const LANGS: { id: Lang; name: string; code: string }[] = [{ id: 'uz', name: "O'zbekcha", code: 'UZ' }, { id: 'ru', name: 'Русский', code: 'RU' }, { id: 'en', name: 'English', code: 'EN' }];
 const KEY = 'cm_intro';
+/** Brauzer tillari bo'yicha: o'zbekcha → uz, rus (va qo'shni tillar) → ru, inglizcha → en; mos kelmasa — null */
+function browserLang(): Lang | null {
+  try {
+    for (const raw of navigator.languages || [navigator.language]) {
+      const l = String(raw || '').toLowerCase();
+      if (l.startsWith('uz')) return 'uz';
+      if (/^(ru|be|uk|kk|ky|tg)\b/.test(l)) return 'ru';
+      if (l.startsWith('en')) return 'en';
+    }
+  } catch { /* */ }
+  return null;
+}
+/** Intro kutilayotgan paytdagi yashirish (layout'dagi skript qo'yadi) olib tashlanadi */
+const unhide = () => document.documentElement.classList.remove('cm-intro-wait');
 
 function Art({ n, t, lang }: { n: number; t: (typeof T)[Lang]; lang: Lang }) {
   if (n === 1) return (
@@ -84,9 +98,14 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
   useEffect(() => {
     try {
       const p = location.pathname;
-      if (!localStorage.getItem(KEY) && !/\/(kirish|toplam)\//.test(p)) setShow(true);
-    } catch { /* localStorage yo'q — intro ko'rsatilmaydi */ }
+      if (!localStorage.getItem(KEY) && !/\/(kirish|toplam)\//.test(p)) {
+        // Til manzilda aniq berilmagan bo'lsa (/ru/, /en/ emas) — brauzer tiliga qarab oldindan tanlanadi
+        if (!/^\/(ru|en)(\/|$)/.test(p)) { const b = browserLang(); if (b) setSel(b); }
+        setShow(true);
+      } else unhide();
+    } catch { unhide(); /* localStorage yo'q — intro ko'rsatilmaydi */ }
   }, []);
+  useEffect(() => { if (show) unhide(); }, [show]);
   useEffect(() => {
     if (!show) return;
     const o = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
