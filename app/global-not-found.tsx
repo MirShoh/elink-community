@@ -28,7 +28,7 @@ export default function GlobalNotFound() {
             <p>Sahifa topilmadi<br /><small>Страница не найдена · Page not found</small></p>
             <div className="gnf-acts">
               <a className="btn btn-acc" href="/"><i className="fa-solid fa-house" aria-hidden="true" />Lenta</a>
-              <a className="btn btn-acc2" href="/kashf/"><i className="fa-solid fa-compass" aria-hidden="true" />Kashf qilish</a>
+              <a className="btn gnf-2" href="/kashf/"><i className="fa-solid fa-compass" aria-hidden="true" />Kashf qilish</a>
             </div>
           </div>
         </main>

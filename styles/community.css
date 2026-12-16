@@ -1949,3 +1949,7 @@ html:is(.theme-vt, .theme-anim).dark .theme-sun, html:is(.theme-vt, .theme-anim)
 .um-sw > span { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background .35s; }
 .um-sw { transition: background .35s; }
 @media (prefers-reduced-motion: reduce) { html.dark .theme-sun, html:not(.dark) .theme-moon { animation: none; } }
+.gnf-acts .gnf-2 { background: color-mix(in srgb, var(--acc) 10%, var(--card)); color: var(--acc); border-color: color-mix(in srgb, var(--acc) 22%, var(--line)); }
+.gnf-acts .gnf-2:hover { background: color-mix(in srgb, var(--acc) 18%, var(--card)); }
+html.dark .gnf-acts .gnf-2 { background: color-mix(in srgb, var(--acc) 22%, var(--card)); color: #d9ceff; border-color: color-mix(in srgb, var(--acc) 40%, transparent); }
+html.dark .gnf-acts .gnf-2:hover, html.dark .gnf-acts .gnf-2:focus-visible { background: color-mix(in srgb, var(--acc) 34%, var(--card)); color: #fff; }
