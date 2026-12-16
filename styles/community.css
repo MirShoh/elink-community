@@ -1687,7 +1687,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   /* Yon ustunlar: sahifa bilan birga turadi, uzun bo'lsa o'zi alohida skroll bo'ladi */
   .side, .rail { top: calc(var(--hdr) + 20px); max-height: calc(100vh - var(--hdr) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 16px; margin: -4px; padding: 4px 4px 16px; }
   .side::-webkit-scrollbar, .rail::-webkit-scrollbar { display: none; }
-  .side:hover, .rail:hover { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--acc) 30%, transparent) transparent; }
+  /* skroll chizig'i hech qachon ko'rinmaydi — g'ildirak bilan baribir aylanadi */
   /* Sichqoncha bilan ishlash uchun: kartalarga yengil ko'tarilish */
   .post:hover, .libf:hover, .ctile:hover { box-shadow: 0 16px 34px -22px rgba(60, 40, 160, .5); }
 }
