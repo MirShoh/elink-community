@@ -1762,3 +1762,10 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 @media (min-width: 1000px) and (max-width: 1180px) { .wrap { grid-template-columns: minmax(0, 940px); } }
 @media (min-width: 1700px) { .wrap { grid-template-columns: minmax(0, 960px) 340px; gap: 32px; } }
+/* Sarlavhadagi qidiruv o'rta ustun ustida, markazda; profil tugmasi o'ng ustun chetida */
+@media (min-width: 1000px) {
+  .hdr-in { grid-template-columns: minmax(0, 940px) 320px; justify-content: center; gap: 28px; padding: 0 28px; }
+  .hdr-s { justify-self: center; max-width: 640px; }
+}
+@media (min-width: 1000px) and (max-width: 1180px) { .hdr-in { grid-template-columns: minmax(0, 940px) auto; } }
+@media (min-width: 1700px) { .hdr-in { grid-template-columns: minmax(0, 960px) 340px; gap: 32px; } }
