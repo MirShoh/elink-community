@@ -63,12 +63,13 @@ export default async function CommunityLayout({ children, params }: { children: 
             <div className="hdr-tools">
             <Link className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></Link>
             <UserMenu lang={lang} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url } : null} unread={unread} modN={modN} isMod={!!mc}
-              labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu'), toDark: ct(lang, 'darkMode'), toLight: ct(lang, 'themeToLight'), signInHref: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}` }} />
+              labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu'), toDark: ct(lang, 'darkMode'), toLight: ct(lang, 'themeToLight'), signInHref: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`, terms: ct(lang, 'termsTitle'), privacy: ct(lang, 'privacyTitle'), legalBase: P }} />
             </div>
           </div>
         </header>
         <div className="wrap">
           <SideNav items={[nav[0], { href: P + '/bugun/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/bugun/' }, nav[1], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, { href: P + '/savollar/', label: ct(lang, 'qaTitle'), icon: 'fa-comments', match: '/savollar/' }, { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle'), icon: 'fa-bell', match: '/bildirishnomalar/', badge: unread }] : []), ...nav.slice(2), ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle'), icon: 'fa-shield-halved', match: '/moderatsiya/', badge: modN }] : [])]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
+            legal={[{ href: P + '/shartlar/', label: ct(lang, 'termsTitle') }, { href: P + '/maxfiylik/', label: ct(lang, 'privacyTitle') }]}
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
           <BackButton home={P + '/'} label={ct(lang, 'goBack')} />
           {children}

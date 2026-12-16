@@ -13,7 +13,7 @@ function useActive(items: NavItem[]) {
 
 export type SideUser = { name: string; username: string; avatar: string | null; href: string };
 
-export function SideNav({ items, extra, user }: { items: NavItem[]; extra?: { href: string; label: string; sub: string }; user?: SideUser | null }) {
+export function SideNav({ items, extra, user, legal }: { items: NavItem[]; extra?: { href: string; label: string; sub: string }; user?: SideUser | null; legal?: { href: string; label: string }[] }) {
   const on = useActive(items);
   return (
     <nav className="side" aria-label="Community">
@@ -35,6 +35,7 @@ export function SideNav({ items, extra, user }: { items: NavItem[]; extra?: { hr
           <small>{extra.sub}</small>
         </a>
       ) : null}
+      {legal?.length ? <div className="side-legal">{legal.map(l => <Link key={l.href} href={l.href}>{l.label}</Link>)}</div> : null}
     </nav>
   );
 }

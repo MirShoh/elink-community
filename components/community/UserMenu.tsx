@@ -9,7 +9,7 @@ import { LANGS, PREFIX, type Lang } from '@/lib/i18n/core';
 const NAMES: Record<Lang, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English' };
 
 export type MenuUser = { name: string; username: string; avatar: string | null };
-type L = { profile: string; saved: string; notif: string; settings: string; mod: string; lang: string; logout: string; signIn: string; menu: string; toDark: string; toLight: string; signInHref: string };
+type L = { profile: string; saved: string; notif: string; settings: string; mod: string; lang: string; logout: string; signIn: string; menu: string; toDark: string; toLight: string; signInHref: string; terms: string; privacy: string; legalBase: string };
 
 export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { lang: Lang; user: MenuUser | null; unread: number; modN: number; isMod: boolean; labels: L }) {
   const [open, setOpen] = useState(false);
@@ -74,6 +74,7 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
             </a>
           ))}
           {themeRow}
+          <div className="um-legal"><a href={labels.legalBase + '/shartlar/'}>{labels.terms}</a><span aria-hidden="true">·</span><a href={labels.legalBase + '/maxfiylik/'}>{labels.privacy}</a></div>
           {user ? (
             <form method="post" action="/api/auth/logout">
               <input type="hidden" name="qaytish" value={P + '/'} />
