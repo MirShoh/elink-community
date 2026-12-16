@@ -1606,9 +1606,6 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .lg-gate { display: flex; flex-direction: column; gap: 12px; transition: opacity .15s, filter .15s; }
 .lg-gate.locked { opacity: .45; filter: grayscale(.4); }
 .lg-gate.locked * { cursor: not-allowed; }
-.um-legal { display: flex; justify-content: center; gap: 8px; padding: 6px 4px 2px; font-size: 11.5px; color: var(--mute); }
-.um-panel .um-legal a { padding: 0; font-size: 11.5px; font-weight: 600; color: var(--mute); background: none; }
-.um-panel .um-legal a:hover { color: var(--acc); }
 .lg-legal { margin: 2px 2px 0; font-size: 12px; line-height: 1.5; color: var(--mute); text-align: center; }
 .lg-legal a { color: var(--ink2); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 /* Izoh/javob formasi: maydon doim to'liq kenglikda; javob formasida avatar yo'q, bekor qilish — × */
@@ -1894,9 +1891,20 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .share-hero .xhero-badge { width: 76px; height: 76px; border-radius: 24px; font-size: 32px; }
 .share-hero .xo1 { width: 46px; height: 46px; top: 4px; }
 .share-hero .xo2 { display: none; }
-/* Telefon: ikonka tepada, sarlavha yonida; tavsif butun enga yoyiladi (banner cho'zilib ketmaydi) */
+/* Telefon: ixcham banner — ikonka kichik, o'ng yuqori burchakda; sarlavha va qisqa tavsif uning chap tomonida */
 @media (max-width: 860px) {
-  .xhero-art, .share-hero .xhero-art { top: 6px; bottom: auto; right: 0; width: 160px; height: 120px; transform: scale(.72); transform-origin: top right; }
-  .xhero h1 { min-height: 64px; }
-  .xhero .xhero-lead { max-width: none; }
+  .xhero { padding: 18px 18px 16px; border-radius: 24px; }
+  .xhero h1, .xhero-sm h1, .share-hero h1, .dhero h1 { font-size: 23px; max-width: calc(100% - 66px); margin-top: 2px; }
+  .xhero .xhero-lead { font-size: 13.5px; line-height: 1.4; margin: 6px 0 12px; max-width: calc(100% - 60px); }
+  .xhero-hi { font-size: 13px; }
+  .xhero-art, .share-hero .xhero-art { top: 4px; bottom: auto; right: 0; width: 160px; height: 120px; transform: scale(.58); transform-origin: top right; }
+  .xhero .xhero-lead:last-child { margin-bottom: 0; }
+  .share-s { height: 50px; padding-left: 14px; }
+  .xhero-s { height: 48px; }
+  .xhero-s .share-go { width: 40px; min-width: 40px; height: 40px; }
+  .dhero { margin-bottom: 12px; }
 }
+
+/* ── Profil menyusi (2026-12-16): telefonda avatar tugmasi dumaloq (ism va strelka yashirin — o'ngda bo'sh joy qolmasin); til va tungi rejim orasida bitta chiziq ── */
+@media (max-width: 860px) { .me.um-btn:not(.um-gbtn) { padding: 3px; gap: 0; } }
+.um-seg + .um-theme { border-top: 0; margin-top: 0; }

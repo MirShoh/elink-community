@@ -10,7 +10,7 @@ export type LegalDoc = { title: string; lead: string; updated: string; sections:
 const TERMS: Record<Lang, LegalDoc> = {
   uz: {
     title: 'Foydalanish shartlari',
-    lead: "eLink Community — foydali resurslar (saytlar, ilovalar, vositalar va havolalar) haqida tajriba almashish uchun hamjamiyat. Saytga kirib akkaunt ochganingizda quyidagi shartlarga rozilik bildirasiz.",
+    lead: "Akkaunt ochganingizda shu shartlarga rozilik bildirasiz.",
     updated: 'Oxirgi yangilanish',
     sections: [
       { h: '1. Akkaunt', p: [
@@ -50,7 +50,7 @@ const TERMS: Record<Lang, LegalDoc> = {
   },
   ru: {
     title: 'Условия использования',
-    lead: 'eLink Community — сообщество для обмена опытом о полезных ресурсах (сайтах, приложениях, инструментах и ссылках). Создавая аккаунт, вы соглашаетесь с этими условиями.',
+    lead: 'Создавая аккаунт, вы соглашаетесь с этими условиями.',
     updated: 'Последнее обновление',
     sections: [
       { h: '1. Аккаунт', p: [
@@ -90,7 +90,7 @@ const TERMS: Record<Lang, LegalDoc> = {
   },
   en: {
     title: 'Terms of Use',
-    lead: 'eLink Community is a place to share experience about useful resources — sites, apps, tools and links. By creating an account you agree to these terms.',
+    lead: 'By creating an account you agree to these terms.',
     updated: 'Last updated',
     sections: [
       { h: '1. Account', p: [
@@ -133,7 +133,7 @@ const TERMS: Record<Lang, LegalDoc> = {
 const PRIVACY: Record<Lang, LegalDoc> = {
   uz: {
     title: 'Maxfiylik siyosati',
-    lead: "Bu sahifada eLink Community qaysi ma'lumotlaringizni oladi, nima uchun ishlatadi va ularni qanday o'chirishingiz mumkinligi oddiy so'zlar bilan yozilgan.",
+    lead: "Qaysi ma'lumotlaringiz olinadi va ularni qanday o'chirish mumkin.",
     updated: 'Oxirgi yangilanish',
     sections: [
       { h: "1. Qanday ma'lumot olamiz", p: [
@@ -173,7 +173,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
   },
   ru: {
     title: 'Политика конфиденциальности',
-    lead: 'Простыми словами о том, какие данные собирает eLink Community, зачем они нужны и как их удалить.',
+    lead: 'Какие данные собираются и как их удалить.',
     updated: 'Последнее обновление',
     sections: [
       { h: '1. Какие данные мы получаем', p: [
@@ -213,7 +213,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
   },
   en: {
     title: 'Privacy Policy',
-    lead: 'In plain words: what eLink Community collects, why, and how you can delete it.',
+    lead: 'What data we collect and how to delete it.',
     updated: 'Last updated',
     sections: [
       { h: '1. What we collect', p: [

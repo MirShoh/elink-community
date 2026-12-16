@@ -72,7 +72,7 @@ export default async function CommunityLayout({ children, params }: { children: 
             {me ? <Link className="btn btn-ico hdr-bell" href={P + '/bildirishnomalar/'} aria-label={ct(lang, 'notifTitle')} title={ct(lang, 'notifTitle')}><i className="fa-regular fa-bell" aria-hidden="true" />{unread ? <span className="hdr-dot">{unread > 9 ? '9+' : unread}</span> : null}</Link> : null}
             <Link className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></Link>
             <UserMenu lang={lang} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url } : null} unread={unread} modN={modN} isMod={!!mc}
-              labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu'), toDark: ct(lang, 'darkMode'), toLight: ct(lang, 'themeToLight'), signInHref: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`, terms: ct(lang, 'termsTitle'), privacy: ct(lang, 'privacyTitle'), legalBase: P }} />
+              labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu'), toDark: ct(lang, 'darkMode'), toLight: ct(lang, 'themeToLight'), signInHref: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}` }} />
             </div>
           </div>
         </header>
