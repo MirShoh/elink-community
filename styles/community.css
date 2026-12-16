@@ -1860,3 +1860,19 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .dpk-d.on { background: var(--acc); color: #fff; box-shadow: 0 6px 14px -6px var(--acc); }
 .dpk-d:disabled { color: var(--mute); opacity: .35; cursor: default; }
 .dpk-pop { scroll-margin-bottom: 96px; }
+
+/* ── Telefon menyusi: 7 joy (Lenta, Kashf, Imkoniyat | + | Savollar, Kutubxona, Profil) ── */
+.tabbar { grid-template-columns: repeat(7, minmax(0, 1fr)); left: 10px; right: 10px; padding-left: 4px; padding-right: 4px; }
+.tabbar a { font-size: 10px; letter-spacing: -.01em; padding-left: 0; padding-right: 0; }
+.tabbar a > i { width: 34px; font-size: 19px; }
+.tb-plus { width: 54px; height: 54px; }
+@media (max-width: 359px) { .tabbar a { font-size: 8.5px; letter-spacing: -.02em; } .tabbar a > i { font-size: 17px; width: 30px; } .tb-plus { width: 48px; height: 48px; } }
+@media (max-width: 359px) { .tabbar { left: 6px; right: 6px; padding-left: 2px; padding-right: 2px; } .tabbar a { font-size: 8.5px; letter-spacing: -.035em; } }
+@media (min-width: 360px) and (max-width: 419px) { .tabbar { left: 8px; right: 8px; padding-left: 2px; padding-right: 2px; } .tabbar a { font-size: 9.5px; letter-spacing: -.03em; } }
+/* Chap menyu: guruhlar orasida ingichka chiziq; "Ulashish" — alohida asosiy tugma */
+.side a.side-sep { margin-top: 13px; position: relative; }
+.side a.side-sep::before { content: ''; position: absolute; left: 12px; right: 12px; top: -8px; border-top: 1px solid var(--line); }
+.side a.side-cta { justify-content: center; color: #fff; background: linear-gradient(135deg, #7c5cff, #5b3df5); box-shadow: 0 10px 22px -12px rgba(91, 61, 245, .7); font-weight: 800; }
+.side a.side-cta .side-ic { color: #fff; background: none; }
+.side a.side-cta:hover { filter: brightness(1.06); color: #fff; }
+.side a.side-cta.side-sep::before { left: 0; right: 0; }

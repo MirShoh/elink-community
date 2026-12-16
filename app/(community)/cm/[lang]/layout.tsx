@@ -48,6 +48,9 @@ export default async function CommunityLayout({ children, params }: { children: 
     me ? { href: `${P}/u/${me.username}/`, label: ct(lang, 'navProfile'), icon: 'fa-user', match: '/u/' }
       : { href: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`, label: ct(lang, 'signIn'), icon: 'fa-right-to-bracket', match: '/kirish/' },
   ];
+  const today: NavItem = { href: P + '/bugun/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/bugun/' };
+  const qa: NavItem = { href: P + '/savollar/', label: ct(lang, 'qaTitle'), icon: 'fa-comments', match: '/savollar/' };
+  const lib: NavItem = { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' };
   return (
     <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <head>
@@ -74,7 +77,9 @@ export default async function CommunityLayout({ children, params }: { children: 
           </div>
         </header>
         <div className="wrap">
-          <SideNav items={[nav[0], { href: P + '/bugun/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/bugun/' }, nav[1], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, { href: P + '/savollar/', label: ct(lang, 'qaTitle'), icon: 'fa-comments', match: '/savollar/' }, { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle'), icon: 'fa-bell', match: '/bildirishnomalar/', badge: unread }] : []), ...nav.slice(2), ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle'), icon: 'fa-shield-halved', match: '/moderatsiya/', badge: modN }] : [])]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
+          {/* Tartib: 1) kontent (Lenta → Kashf → Imkoniyatlar → Savol-javob → Qidiruv), 2) shaxsiy (Kutubxona, Bildirishnomalar, Profil),
+              3) xodimlar (Moderatsiya), oxirida asosiy tugma "Ulashish" */}
+          <SideNav items={[nav[0], nav[1], today, qa, { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, { ...lib, sep: true }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle'), icon: 'fa-bell', match: '/bildirishnomalar/', badge: unread }] : []), nav[3], ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle'), icon: 'fa-shield-halved', match: '/moderatsiya/', badge: modN }] : []), { ...nav[2], sep: true }]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
             home={P + '/'}
             legal={[{ href: P + '/shartlar/', label: ct(lang, 'termsTitle') }, { href: P + '/maxfiylik/', label: ct(lang, 'privacyTitle') }]}
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
@@ -82,7 +87,8 @@ export default async function CommunityLayout({ children, params }: { children: 
         </div>
         <RailSync /><FastNav />
         {me ? null : <Intro lang={lang} size={size} />}
-        <TabBar items={[nav[0], { ...nav[1], label: ct(lang, 'tabExplore') }, nav[2], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, nav[3]]} />
+        {/* Telefon: Lenta, Kashf, Imkoniyatlar | + | Savol-javob, Kutubxona, Profil — qisqa nomlar */}
+        <TabBar items={[nav[0], { ...nav[1], label: ct(lang, 'tabExplore') }, { ...today, label: ct(lang, 'tabToday') }, nav[2], { ...qa, label: ct(lang, 'tabQa') }, { ...lib, label: ct(lang, 'tabLib') }, { ...nav[3], label: me ? ct(lang, 'tabMe') : nav[3].label }]} />
       </body>
     </html>
   );

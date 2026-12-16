@@ -23,6 +23,8 @@ let nextAt = 0;
 let inflight: Promise<void> | null = null;
 
 export const catalogUrl = () => (process.env.CATALOG_URL || 'https://elink.uz').replace(/\/+$/, '');
+/** Katalog API maxfiy: elink serverida CATALOG_API_KEY bo'lsa, shu kalit sarlavhada yuboriladi (ikkala serverda bir xil) */
+const keyHeader = (): Record<string, string> => (process.env.CATALOG_API_KEY ? { 'x-catalog-key': process.env.CATALOG_API_KEY } : {});
 
 function build(w: Wire): CatalogState {
   const desc: CatalogState['desc'] = { ru: {}, en: {} };
@@ -39,7 +41,7 @@ function build(w: Wire): CatalogState {
 
 async function load() {
   try {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = keyHeader();
     if (STATE.version !== 'empty') headers['If-None-Match'] = `"${STATE.version}"`;
     const r = await fetch(catalogUrl() + '/api/catalog/', { cache: 'no-store', headers, signal: AbortSignal.timeout(20000) });
     if (r.status !== 304) {
@@ -66,7 +68,7 @@ export async function getCatalog(): Promise<CatalogState> {
 
 /** Katalogga resurs qo'shilgandan keyin: elink o'z keshini yangilaydi, community keyingi so'rovda qayta yuklaydi */
 export async function refreshCatalog() {
-  await fetch(catalogUrl() + '/api/catalog/', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(10000) }).catch(() => null);
+  await fetch(catalogUrl() + '/api/catalog/', { method: 'POST', cache: 'no-store', headers: keyHeader(), signal: AbortSignal.timeout(10000) }).catch(() => null);
   nextAt = 0;
 }
 
