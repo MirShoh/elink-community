@@ -5,6 +5,8 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import Link from 'next/link';
+import { Suspense } from 'react';
+import HdrSearch from '@/components/community/HdrSearch';
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import '@fortawesome/fontawesome-free/css/solid.min.css';
 import '@fortawesome/fontawesome-free/css/regular.min.css';
@@ -17,6 +19,7 @@ import { ct } from '@/lib/community/texts';
 import UserMenu from '@/components/community/UserMenu';
 import Intro from '@/components/community/Intro';
 import FastNav from '@/components/community/FastNav';
+import RailSync from '@/components/community/RailSync';
 import { SideNav, TabBar, type NavItem } from '@/components/community/Nav';
 
 export const dynamic = 'force-dynamic';
@@ -58,8 +61,10 @@ export default async function CommunityLayout({ children, params }: { children: 
               <span className="logo-mark" aria-hidden="true">e</span>
               <span>eLink<small>community</small></span>
             </Link>
+            <Suspense fallback={<span className="hdr-sp" />}><HdrSearch action={P + '/qidiruv/'} ph={ct(lang, 'searchPh')} label={ct(lang, 'searchTitle')} /></Suspense>
             <span className="hdr-sp" />
             <div className="hdr-tools">
+            {me ? <Link className="btn btn-ico hdr-bell" href={P + '/bildirishnomalar/'} aria-label={ct(lang, 'notifTitle')} title={ct(lang, 'notifTitle')}><i className="fa-regular fa-bell" aria-hidden="true" />{unread ? <span className="hdr-dot">{unread > 9 ? '9+' : unread}</span> : null}</Link> : null}
             <Link className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></Link>
             <UserMenu lang={lang} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url } : null} unread={unread} modN={modN} isMod={!!mc}
               labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu'), toDark: ct(lang, 'darkMode'), toLight: ct(lang, 'themeToLight'), signInHref: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`, terms: ct(lang, 'termsTitle'), privacy: ct(lang, 'privacyTitle'), legalBase: P }} />
@@ -72,7 +77,7 @@ export default async function CommunityLayout({ children, params }: { children: 
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
           {children}
         </div>
-        <FastNav />
+        <RailSync /><FastNav />
         {me ? null : <Intro lang={lang} size={size} />}
         <TabBar items={[nav[0], { ...nav[1], label: ct(lang, 'tabExplore') }, nav[2], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, nav[3]]} />
       </body>

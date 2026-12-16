@@ -1664,3 +1664,55 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .libadd-b.on { background: #10b981; }
 .libadd-none { margin: 10px 2px 0; font-size: 13.5px; color: var(--mute); }
 .libadd-none a { color: var(--acc); font-weight: 700; }
+
+/* ── Kompyuter (≥1000px): kengroq joylashuv, sarlavhada qidiruv, yon ustunlar o'zi skroll bo'ladi. Telefon ko'rinishi o'zgarmaydi ── */
+.hdr-s { display: none; }
+.hdr-bell { display: none; position: relative; }
+@media (min-width: 1000px) {
+  .hdr-in, .wrap { max-width: 1360px; }
+  .wrap { grid-template-columns: 236px minmax(0, 1fr) 320px; gap: 32px; padding-top: 20px; }
+  .hdr-in { display: grid; grid-template-columns: 236px minmax(0, 1fr) 320px; gap: 32px; }
+  .hdr-in .hdr-sp { display: none; }
+  .hdr-tools { justify-self: end; }
+  .hdr-s { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 640px; height: 44px; padding: 0 8px 0 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 18px -14px rgba(60, 40, 160, .45); transition: border-color .15s, box-shadow .15s; }
+  .hdr-s:focus-within { border-color: color-mix(in srgb, var(--acc) 55%, var(--line)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 14%, transparent); }
+  .hdr-s > i { color: var(--mute); font-size: 14px; }
+  .hdr-s input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; }
+  .hdr-s input::-webkit-search-cancel-button { display: none; }
+  .hdr-s kbd { font: 600 12px/1 inherit; color: var(--mute); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg2); }
+  .hdr-s:focus-within kbd { display: none; }
+  .hdr-bell { display: inline-grid; place-items: center; }
+  .hdr-bell i { font-size: 16px; color: var(--ink2); }
+  .hdr-dot { position: absolute; top: 2px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--card); }
+  /* Yon ustunlar: sahifa bilan birga turadi, uzun bo'lsa o'zi alohida skroll bo'ladi */
+  .side, .rail { top: calc(var(--hdr) + 20px); max-height: calc(100vh - var(--hdr) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 16px; margin: -4px; padding: 4px 4px 16px; }
+  .side::-webkit-scrollbar, .rail::-webkit-scrollbar { display: none; }
+  .side:hover, .rail:hover { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--acc) 30%, transparent) transparent; }
+  /* Sichqoncha bilan ishlash uchun: kartalarga yengil ko'tarilish */
+  .post:hover, .libf:hover, .ctile:hover { box-shadow: 0 16px 34px -22px rgba(60, 40, 160, .5); }
+}
+@media (min-width: 1000px) and (max-width: 1180px) {
+  .hdr-in { grid-template-columns: 200px minmax(0, 1fr) auto; }
+  .wrap { grid-template-columns: 200px minmax(0, 1fr); }
+}
+/* Kirgan holat: markazda profil, asosiy tugma, ulash bo'limi, ixcham chiqish */
+.lg-hero-in { text-align: center; max-width: 460px; margin-inline: auto; }
+.lg-hero-in .xhero-art { display: none; }
+.lg-hero-in h1 { font-size: 22px !important; color: var(--mute) !important; font-weight: 700; margin-bottom: 4px !important; }
+.lg-signed { gap: 14px; }
+.lg-me2 { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; }
+.lg-me2-av { position: relative; margin-bottom: 10px; }
+.lg-me2-av .av { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--card), 0 0 0 6px color-mix(in srgb, var(--acc) 35%, transparent), 0 16px 30px -14px rgba(60, 40, 160, .6); display: grid; place-items: center; font-size: 32px; font-weight: 800; }
+.lg-me2-ok { position: absolute; right: -2px; bottom: 2px; width: 26px; height: 26px; border-radius: 50%; background: #10b981; color: #fff; display: grid; place-items: center; font-size: 12px; border: 3px solid var(--card); }
+.lg-me2 b { font-size: 21px; color: var(--ink); }
+.lg-me2 small { font-size: 14px; color: var(--mute); }
+.lg-me2-p { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.lg-pv { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--bg2); color: var(--ink2); }
+.lg-pv-google i { color: #ea4335; } .lg-pv-telegram i { color: #229ED9; } .lg-pv-email i { color: var(--acc); }
+.lg-go { justify-content: center; background: linear-gradient(140deg, #8b6dff, #5b3df5) !important; color: #fff !important; border: 0 !important; }
+.lg-link { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: var(--bg2); text-align: left; }
+.lg-link-h { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink2); text-align: center; }
+.lg-out { display: flex; justify-content: center; }
+.lg-out button { border: 0; background: none; color: var(--mute); font: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.lg-out button:hover { color: #dc2626; background: color-mix(in srgb, #ef4444 8%, transparent); }
+.lg-hero-in h1 { text-align: center; padding-right: 0 !important; max-width: none !important; margin-inline: auto; }

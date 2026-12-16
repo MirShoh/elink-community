@@ -63,24 +63,34 @@ export default function CmLogin({ lang }: { lang: Lang }) {
   else if (u) {
     const has = (p: string) => u.providers.includes(p);
     body = (
-      <div className="lg-stack">
-        <div className="lg-me">
-          {u.avatar_url ? <img className="av" src={u.avatar_url} alt="" width={56} height={56} referrerPolicy="no-referrer" /> : <span className="av lg-ava" aria-hidden="true">{u.display_name.slice(0, 1).toUpperCase()}</span>}
-          <div><small>{t(lang, 'hello')}</small><b>{u.display_name}</b><small>@{u.username} · {u.providers.map(p => p === 'google' ? 'Google' : p === 'email' ? ct(lang, 'emailMethod') : 'Telegram').join(', ')}</small></div>
+      <div className="lg-stack lg-signed">
+        <div className="lg-me2">
+          <span className="lg-me2-av">
+            {u.avatar_url ? <img className="av" src={u.avatar_url} alt="" width={84} height={84} referrerPolicy="no-referrer" /> : <span className="av lg-ava" aria-hidden="true">{u.display_name.slice(0, 1).toUpperCase()}</span>}
+            <span className="lg-me2-ok" aria-hidden="true"><i className="fa-solid fa-check" /></span>
+          </span>
+          <b>{u.display_name}</b>
+          <small>@{u.username}</small>
+          <span className="lg-me2-p">{u.providers.map(p => <span key={p} className={'lg-pv lg-pv-' + p}><i className={p === 'google' ? 'fa-brands fa-google' : p === 'email' ? 'fa-solid fa-envelope' : 'fa-brands fa-telegram'} aria-hidden="true" />{p === 'google' ? 'Google' : p === 'email' ? ct(lang, 'emailMethod') : 'Telegram'}</span>)}</span>
         </div>
-        <a className="btn btn-white lg-btn" href={back}>{t(lang, 'back')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></a>
-        {!has('google') && me.providers.google ? <a className="btn btn-ghost lg-btn" href={'/api/auth/google' + q}><i className="fa-brands fa-google" aria-hidden="true" />{t(lang, 'linkGoogle')}</a> : null}
-        {!has('email') && me.providers.email ? <EmailLogin lang={lang} back={back} autoFocus={usul === 'email'} /> : null}
-        {!has('telegram') && me.providers.telegram ? <TgLogin lang={lang} back={back} label={ct(lang, 'tgLinkBtn')} /> : null}
-        <form method="post" action="/api/auth/logout"><input type="hidden" name="qaytish" value={back} />
-          <button className="btn btn-ghost lg-btn" type="submit"><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />{t(lang, 'logout')}</button></form>
+        <a className="btn btn-acc lg-btn lg-go" href={back}>{t(lang, 'back')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></a>
+        {(!has('google') && me.providers.google) || (!has('email') && me.providers.email) || (!has('telegram') && me.providers.telegram) ? (
+          <div className="lg-link">
+            <p className="lg-link-h">{ct(lang, 'linkMore')}</p>
+            {!has('telegram') && me.providers.telegram ? <TgLogin lang={lang} back={back} label={ct(lang, 'tgLinkBtn')} /> : null}
+            {!has('google') && me.providers.google ? <a className="btn btn-ghost lg-btn" href={'/api/auth/google' + q}><i className="fa-brands fa-google" aria-hidden="true" />{t(lang, 'linkGoogle')}</a> : null}
+            {!has('email') && me.providers.email ? <EmailLogin lang={lang} back={back} autoFocus={usul === 'email'} /> : null}
+          </div>
+        ) : null}
+        <form method="post" action="/api/auth/logout" className="lg-out"><input type="hidden" name="qaytish" value={back} />
+          <button type="submit"><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />{t(lang, 'logout')}</button></form>
       </div>
     );
   } else body = <Methods lang={lang} me={me} back={back} usul={usul} />;
 
   return (
     <div className="lg">
-      <section className="xhero lg-hero fade" aria-labelledby="kirish-h">
+      <section className={'xhero lg-hero fade' + (u ? ' lg-hero-in' : '')} aria-labelledby="kirish-h">
         <div className="xhero-art" aria-hidden="true">
           <span className="xo xo1" /><span className="xo xo2" />
           <span className="xhero-badge"><i className="fa-solid fa-user" /></span>

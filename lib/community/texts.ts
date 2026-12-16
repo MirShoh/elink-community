@@ -499,6 +499,7 @@ export const T = {
   libAddShare: ["Yangi resurs sifatida ulashish →", 'Поделиться как новым ресурсом →', 'Share it as a new resource →'],
   libAddBtn: ["Qo'shish", 'Добавить', 'Add'],
   libAdded: ["Qo'shilgan", 'Добавлено', 'Added'],
+  linkMore: ["Boshqa kirish usulini ham ulang — keyin istalganidan kirasiz", 'Привяжите ещё один способ входа — входите любым', 'Link another sign-in method — then use either one'],
   goBack: ['Orqaga', 'Назад', 'Back'],
   qaTitle: ['Savol-javob', 'Вопросы и ответы', 'Q&A'],
   qaLead: ['Resurslar va vositalar haqida savol bering — hamjamiyat tajribasi bilan javob beradi.', 'Спрашивайте о ресурсах и инструментах — сообщество ответит из своего опыта.', 'Ask about resources and tools — the community answers from experience.'],
