@@ -11,7 +11,7 @@ export default function RailSync() {
       if (window.innerWidth < 1000) return;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const k = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      for (const el of document.querySelectorAll<HTMLElement>('.rail, .side')) {
+      for (const el of document.querySelectorAll<HTMLElement>('.rail')) {
         const room = el.scrollHeight - el.clientHeight;
         if (room > 0) el.scrollTop = Math.round(room * k);
       }

@@ -13,10 +13,11 @@ function useActive(items: NavItem[]) {
 
 export type SideUser = { name: string; username: string; avatar: string | null; href: string };
 
-export function SideNav({ items, extra, user, legal }: { items: NavItem[]; extra?: { href: string; label: string; sub: string }; user?: SideUser | null; legal?: { href: string; label: string }[] }) {
+export function SideNav({ items, extra, user, legal, home }: { items: NavItem[]; extra?: { href: string; label: string; sub: string }; user?: SideUser | null; legal?: { href: string; label: string }[]; home?: string }) {
   const on = useActive(items);
   return (
     <nav className="side" aria-label="Community">
+      {home ? <Link className="side-logo" href={home} aria-label="eLink Community"><span className="logo-mark" aria-hidden="true">e</span><span>eLink<small>community</small></span></Link> : null}
       {items.map(it => (
         <Link key={it.href} href={it.href} aria-current={on(it) ? 'page' : undefined} aria-label={it.badge ? `${it.label} (${it.badge})` : undefined}>
           <span className="side-ic"><i className={'fa-solid ' + it.icon} aria-hidden="true" />{it.badge ? <span className="side-dot" aria-hidden="true" /> : null}</span>

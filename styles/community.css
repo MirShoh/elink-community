@@ -1716,3 +1716,24 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .lg-out button { border: 0; background: none; color: var(--mute); font: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
 .lg-out button:hover { color: #dc2626; background: color-mix(in srgb, #ef4444 8%, transparent); }
 .lg-hero-in h1 { text-align: center; padding-right: 0 !important; max-width: none !important; margin-inline: auto; }
+
+/* ── Kompyuter: elink.uz kabi to'liq ekran — chapda butun balandlikdagi menyu, qolgan joyni kontent egallaydi ── */
+.side-logo { display: none !important; }
+@media (min-width: 1000px) {
+  :root { --sidew: 264px; }
+  .side { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidew); max-height: none; margin: 0; padding: 16px 14px 20px; z-index: 45; overflow-y: auto; background: color-mix(in srgb, var(--card) 72%, transparent); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border-right: 1px solid var(--line); }
+  .side-logo { display: flex !important; align-items: center; gap: 10px; padding: 4px 8px 18px !important; margin-bottom: 6px; font-weight: 800; font-size: 17px; color: var(--ink) !important; background: none !important; border-bottom: 1px solid var(--line); border-radius: 0 !important; }
+  .side-logo small { display: block; font-size: 11px; font-weight: 600; color: var(--mute); margin-top: -3px; }
+  .hdr { padding-left: var(--sidew); }
+  .hdr-in, .wrap { max-width: none; }
+  .hdr-in { grid-template-columns: minmax(0, 1fr) auto; padding: 0 28px; }
+  .hdr-in > .logo { display: none; }
+  .hdr-s { max-width: 720px; }
+  .wrap { margin-left: var(--sidew); grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; padding: 24px 28px 64px; }
+  .rail { top: calc(var(--hdr) + 24px); }
+}
+@media (min-width: 1000px) and (max-width: 1180px) {
+  .hdr-in { grid-template-columns: minmax(0, 1fr) auto; }
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1700px) { .wrap { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding-inline: 36px; } }
