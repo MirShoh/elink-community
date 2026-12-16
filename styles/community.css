@@ -1493,5 +1493,5 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 /* Faol menyu: orqa dumaloq yo'q — faqat ikonka va yozuv rangi */
 .tabbar a[aria-current] > i { background: none; color: var(--acc); }
 /* "+" — oldingi dizayn, faqat menyudan biroz yuqoriroq */
-.tb-plus { margin-top: 0; position: relative; top: -28px; }
+.tb-plus { margin-top: 0; position: relative; top: -18px; }
 .tabbar a.tb-new { align-self: start; }
