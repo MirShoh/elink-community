@@ -1542,3 +1542,10 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .um-sw.on { background: linear-gradient(135deg, #7c5cff, #5b3df5); border-color: transparent; }
 .um-sw.on > span { transform: translateX(16px); }
 .um-panel > a.um-login, .um-panel > a.um-login i { color: #fff; } .um-panel > a.um-login:hover { background: linear-gradient(140deg, #8b6dff, #5b3df5); color: #fff; }
+/* "← Orqaga": telefonda sahifa boshida, sarlavha (binafsha blok) ustida. Kompyuterda chap menyu bor — ko'rsatilmaydi */
+.backbar { margin: -4px 0 10px; }
+.back-chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 12px; border-radius: 999px; border: 1px solid var(--glassLine); background: var(--glass); box-shadow: 0 6px 16px -12px rgba(60, 40, 160, .5); font: inherit; font-weight: 700; font-size: 13.5px; color: var(--ink2); cursor: pointer; }
+.back-chip i { font-size: 13px; color: var(--acc); }
+.back-chip:active { transform: scale(.97); }
+@media (min-width: 861px) { .backbar { display: none; } }
+.backbar { margin-bottom: 2px; }

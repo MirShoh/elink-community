@@ -55,7 +55,6 @@ export default async function CommunityLayout({ children, params }: { children: 
         <a className="skip" href="#main">{lang === 'uz' ? "Asosiy qismga o'tish" : lang === 'ru' ? 'К основному содержимому' : 'Skip to content'}</a>
         <header className="hdr">
           <div className="hdr-in">
-            <BackButton home={P + '/'} label={ct(lang, 'goBack')} />
             <Link className="logo" href={P + '/'} aria-label={ct(lang, 'brand')}>
               <span className="logo-mark" aria-hidden="true">e</span>
               <span>eLink<small>community</small></span>
@@ -71,6 +70,7 @@ export default async function CommunityLayout({ children, params }: { children: 
         <div className="wrap">
           <SideNav items={[nav[0], { href: P + '/bugun/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/bugun/' }, nav[1], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, { href: P + '/savollar/', label: ct(lang, 'qaTitle'), icon: 'fa-comments', match: '/savollar/' }, { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle') + (unread ? ` (${unread})` : ''), icon: 'fa-bell', match: '/bildirishnomalar/' }] : []), ...nav.slice(2), ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle') + (modN ? ` (${modN})` : ''), icon: 'fa-shield-halved', match: '/moderatsiya/' }] : [])]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
+          <BackButton home={P + '/'} label={ct(lang, 'goBack')} />
           {children}
         </div>
         <FastNav />

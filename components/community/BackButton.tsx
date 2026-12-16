@@ -15,5 +15,5 @@ export default function BackButton({ home, label }: { home: string; label: strin
     if (!inside) try { inside = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch { /* */ }
     if (inside && history.length > 1) router.back(); else router.push(home);
   }
-  return <button type="button" className="btn btn-ico hdr-back" onClick={back} aria-label={label} title={label}><i className="fa-solid fa-arrow-left" aria-hidden="true" /></button>;
+  return <div className="backbar"><button type="button" className="back-chip" onClick={back}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{label}</button></div>;
 }
