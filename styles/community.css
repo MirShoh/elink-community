@@ -1352,3 +1352,4 @@ html.dark .ia-tag-ok { color: #6ee7b7; } html.dark .ia-tag-q { color: #fcd34d; }
 html.dark .ia-pill.p3 { background: var(--card); }
 .ia2q { height: 318px; } .ia-a { bottom: 0; } .ia-pill.p3 { top: auto; right: auto; bottom: -10px; left: 2%; z-index: 2; }
 .ia-pill.p3 { bottom: auto; left: auto; top: 112px; right: 4%; }
+.ia-like { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #f43f5e; background: color-mix(in srgb, #f43f5e 10%, var(--card)); }

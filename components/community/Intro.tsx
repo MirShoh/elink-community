@@ -52,10 +52,9 @@ function Art({ n, t, lang }: { n: number; t: (typeof T)[Lang]; lang: Lang }) {
       </div>
       <div className="ia-a">
         <span className="ia-tag ia-tag-ok"><i className="fa-solid fa-circle-check" /> {t.q[3]}</span>
-        <div className="ia-post-h"><span className="ia-pav" style={{ background: 'linear-gradient(135deg, #7c5cff, #a855f7)' }}>M</span><div><b>Madina</b><small>{t.q[4]}</small></div></div>
+        <div className="ia-post-h"><span className="ia-pav" style={{ background: 'linear-gradient(135deg, #7c5cff, #a855f7)' }}>M</span><div><b>Madina</b><small>{t.q[4]}</small></div><span className="ia-like"><i className="fa-solid fa-heart" /> 18</span></div>
         <div className="ia-res"><span className="ia-ic" style={{ background: '#ef4444' }}><i className="fa-solid fa-film" /></span><div><b>{t.q[5]}</b><small>{t.q[6]}</small></div><i className="fa-solid fa-arrow-up-right-from-square" /></div>
       </div>
-      <span className="ia-pill p3"><i className="fa-solid fa-heart" /> 18</span>
     </div>
   );
   return (
