@@ -1510,3 +1510,5 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .ctile-add { border: 1.5px dashed color-mix(in srgb, var(--acc) 45%, transparent) !important; background: color-mix(in srgb, var(--acc) 5%, var(--card)) !important; box-shadow: none !important; }
 .ctile-add-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-size: 18px; background: linear-gradient(140deg, #8b6dff, #5b3df5); box-shadow: 0 8px 16px -8px rgba(91, 61, 245, .7); }
 .ctile-add b { color: var(--acc); }
+.ctile-add { display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+.ctile-add .ctile-add-ic { margin-bottom: 4px; }
