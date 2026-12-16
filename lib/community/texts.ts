@@ -479,6 +479,7 @@ export const T = {
   searchAddPh: ['masalan: kun.uz', 'например: kun.uz', 'e.g. kun.uz'],
   tabExplore: ['Kashf', 'Обзор', 'Explore'],
   searchAddTile: ['Yangi resurs', 'Новый ресурс', 'New resource'],
+  darkMode: ['Tungi rejim', 'Тёмная тема', 'Dark mode'],
   goBack: ['Orqaga', 'Назад', 'Back'],
   qaTitle: ['Savol-javob', 'Вопросы и ответы', 'Q&A'],
   qaLead: ['Resurslar va vositalar haqida savol bering — hamjamiyat tajribasi bilan javob beradi.', 'Спрашивайте о ресурсах и инструментах — сообщество ответит из своего опыта.', 'Ask about resources and tools — the community answers from experience.'],

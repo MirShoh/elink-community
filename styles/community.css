@@ -1527,3 +1527,18 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .hdr-tools .btn-acc { background: linear-gradient(140deg, #8b6dff, #5b3df5); color: #fff; padding: 0 14px; border-radius: 999px; margin-left: 2px; }
 .hdr-tools .hdr-login { padding: 0 14px; border-radius: 999px; font-weight: 700; color: var(--acc); background: color-mix(in srgb, var(--acc) 9%, transparent); }
 .hdr-tools > * { flex-shrink: 0; }
+/* Sarlavha: qidiruv (telefonda) + bitta menyu tugmasi — orolcha shart emas */
+.hdr-tools { gap: 8px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hdr-tools .btn-ico { width: 40px; height: 40px; background: var(--glass); border: 1px solid var(--glassLine); box-shadow: var(--shadow); }
+.um-gbtn { height: 40px; padding: 0 10px 0 6px; gap: 6px; }
+.um-guest { font-size: 26px; color: var(--acc); }
+.um-panel.um-sm { width: 240px; padding: 8px; }
+@media (max-width: 860px) { .um-panel.um-sm { width: 240px; } }
+.um-panel .um-login { margin: 2px 2px 6px; height: 44px; justify-content: center; border-radius: 14px; color: #fff; }
+.um-theme { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; margin-top: 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 14px; color: var(--ink2); text-align: left; }
+.um-theme > i { width: 18px; text-align: center; color: var(--mute); }
+.um-sw { margin-left: auto; width: 38px; height: 22px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); position: relative; transition: background .15s; flex-shrink: 0; }
+.um-sw > span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.um-sw.on { background: linear-gradient(135deg, #7c5cff, #5b3df5); border-color: transparent; }
+.um-sw.on > span { transform: translateX(16px); }
+.um-panel > a.um-login, .um-panel > a.um-login i { color: #fff; } .um-panel > a.um-login:hover { background: linear-gradient(140deg, #8b6dff, #5b3df5); color: #fff; }
