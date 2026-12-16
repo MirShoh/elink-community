@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Avatar from './Avatar';
 
-export type NavItem = { href: string; label: string; icon: string; match: string; cls?: string };
+export type NavItem = { href: string; label: string; icon: string; match: string; cls?: string; badge?: number };
 
 function useActive(items: NavItem[]) {
   const p = (usePathname() || '/').replace(/^\/(ru|en)(?=\/)/, '');
@@ -18,7 +18,10 @@ export function SideNav({ items, extra, user }: { items: NavItem[]; extra?: { hr
   return (
     <nav className="side" aria-label="Community">
       {items.map(it => (
-        <Link key={it.href} href={it.href} aria-current={on(it) ? 'page' : undefined}><i className={'fa-solid ' + it.icon} aria-hidden="true" />{it.label}</Link>
+        <Link key={it.href} href={it.href} aria-current={on(it) ? 'page' : undefined} aria-label={it.badge ? `${it.label} (${it.badge})` : undefined}>
+          <span className="side-ic"><i className={'fa-solid ' + it.icon} aria-hidden="true" />{it.badge ? <span className="side-dot" aria-hidden="true" /> : null}</span>
+          {it.label}{it.badge ? <span className="side-n" aria-hidden="true">{it.badge > 99 ? '99+' : it.badge}</span> : null}
+        </Link>
       ))}
       {user ? (
         <Link className="side-me" href={user.href}>
