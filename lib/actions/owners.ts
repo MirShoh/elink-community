@@ -124,7 +124,11 @@ export async function cmSetInterests(ids: string[]): Promise<R> {
 }
 
 // ── Moderatsiya: egalik so'rovlari va tuzatishlar ──
-async function mod(): Promise<SessionUser | null> { const me = await currentUser(); return me && (me.role === 'moderator' || me.role === 'admin') ? me : null; }
+async function mod(): Promise<SessionUser | null> {
+  const me = await currentUser();
+  if (!me || (me.role !== 'moderator' && me.role !== 'admin')) return null;
+  return (await hit(`cm_mod:${me.id}`, 3600, 400)) ? me : null;   // moderatsiya amallari: soatiga 400 ta (lib/actions/moderation.ts bilan umumiy)
+}
 async function log(me: SessionUser, action: string, type: 'owner' | 'fix', id: number, note = '') {
   await dbRequest('/rest/v1/cm_moderation_log', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ moderator_id: me.id, action, target_type: type, target_id: id, note: note.slice(0, 500) }) });
 }

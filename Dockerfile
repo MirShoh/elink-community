@@ -15,5 +15,9 @@ FROM node:22-alpine
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000
 COPY --from=build /app ./
+# Xavfsizlik: ilova root emas, oddiy "node" foydalanuvchisi nomidan ishlaydi. Kod fayllari root'niki (ilova ularni o'zgartira olmaydi),
+# yozish faqat Next keshiga (.next/cache) ruxsat etiladi.
+RUN mkdir -p .next/cache && chown -R node:node .next/cache
+USER node
 EXPOSE 3000
 CMD ["npm", "start"]

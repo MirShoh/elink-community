@@ -84,3 +84,36 @@ export async function staffNotify(kind: StaffKind, o: { actor?: string; actorUse
     }));
   } catch { /* jim */ }
 }
+
+// ── Xavfsizlik: admin/moderator akkauntiga har bir yangi kirish haqida o'ziga xabar ──
+// Sozlamadagi "Telegram xabarlari" o'chirilgan bo'lsa ham yuboriladi (bu reklama emas, akkaunt himoyasi).
+const PROV: Record<string, string> = { telegram: 'Telegram', google: 'Google', email: 'Email' };
+const LOGIN_T = [
+  ['🔐 <b>Akkauntingizga yangi kirish</b> ({p})', "Qurilma: {d}\nIP: {ip}\nVaqt: {t} (Toshkent)", "Bu siz bo'lmasangiz: Sozlamalar → <b>Barcha qurilmalardan chiqish</b>, keyin Google/Telegram parolingizni almashtiring.", 'Sozlamalar'],
+  ['🔐 <b>Новый вход в ваш аккаунт</b> ({p})', 'Устройство: {d}\nIP: {ip}\nВремя: {t} (Ташкент)', 'Если это не вы: Настройки → <b>Выйти на всех устройствах</b>, затем смените пароль Google/Telegram.', 'Настройки'],
+  ['🔐 <b>New sign-in to your account</b> ({p})', 'Device: {d}\nIP: {ip}\nTime: {t} (Tashkent)', 'If this was not you: Settings → <b>Sign out everywhere</b>, then change your Google/Telegram password.', 'Settings'],
+];
+function device(ua: string) {
+  const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '?';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /YaBrowser/.test(ua) ? 'Yandex' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /TelegramBot|Telegram/.test(ua) ? 'Telegram' : '?';
+  return `${br}, ${os}`;
+}
+export async function staffLoginAlert(userId: number, provider: string, meta: { ua: string; ip: string }) {
+  const site = siteInfo().catch(() => null);
+  try {
+    const [u, ids] = await Promise.all([
+      dbGet<{ lang: Lang; role: string; status: string }[]>(`/rest/v1/cm_users?select=lang,role,status&id=eq.${userId}&limit=1`),
+      dbGet<{ subject: string }[]>(`/rest/v1/cm_identities?select=subject&user_id=eq.${userId}&provider=eq.telegram&limit=1`),
+    ]);
+    const me = u && u[0];
+    const chat = ids && ids[0]?.subject;
+    if (!me || (me.role !== 'admin' && me.role !== 'moderator') || me.status !== 'active' || !chat || !/^\d{1,20}$/.test(chat)) return;
+    const li = ['uz', 'ru', 'en'].indexOf(me.lang); const i = li < 0 ? 0 : li;
+    const host = (await site)?.host;
+    const t = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const [h, body, tip, setL] = LOGIN_T[i];
+    const lines = [h.replace('{p}', esc(PROV[provider] || provider)), '', body.replace('{d}', esc(device(meta.ua || ''))).replace('{ip}', esc(cut(meta.ip || '?', 45))).replace('{t}', t), '', tip];
+    if (host) lines.push('', `<a href="https://${host}${PREFIX[['uz', 'ru', 'en'][i] as Lang]}/sozlamalar/">${setL} →</a>`);
+    await tgSend(chat, lines.join('\n'));
+  } catch { /* jim */ }
+}

@@ -13,7 +13,9 @@ export type ModResult = { ok: boolean; error?: CmKey; note?: string };
 
 async function mod(): Promise<SessionUser | null> {
   const me = await currentUser();
-  return me && (me.role === 'moderator' || me.role === 'admin') ? me : null;
+  if (!me || (me.role !== 'moderator' && me.role !== 'admin')) return null;
+  // Akkaunt o'g'irlansa ham ommaviy o'chirish bo'lmasin: soatiga 400 ta moderatsiya amali (oddiy ishda yetarli)
+  return (await hit(`cm_mod:${me.id}`, 3600, 400)) ? me : null;
 }
 async function log(me: SessionUser, action: string, target_type: string, target_id: number, note = '') {
   await dbRequest('/rest/v1/cm_moderation_log', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ moderator_id: me.id, action, target_type, target_id, note: note.slice(0, 500) }) });

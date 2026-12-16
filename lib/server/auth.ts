@@ -60,6 +60,7 @@ export async function loginWith(info: LoginInfo, meta: { ua: string; ip: string 
   if (!r) return { ok: false, error: 'db' };
   if (r.error) return { ok: false, error: r.error };
   if (!cur && r.user_id) void announceIfNew(r.user_id);
+  if (r.user_id) { const uid = r.user_id; void import('./tg-notify').then(m => m.staffLoginAlert(uid, info.provider, meta)).catch(() => {}); }   // admin/moderator: har bir kirish haqida Telegram xabar
   await dropSession();   // eski sessiya (bo'lsa) o'chadi, yangisi o'rnatiladi
   void rpc('cm_cleanup');   // muddati o'tgan sessiya/kodlar tozalanadi (javobni kutmaydi; funksiya yo'q bo'lsa jim o'tadi)
   jar.set(cfg.cookie, token, {

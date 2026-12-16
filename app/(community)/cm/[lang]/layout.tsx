@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import HdrSearch from '@/components/community/HdrSearch';
@@ -35,6 +36,7 @@ export default async function CommunityLayout({ children, params }: { children: 
   const { lang: l } = await params;
   if (!isLang(l)) notFound();
   const lang: Lang = l;
+  const nonce = (await headers()).get('x-nonce') || undefined;   // CSP (proxy.ts)
   const [me, site, size] = await Promise.all([currentUser(), siteInfo(), catalogSize()]);
   const [unread, mc] = await Promise.all([me ? unreadCount(me.id) : 0, isMod(me) ? modCounts() : null]);
   const modN = mc ? mc.queue + mc.reports : 0;
@@ -50,7 +52,7 @@ export default async function CommunityLayout({ children, params }: { children: 
     <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <head>
         {/* Mavzu sahifa chizilishidan oldin qo'yiladi (oq miltillash bo'lmasin). next/script: 404 kabi brauzerda chiziladigan sahifalarda ham ishlaydi */}
-        <Script id="cm-theme" strategy="beforeInteractive">{THEME_HEAD}</Script>
+        <Script id="cm-theme" strategy="beforeInteractive" nonce={nonce}>{THEME_HEAD}</Script>
         <meta name="robots" content={site.test ? 'noindex, nofollow' : 'index, follow'} />
       </head>
       <body>

@@ -49,6 +49,7 @@ export async function cmDeleteOpp(id: number): Promise<R> {
 export async function modOpp(id: number, action: 'approve' | 'reject' | 'hide' | 'restore' | 'delete', noteRaw = ''): Promise<R> {
   const me = await currentUser();
   if (!me || !isMod(me)) return { ok: false, error: 'mNoAccess' };
+  if (!(await hit(`cm_mod:${me.id}`, 3600, 400))) return { ok: false, error: 'eLimit' };   // moderatsiya amallari: soatiga 400 ta
   if (!okId(id)) return { ok: false, error: 'mBad' };
   const note = cleanNote(noteRaw);
   // restore = yashirilgan/rad etilgan/o'chirilgan e'lon qayta chiqadi; delete = istalgan holatdan o'chadi
