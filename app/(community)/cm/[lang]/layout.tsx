@@ -62,12 +62,14 @@ export default async function CommunityLayout({ children, params }: { children: 
               <span>eLink<small>community</small></span>
             </Link>
             <span className="hdr-sp" />
+            <div className="hdr-tools">
             <Link className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></Link>
             <ThemeToggle toDark={ct(lang, 'themeToDark')} toLight={ct(lang, 'themeToLight')} />
             <a className="btn btn-acc hide-m" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
             {me ? null : <a className="btn hdr-login" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`}>{ct(lang, 'signIn')}</a>}
             <UserMenu lang={lang} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url } : null} unread={unread} modN={modN} isMod={!!mc}
               labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu') }} />
+            </div>
           </div>
         </header>
         <div className="wrap">
