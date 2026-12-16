@@ -1794,3 +1794,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .intro-foot { gap: 12px; }
 /* Kirish qadami: blok yuqoriga yopishmasin — vertikal o'rtada */
 .intro-end { justify-content: center; padding-top: 0; padding-bottom: 8px; }
+/* Moderatsiya jurnali: "Bekor qilish" tugmasi o'ng tomonda */
+.note-i .t { flex: 1; min-width: 0; }
+.mod-undo { margin-left: auto; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.mod-undo small { font-size: 11.5px; }

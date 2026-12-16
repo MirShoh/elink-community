@@ -46,14 +46,16 @@ export async function cmDeleteOpp(id: number): Promise<R> {
 }
 
 /** Moderatsiya: tasdiqlash / rad etish / yashirish */
-export async function modOpp(id: number, action: 'approve' | 'reject' | 'hide', noteRaw = ''): Promise<R> {
+export async function modOpp(id: number, action: 'approve' | 'reject' | 'hide' | 'restore' | 'delete', noteRaw = ''): Promise<R> {
   const me = await currentUser();
   if (!me || !isMod(me)) return { ok: false, error: 'mNoAccess' };
   if (!okId(id)) return { ok: false, error: 'mBad' };
   const note = cleanNote(noteRaw);
-  const from = action === 'hide' ? 'published' : 'pending';
-  const body: Record<string, unknown> = action === 'approve' ? { status: 'published', published_at: new Date().toISOString() } : { status: action === 'reject' ? 'removed' : 'hidden', mod_note: note };
-  const r = await dbRequest(`/rest/v1/cm_opps?id=eq.${id}&status=eq.${from}&select=id`, { method: 'PATCH', prefer: 'return=representation', body: JSON.stringify(body) });
+  // restore = yashirilgan/rad etilgan/o'chirilgan e'lon qayta chiqadi; delete = istalgan holatdan o'chadi
+  const from = action === 'hide' ? 'eq.published' : action === 'restore' ? 'in.(hidden,removed)' : action === 'delete' ? 'in.(pending,published,hidden)' : 'eq.pending';
+  const body: Record<string, unknown> = action === 'approve' || action === 'restore' ? { status: 'published', published_at: new Date().toISOString() }
+    : { status: action === 'hide' ? 'hidden' : 'removed', mod_note: note };
+  const r = await dbRequest(`/rest/v1/cm_opps?id=eq.${id}&status=${from}&select=id`, { method: 'PATCH', prefer: 'return=representation', body: JSON.stringify(body) });
   if (r.status >= 300 || !JSON.parse(r.body || '[]').length) return { ok: false, error: 'mState' };
   await dbRequest('/rest/v1/cm_moderation_log', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ moderator_id: me.id, action: 'opp_' + action, target_type: 'opp', target_id: id, note }) });
   return { ok: true };

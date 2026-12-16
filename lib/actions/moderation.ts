@@ -23,7 +23,7 @@ async function patch(path: string, body: Record<string, unknown>) {
   return r.status < 300 ? (JSON.parse(r.body || '[]') as unknown[]).length : -1;
 }
 
-type PostRow = { id: number; user_id: number; status: string; url: string; url_key: string; title: string; body: string; meta: { site_title?: string; site_desc?: string } | null };
+type PostRow = { id: number; user_id: number; status: string; published_at?: string | null; url: string; url_key: string; title: string; body: string; meta: { site_title?: string; site_desc?: string } | null };
 
 /**
  * Post bo'yicha qaror:
@@ -32,11 +32,11 @@ type PostRow = { id: number; user_id: number; status: string; url: string; url_k
  *  reject           — rad etiladi (muallifga sabab bilan xabar boradi)
  *  hide / restore   — chiqqan postni yashirish / qaytarish
  */
-export async function modPost(id: number, action: 'approve' | 'approve_catalog' | 'reject' | 'hide' | 'restore', noteRaw = ''): Promise<ModResult> {
+export async function modPost(id: number, action: 'approve' | 'approve_catalog' | 'reject' | 'hide' | 'restore' | 'delete', noteRaw = ''): Promise<ModResult> {
   const me = await mod();
   if (!me) return { ok: false, error: 'mNoAccess' };
   if (!okId(id)) return { ok: false, error: 'mBad' };
-  const rows = await dbGet<PostRow[]>(`/rest/v1/cm_posts?select=id,user_id,status,url,url_key,title,body,meta&id=eq.${id}&limit=1`);
+  const rows = await dbGet<PostRow[]>(`/rest/v1/cm_posts?select=id,user_id,status,published_at,url,url_key,title,body,meta&id=eq.${id}&limit=1`);
   const p = rows && rows[0];
   if (!p) return { ok: false, error: 'mNotFound' };
   const note = cleanNote(noteRaw);
@@ -63,20 +63,22 @@ export async function modPost(id: number, action: 'approve' | 'approve_catalog' 
     void tgNotify(p.user_id, 'post_rejected', { postTitle: p.title, text: note });
   } else if (action === 'hide') {
     if ((await patch(`/rest/v1/cm_posts?id=eq.${id}&status=eq.published`, { status: 'hidden', updated_at: now })) !== 1) return { ok: false, error: 'mState' };
-  } else if (action === 'restore') {
-    if ((await patch(`/rest/v1/cm_posts?id=eq.${id}&status=eq.hidden`, { status: 'published', updated_at: now })) !== 1) return { ok: false, error: 'mState' };
+  } else if (action === 'restore') {   // yashirilgan, rad etilgan yoki o'chirilgan post qaytadi
+    if ((await patch(`/rest/v1/cm_posts?id=eq.${id}&status=in.(hidden,removed)`, { status: 'published', published_at: p.published_at || now, updated_at: now })) !== 1) return { ok: false, error: 'mState' };
+  } else if (action === 'delete') {    // istalgan holatdan o'chiriladi (jurnaldan "Qaytarish" mumkin)
+    if ((await patch(`/rest/v1/cm_posts?id=eq.${id}&status=in.(pending,published,hidden)`, { status: 'removed', updated_at: now })) !== 1) return { ok: false, error: 'mState' };
   } else return { ok: false, error: 'mBad' };
 
   await log(me, action, 'post', id, [note, extra].filter(Boolean).join(' · '));
   return { ok: true, note: extra || undefined };
 }
 
-export async function modComment(id: number, action: 'hide' | 'restore', noteRaw = ''): Promise<ModResult> {
+export async function modComment(id: number, action: 'hide' | 'restore' | 'delete', noteRaw = ''): Promise<ModResult> {
   const me = await mod();
   if (!me) return { ok: false, error: 'mNoAccess' };
   if (!okId(id)) return { ok: false, error: 'mBad' };
-  const [from, to] = action === 'hide' ? ['published', 'hidden'] : ['hidden', 'published'];
-  if ((await patch(`/rest/v1/cm_comments?id=eq.${id}&status=eq.${from}`, { status: to, updated_at: new Date().toISOString() })) !== 1) return { ok: false, error: 'mState' };
+  const [from, to] = action === 'hide' ? ['published', 'hidden'] : action === 'delete' ? ['in.(published,hidden)', 'removed'] : ['in.(hidden,removed)', 'published'];
+  if ((await patch(`/rest/v1/cm_comments?id=eq.${id}&status=${from.startsWith('in.') ? from : 'eq.' + from}`, { status: to, updated_at: new Date().toISOString() })) !== 1) return { ok: false, error: 'mState' };
   await log(me, action, 'comment', id, cleanNote(noteRaw));
   return { ok: true };
 }

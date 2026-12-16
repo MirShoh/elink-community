@@ -8,7 +8,7 @@ import { ct, type CmKey } from '@/lib/community/texts';
 import type { Lang } from '@/lib/i18n/core';
 
 type Kind = 'post' | 'comment' | 'user' | 'report';
-type Act = 'approve' | 'approve_catalog' | 'reject' | 'hide' | 'restore' | 'ban' | 'unban' | 'resolve' | 'dismiss';
+type Act = 'approve' | 'approve_catalog' | 'reject' | 'hide' | 'restore' | 'delete' | 'ban' | 'unban' | 'resolve' | 'dismiss';
 
 const LOOK: Record<Act, { k: CmKey; icon: string; cls: string }> = {
   approve: { k: 'approve', icon: 'fa-check', cls: 'btn-lime' },
@@ -16,6 +16,7 @@ const LOOK: Record<Act, { k: CmKey; icon: string; cls: string }> = {
   reject: { k: 'reject', icon: 'fa-xmark', cls: 'btn-danger' },
   hide: { k: 'hide', icon: 'fa-eye-slash', cls: 'btn-danger' },
   restore: { k: 'restore', icon: 'fa-rotate-left', cls: '' },
+  delete: { k: 'modDelete', icon: 'fa-trash-can', cls: 'btn-danger' },
   ban: { k: 'ban', icon: 'fa-ban', cls: 'btn-danger' },
   unban: { k: 'unban', icon: 'fa-unlock', cls: '' },
   resolve: { k: 'resolve', icon: 'fa-check-double', cls: 'btn-lime' },
@@ -34,6 +35,7 @@ export default function ModButtons({ lang, kind, id, acts }: { lang: Lang; kind:
     if (busy) return;
     if (a === 'reject' && !rejecting) { setRejecting(true); return; }
     if (a === 'ban' && !confirm(ct(lang, 'banConfirm'))) return;
+    if (a === 'delete' && !confirm(ct(lang, 'modDeleteQ'))) return;
     setBusy(a); setMsg(null);
     let r: ModResult;
     try {

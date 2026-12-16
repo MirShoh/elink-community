@@ -112,7 +112,7 @@ function Item({ c, lang, me, postId, replies, onReply, replyTo, owners, loginHre
           {me && q && me.id === q.authorId && !c.parent_id && c.user.id !== me.id ? <BestButton lang={lang} postId={postId} commentId={c.id} on={best} /> : null}
           {me && me.id === c.user.id ? <button type="button" onClick={del}>{ct(lang, 'del')}</button> : null}
         </div>
-        {me?.mod && me.id !== c.user.id ? <div style={{ marginTop: 6 }}><ModButtons lang={lang} kind="comment" id={c.id} acts={['hide']} /></div> : null}
+        {me?.mod && me.id !== c.user.id ? <div style={{ marginTop: 6 }}><ModButtons lang={lang} kind="comment" id={c.id} acts={['hide', 'delete']} /></div> : null}
         {replies?.length || replyTo === c.id ? (
           <div className="cm-replies">
             {replies?.map(r => <Item key={r.id} c={r} lang={lang} me={me} postId={postId} onReply={onReply} replyTo={replyTo} owners={owners} loginHref={loginHref} />)}

@@ -133,11 +133,12 @@ export async function modClaim(id: number, action: 'approve' | 'reject' | 'revok
   const me = await mod();
   if (!me) return { ok: false, error: 'mNoAccess' };
   if (!okId(id)) return { ok: false, error: 'mBad' };
-  const from = action === 'revoke' ? 'verified' : 'pending';
+  // approve rad etilgan/bekor qilingan so'rovni ham tasdiqlay oladi (qaror o'zgarsa)
+  const from = action === 'revoke' ? 'eq.verified' : action === 'approve' ? 'in.(pending,rejected,revoked)' : 'eq.pending';
   const to = action === 'approve' ? 'verified' : action === 'reject' ? 'rejected' : 'revoked';
   const body: Record<string, unknown> = { status: to, handled_by: me.id };
   if (to === 'verified') { body.verified_at = new Date().toISOString(); body.method = 'manual'; }
-  const r = await dbRequest(`/rest/v1/cm_resource_owners?id=eq.${id}&status=eq.${from}&select=user_id,url_key`, { method: 'PATCH', prefer: 'return=representation', body: JSON.stringify(body) });
+  const r = await dbRequest(`/rest/v1/cm_resource_owners?id=eq.${id}&status=${from}&select=user_id,url_key`, { method: 'PATCH', prefer: 'return=representation', body: JSON.stringify(body) });
   const row = r.status < 300 ? (JSON.parse(r.body || '[]') as { user_id: number; url_key: string }[])[0] : null;
   if (!row) return { ok: false, error: 'mState' };
   const note = cleanNote(noteRaw);

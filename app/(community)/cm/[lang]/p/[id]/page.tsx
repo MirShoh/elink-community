@@ -59,7 +59,7 @@ export default async function PostPage({ params }: Props) {
         ) : null}
         {mod ? (
           <div className="mod-bar"><b><i className="fa-solid fa-shield-halved" aria-hidden="true" /> {ct(lang, 'modTitle')}</b>
-            <ModButtons lang={lang} kind="post" id={p.id} acts={p.status === 'published' ? ['hide'] : p.status === 'hidden' ? ['restore'] : p.status === 'pending' ? (hit || !p.url ? ['approve', 'reject'] : ['approve', 'approve_catalog', 'reject']) : []} />
+            <ModButtons lang={lang} kind="post" id={p.id} acts={p.status === 'published' ? ['hide', 'delete'] : p.status === 'hidden' ? ['restore', 'delete'] : p.status === 'removed' ? ['restore'] : p.status === 'pending' ? (hit || !p.url ? ['approve', 'reject'] : ['approve', 'approve_catalog', 'reject']) : []} />
           </div>
         ) : null}
         {p.status === 'published' ? (

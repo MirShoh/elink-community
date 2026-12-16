@@ -12,6 +12,7 @@ import Avatar from '@/components/community/Avatar';
 import QuickPost from '@/components/community/QuickPost';
 import ModOwnerButtons from '@/components/community/ModOwnerButtons';
 import ModOppButtons from '@/components/community/ModOppButtons';
+import ModUndo from '@/components/community/ModUndo';
 import OppCard from '@/components/community/OppCard';
 import { pendingOpps } from '@/lib/server/daily';
 import { modClaims, modExtraCounts, modFixes } from '@/lib/server/owners';
@@ -178,6 +179,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
               {r.target_type === 'post' ? <> · <a href={postHref(lang, r.target_id)}>{ct(lang, 'openItem')}</a></> : null}
               <small>{r.note ? r.note + ' · ' : ''}{ago(lang, r.created_at)}</small>
             </span>
+            <ModUndo lang={lang} type={r.target_type} id={r.target_id} action={r.action} />
           </div>
         ))}
       </div>
