@@ -525,7 +525,7 @@ export const T = {
   tagsLabel: ["Teglar (vergul bilan, ixtiyoriy)", 'Теги (через запятую, необязательно)', 'Tags (comma separated, optional)'],
   publish: ['Ulashish', 'Опубликовать', 'Publish'],
   publishing: ['Yuborilmoqda...', 'Отправляем...', 'Publishing...'],
-  signInToPost: ['Post ulashish uchun avval kiring.', 'Чтобы делиться постами, войдите.', 'Sign in to share posts.'],
+  signInToPost: ['Resurs ulashish uchun avval kiring.', 'Чтобы делиться ресурсами, войдите.', 'Sign in to share resources.'],
   chars: ['belgi', 'симв.', 'chars'],
 
   eBadUrl: ["Havola noto'g'ri yoki ochilmadi.", 'Ссылка неверна или не открылась.', 'The link is invalid or did not open.'],
