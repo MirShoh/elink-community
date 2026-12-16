@@ -1755,8 +1755,10 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   /* Ulashish, kirish, sozlamalar formalari: o'qishga qulay kenglikda, markazda */
   .narrow, .lg { max-width: 880px; margin-inline: auto; width: 100%; }
 }
-/* Juda keng ekranda postlar lentasi 2 ustun */
-@media (min-width: 1500px) {
-  .feed:has(> .post) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-  .feed:has(> .post) > .post { margin: 0; }
+/* Kompyuterda har bir sahifaning o'rta qismi ixcham ustunda, markazda (Ulashish sahifasi kabi) */
+@media (min-width: 1000px) {
+  /* o'rta ustun va o'ng ustun yonma-yon, menyudan o'ngdagi joyning markazida */
+  .wrap { grid-template-columns: minmax(0, 940px) 320px; justify-content: center; }
 }
+@media (min-width: 1000px) and (max-width: 1180px) { .wrap { grid-template-columns: minmax(0, 940px); } }
+@media (min-width: 1700px) { .wrap { grid-template-columns: minmax(0, 960px) 340px; gap: 32px; } }
