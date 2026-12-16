@@ -468,6 +468,7 @@ export const T = {
   titlePh: ["Masalan: Hujjat topshirishning eng qulay yo'li", 'Например: самый удобный способ подать документы', 'E.g. The easiest way to submit documents'],
   bodyLabel: ['Nimasi foydali? (ixtiyoriy)', 'Чем полезен? (необязательно)', 'Why is it useful? (optional)'],
   bodyPh: ["O'z tajribangizni yozing: nimaga ishlatdingiz, nimasi yoqdi.", 'Поделитесь опытом: для чего использовали, что понравилось.', 'Share your experience: what you used it for, what you liked.'],
+  ideasMore: ['Boshqalarini ko\'rsatish', 'Показать другие', 'Show others'],
   goBack: ['Orqaga', 'Назад', 'Back'],
   qaTitle: ['Savol-javob', 'Вопросы и ответы', 'Q&A'],
   qaLead: ['Resurslar va vositalar haqida savol bering — hamjamiyat tajribasi bilan javob beradi.', 'Спрашивайте о ресурсах и инструментах — сообщество ответит из своего опыта.', 'Ask about resources and tools — the community answers from experience.'],

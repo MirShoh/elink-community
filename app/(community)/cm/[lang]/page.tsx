@@ -14,7 +14,7 @@ import Rail from '@/components/community/Rail';
 import FeedHero, { RailStats } from '@/components/community/FeedHero';
 import Ideas from '@/components/community/Ideas';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; oldin?: string; ochirildi?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; oldin?: string; ochirildi?: string; g?: string }> };
 const TABS = ['', 'obunalar', 'yangi'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -68,7 +68,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
                 ? <a className="btn btn-ink" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/?tab=obunalar')}`}>{ct(lang, 'signIn')}</a>
                 : <a className="btn btn-acc" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>}
             </div>
-            {tab !== 'obunalar' ? <Ideas lang={lang} /> : null}
+            {tab !== 'obunalar' ? <Ideas lang={lang} interests={ints.filter(x => x !== '-')} shift={Math.max(0, Math.min(49, parseInt(sp.g || '0', 10) || 0))} base={tab ? `/?tab=${tab}` : '/'} /> : null}
           </>
         )}
         {next ? <div className="more"><a className="btn" href={`${P}/?tab=${tab}&oldin=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}

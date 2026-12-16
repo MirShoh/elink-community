@@ -5,8 +5,8 @@ import { domainOf } from '@/lib/community/url';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 import { shareIdeas } from '@/lib/server/community';
 
-export default async function Ideas({ lang }: { lang: Lang }) {
-  const ideas = await shareIdeas(lang, 6);
+export default async function Ideas({ lang, interests, shift = 0, base = '/' }: { lang: Lang; interests?: string[]; shift?: number; base?: string }) {
+  const ideas = await shareIdeas(lang, 6, { interests, shift });
   if (!ideas.length) return null;
   const P = PREFIX[lang];
   return (
@@ -24,6 +24,7 @@ export default async function Ideas({ lang }: { lang: Lang }) {
           </a>
         ))}
       </div>
+      <a className="ideas-more" href={`${P}${base}${base.includes('?') ? '&' : '?'}g=${(shift + 1) % 50}#ideas-t`}><i className="fa-solid fa-rotate" aria-hidden="true" />{ct(lang, 'ideasMore')}</a>
     </section>
   );
 }

@@ -255,17 +255,26 @@ export async function hitsFor(posts: Post[], lang: Lang): Promise<Record<string,
 }
 
 /** Bo'sh lenta uchun g'oyalar: katalogdagi tekshirilgan resurslardan har kuni boshqacha, har bo'limdan bittadan */
-export async function shareIdeas(lang: Lang, n = 6): Promise<CatalogHit[]> {
-  const idx = await catalogIndex();
-  const day = Math.floor(Date.now() / 86400_000);
+/** "Boshlash uchun g'oyalar": har xil bo'limdan, hali hech kim yozmagan tekshirilgan resurslar.
+ *  Qiziqishlar tanlangan bo'lsa — o'sha bo'limlar oldin. Har kuni almashadi; `shift` = "Boshqalari" tugmasi. */
+export async function shareIdeas(lang: Lang, n = 6, opts: { interests?: string[]; shift?: number } = {}): Promise<CatalogHit[]> {
+  const [idx, rows] = await Promise.all([
+    catalogIndex(),
+    dbGet<{ url_key: string }[]>('/rest/v1/cm_posts?select=url_key&status=in.(published,pending)&url_key=not.is.null&limit=20000'),
+  ]);
+  const used = new Set((rows || []).map(r => r.url_key));
+  const seed = Math.floor(Date.now() / 86400_000) * 31 + (opts.shift || 0) * 101;
   const byCat = new Map<string, string[]>();
-  for (const [k, r] of idx.map) if (r.v && r.cat !== 'suggested' && r.cat !== 'my_apps') (byCat.get(r.cat) || byCat.set(r.cat, []).get(r.cat)!).push(k);
-  const cats = [...byCat.keys()].sort();
+  for (const [k, r] of idx.map) if (r.v && !used.has(k) && r.cat !== 'suggested' && r.cat !== 'my_apps') (byCat.get(r.cat) || byCat.set(r.cat, []).get(r.cat)!).push(k);
+  const ints = new Set(opts.interests || []);
+  // bo'limlar tartibi: qiziqishlar oldin, qolgani kunga/tugmaga qarab aralashtiriladi
+  const mix = (c: string) => { let h = seed; for (const ch of c) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return h % 997; };
+  const cats = [...byCat.keys()].sort((x, y) => (ints.has(y) ? 1 : 0) - (ints.has(x) ? 1 : 0) || mix(x) - mix(y));
   const out: CatalogHit[] = [];
-  for (let i = 0; i < cats.length && out.length < n; i++) {
-    const c = cats[(day * 7 + i * 5) % cats.length];
+  for (const c of cats) {
+    if (out.length >= n) break;
     const keys = byCat.get(c)!;
-    const hit = await catalogHit(keys[(day * 13 + i) % keys.length], lang);
+    const hit = await catalogHit(keys[(seed + mix(c)) % keys.length], lang);
     if (hit && !out.some(o => o.catId === hit.catId)) out.push(hit);
   }
   return out;
