@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 import { dayTitle } from '@/lib/community/day';
 import { tashkentDay } from '@/lib/community/pure';
-import { MethodsAuto } from './CmLogin';
+import { LegalNote, MethodsAuto } from './CmLogin';
 import ThemeToggle from './ThemeToggle';
 
 const T = {
@@ -14,21 +14,21 @@ const T = {
         ["Tajriba ulashing", "Sinab ko'rgan resurslaringiz haqida yozing, savol bering va boshqalarning tavsiyalarini o'qing."],
         ["Imkoniyatni qo'ldan boy bermang", "Har kuni yangi resurslar, grant va ishlar. Yoqqanini kutubxonangizga saqlang."]],
     end: "Xush kelibsiz!", endSub: "Post yozish, saqlash va tavsiya qilish uchun kiring.",
-    login: 'Kirish', guest: "Mehmon sifatida ko'rish",
+    login: 'Kirish', guest: "Mehmon sifatida kirish",
     c1: ['AI vositalar', 'Dizayn va kreativ', 'Bepul kurslar'], c1s: 'Kategoriya', d: ['Imkoniyatlar', '16-dekabr', 'AI yordamchi', 'AI vositalar', 'Dizayn vositasi', 'Foydali resurslar', 'Python kursi', "Bepul o'rganish", 'Startap granti', '⏳ 5 kun qoldi'], q: ['2 daqiqa oldin', 'Savol', "Video montaj uchun bepul va oson dastur bormi?", 'Eng yaxshi javob', 'Tajriba ulashdi', 'Video muharrir', "bepul · 1 yildan beri ishlataman"], p: ['Dilnoza', '@dilnoza · 2 soat', "Shu sayt orqali bepul dizayn kursini topdim, hammaga tavsiya qilaman 🔥", 'Tavsiya', 'Saqlandi'] },
   ru: { pick: 'Выберите язык', pickSub: 'Можно изменить позже', next: 'Далее', skip: 'Пропустить', back: 'Назад', dark: 'Тёмная тема', light: 'Светлая тема',
     s: [['Полезные ресурсы в одном месте', 'Более {n} проверенных сайтов, приложений и инструментов — AI, дизайн, обучение, бизнес и другое.'],
         ['Делитесь опытом', 'Пишите о ресурсах, которые попробовали, задавайте вопросы и читайте рекомендации других.'],
         ['Не упустите возможности', 'Каждый день новые ресурсы, гранты и вакансии. Сохраняйте понравившееся в библиотеку.']],
     end: 'Добро пожаловать!', endSub: 'Войдите, чтобы писать посты, сохранять и рекомендовать.',
-    login: 'Войти', guest: 'Смотреть как гость',
+    login: 'Войти', guest: 'Войти как гость',
     c1: ['AI-инструменты', 'Дизайн и креатив', 'Бесплатные курсы'], c1s: 'Категория', d: ['Возможности', '16 декабря', 'AI-помощник', 'AI-инструменты', 'Сервис для дизайна', 'Полезные ресурсы', 'Курс Python', 'Бесплатное обучение', 'Грант для стартапа', '⏳ осталось 5 дней'], q: ['2 мин назад', 'Вопрос', 'Есть бесплатная и простая программа для монтажа видео?', 'Лучший ответ', 'поделилась опытом', 'Видеоредактор', 'бесплатно · пользуюсь уже год'], p: ['Дильноза', '@dilnoza · 2 ч', 'Нашла здесь бесплатный курс по дизайну — всем советую 🔥', 'Рекомендую', 'Сохранено'] },
   en: { pick: 'Choose your language', pickSub: 'You can change it later', next: 'Continue', skip: 'Skip', back: 'Back', dark: 'Dark mode', light: 'Light mode',
     s: [['Useful resources in one place', 'Over {n} checked sites, apps and tools — AI, design, learning, business and more.'],
         ['Share your experience', "Write about resources you've tried, ask questions and read what others recommend."],
         ["Don't miss opportunities", 'New resources, grants and jobs every day. Save the ones you like to your library.']],
     end: 'Welcome!', endSub: 'Sign in to post, save and recommend.',
-    login: 'Sign in', guest: 'Browse as a guest',
+    login: 'Sign in', guest: 'Continue as guest',
     c1: ['AI tools', 'Design & creative', 'Free courses'], c1s: 'Category', d: ['Opportunities', 'December 16', 'AI assistant', 'AI tools', 'Design tool', 'Useful resources', 'Python course', 'Free learning', 'Startup grant', '⏳ 5 days left'], q: ['2 min ago', 'Question', 'Is there a free and easy video editing app?', 'Best answer', 'shared experience', 'Video editor', 'free · using it for a year'], p: ['Dilnoza', '@dilnoza · 2h', 'Found a free design course here — recommending it to everyone 🔥', 'Recommend', 'Saved'] },
 } as const;
 const LANGS: { id: Lang; name: string; code: string }[] = [{ id: 'uz', name: "O'zbekcha", code: 'UZ' }, { id: 'ru', name: 'Русский', code: 'RU' }, { id: 'en', name: 'English', code: 'EN' }];
@@ -137,7 +137,7 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
             <div className="intro-avs" aria-hidden="true"><span>A</span><span>M</span><span className="intro-logo">e</span><span>S</span><span>N</span></div>
             <h1>{t.end}</h1>
             <p>{t.endSub}</p>
-            <div className="xhero intro-lg">
+            <div className="intro-lg intro-lg2">
               <MethodsAuto lang={sel} back={P + '/'} />
             </div>
           </div>
@@ -146,7 +146,8 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
         <div className="intro-foot">
           {step > 0 && step < 4 ? <div className="intro-dots" aria-hidden="true">{[1, 2, 3].map(i => <span key={i} className={i === step ? 'on' : ''} />)}</div> : null}
           {step < 4 ? <button type="button" className="intro-btn" onClick={() => go(1)}>{t.next}</button> : <>
-            <button type="button" className="intro-ghost" onClick={guest}>{t.guest}</button>
+            <button type="button" className="intro-ghost" onClick={guest}><i className="fa-regular fa-eye" aria-hidden="true" />{t.guest}</button>
+            <LegalNote lang={sel} />
           </>}
         </div>
       </div>

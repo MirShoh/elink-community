@@ -1769,3 +1769,19 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 @media (min-width: 1000px) and (max-width: 1180px) { .hdr-in { grid-template-columns: minmax(0, 940px) auto; } }
 @media (min-width: 1700px) { .hdr-in { grid-template-columns: minmax(0, 960px) 340px; gap: 32px; } }
+/* Kirish oynasi (intro oxiri va /kirish): toza ro'yxat — Google, "yoki", Telegram; pastda mehmon va shartlar */
+.intro-lg2 { width: 100%; max-width: 380px; margin: 18px auto 0; text-align: left; }
+.intro-lg2 .lg-stack, .lg-hero .lg-stack { gap: 12px; }
+.intro-lg2 .lg-btn, .lg-hero .lg-btn { height: 52px; border-radius: 16px; font-size: 15.5px; justify-content: center; }
+.intro-lg2 .btn-white, .lg-hero .btn-white { background: var(--card); color: var(--ink) !important; border: 1.5px solid var(--line) !important; box-shadow: 0 6px 16px -12px rgba(30, 20, 80, .35); }
+.intro-lg2 .btn-white:hover, .lg-hero .btn-white:hover { border-color: color-mix(in srgb, var(--acc) 40%, var(--line)) !important; }
+.intro-lg2 .lg-tgbtn, .lg-hero .lg-tgbtn { box-shadow: 0 10px 22px -14px rgba(34, 158, 217, .8); }
+.intro-lg2 .lg-or, .lg-hero .lg-or { color: var(--mute); opacity: 1; font-size: 11.5px; margin: 2px 0; }
+.intro-lg2 .lg-or::before, .intro-lg2 .lg-or::after, .lg-hero .lg-or::before, .lg-hero .lg-or::after { background: var(--line); }
+.intro-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 9px; max-width: 380px; height: 48px; color: var(--ink2); }
+.intro-ghost i { color: var(--mute); }
+.intro-ghost:hover { border-color: color-mix(in srgb, var(--acc) 35%, var(--line)); color: var(--ink); }
+.intro-foot .lg-legal, .lg-hero .lg-legal { margin: 0; max-width: 340px; font-size: 11px; line-height: 1.5; color: var(--mute); text-align: center; }
+.intro-foot .lg-legal a, .lg-hero .lg-legal a { color: var(--mute); font-weight: 600; text-decoration: underline; }
+.lg-hero .lg-legal { margin: 14px auto 0; }
+.intro-foot { gap: 12px; }

@@ -52,13 +52,14 @@ export default function TgLogin({ lang, back, label }: { lang: Lang; back: strin
 
   return (
     <div className="lg-tgw">
-      <button type="button" className="btn lg-btn lg-tgbtn" onClick={start} disabled={st === 'busy'} aria-describedby="tg-note">
+      <button type="button" className="btn lg-btn lg-tgbtn" onClick={start} disabled={st === 'busy'}>
         {icon}{label}{st === 'busy' ? <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" /> : null}
       </button>
-      <small id="tg-note" className={st === 'error' || st === 'expired' ? 'lg-tgerr' : undefined} role={st === 'error' || st === 'expired' ? 'alert' : undefined}>
-        <i className={'fa-solid ' + (st === 'error' || st === 'expired' ? 'fa-triangle-exclamation' : 'fa-shield-halved')} aria-hidden="true" />
-        {st === 'expired' ? ct(lang, 'tgExpired') : st === 'error' ? err : ct(lang, 'tgNote')}
-      </small>
+      {st === 'error' || st === 'expired' ? (
+        <small id="tg-note" className="lg-tgerr" role="alert">
+          <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{st === 'expired' ? ct(lang, 'tgExpired') : err}
+        </small>
+      ) : null}
     </div>
   );
 }
