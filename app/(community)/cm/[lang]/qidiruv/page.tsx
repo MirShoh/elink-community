@@ -27,6 +27,9 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const [r, me, cats] = await Promise.all([search(raw, lang), currentUser(), catalogCategories(lang)]);
   const [hits, v] = await Promise.all([hitsFor(r.posts, lang), cardViewer(me, r.posts)]);
   const none = r.q.length >= 2 && !r.posts.length && !r.users.length && !r.resources.length;
+  // Topilmasa — shu yerning o'zida qo'shish: so'rov havolaga o'xshasa, ulashish formasi u bilan ochiladi
+  const t = raw.trim();
+  const addHref = P + '/yangi/' + (/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t) ? '?u=' + encodeURIComponent(t) : '');
   return (
     <>
       <main id="main" className="main">
@@ -56,7 +59,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
             </div>
           </section>
         ) : null}
-        {none ? <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-magnifying-glass" /></span><p>{ct(lang, 'searchNone')}</p></div> : null}
+        {none ? <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-magnifying-glass" /></span><p>{ct(lang, 'searchNone')}</p><p className="s-add-t">{ct(lang, 'searchAddHint')}</p><a className="btn btn-acc" href={addHref}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'searchAdd')}</a></div> : null}
 
         {r.resources.length ? (
           <section aria-labelledby="sr-r">
@@ -71,6 +74,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                 </a>
               ))}
             </div>
+            <a className="s-add" href={addHref}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'searchAddMiss')}</a>
           </section>
         ) : null}
         {r.users.length ? (

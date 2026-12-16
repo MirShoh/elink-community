@@ -361,20 +361,27 @@ export async function search(qRaw: string, lang: Lang) {
   const q = cleanQuery(qRaw);
   if (q.length < 2) return { q, posts: [] as Post[], users: [] as Author[], resources: [] as CatalogHit[] };
   const pat = enc(`*${q}*`);
-  const [posts, users] = await Promise.all([
+  // Katalogda faqat harf va raqamlar solishtiriladi: "kun.uz", "Kun uz", "https://kun.uz" — hammasi Kun.uz ni topadi
+  const norm = (x: string) => x.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[^\p{L}\p{N}]+/gu, '');
+  const low = norm(String(qRaw || '').slice(0, 80)) || norm(q);
+  const catalog = async () => {
+    const idx = await catalogIndex();
+    const found: { k: string; s: number }[] = [];
+    for (const [k, r] of idx.map) {
+      const n = norm(r.n);
+      // nomi so'rov bilan boshlansa — eng yuqorida, nomida bo'lsa — keyin, faqat manzilida bo'lsa — oxirida
+      const sc = n === low ? 0 : n.startsWith(low) ? 1 : n.includes(low) ? 2 : norm(k).includes(low) ? 3 : -1;
+      if (sc >= 0) found.push({ k, s: sc });
+    }
+    found.sort((x, y) => x.s - y.s);
+    const hits = await Promise.all(found.slice(0, 8).map(f => catalogHit(f.k, lang)));
+    return hits.filter((h): h is CatalogHit => !!h);
+  };
+  const [posts, users, resources] = await Promise.all([
     list(`status=eq.published&or=(title.ilike.${pat},body.ilike.${pat})&order=published_at.desc&limit=20`),
-    dbGet<Author[]>(`/rest/v1/cm_users?select=id,username,display_name,avatar_url&status=eq.active&or=(username.ilike.${pat},display_name.ilike.${pat})&limit=8`),
+    dbGet<Author[]>(`/rest/v1/cm_users?select=id,username,display_name,avatar_url&status=eq.active&or=(username.ilike.${pat},display_name.ilike.${pat})&limit=8`).catch(() => null),
+    catalog(),
   ]);
-  const idx = await catalogIndex();
-  const low = q.toLowerCase();
-  const keys: string[] = [];
-  for (const [k, r] of idx.map) {
-    if (r.n.toLowerCase().includes(low) || k.includes(low)) keys.push(k);
-    if (keys.length >= 40) break;
-  }
-  keys.sort((a, b) => Number(idx.map.get(b)!.n.toLowerCase().startsWith(low)) - Number(idx.map.get(a)!.n.toLowerCase().startsWith(low)));
-  const resources: CatalogHit[] = [];
-  for (const k of keys.slice(0, 8)) { const h = await catalogHit(k, lang); if (h) resources.push(h); }
   return { q, posts, users: users || [], resources };
 }
 
