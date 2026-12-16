@@ -18,6 +18,7 @@ import UserMenu from '@/components/community/UserMenu';
 import ThemeToggle from '@/components/community/ThemeToggle';
 import Intro from '@/components/community/Intro';
 import BackButton from '@/components/community/BackButton';
+import FastNav from '@/components/community/FastNav';
 import { SideNav, TabBar, type NavItem } from '@/components/community/Nav';
 
 export const dynamic = 'force-dynamic';
@@ -74,6 +75,7 @@ export default async function CommunityLayout({ children, params }: { children: 
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
           {children}
         </div>
+        <FastNav />
         {me ? null : <Intro lang={lang} size={size} />}
         <TabBar items={[nav[0], { ...nav[1], label: ct(lang, 'tabExplore') }, nav[2], { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' }, nav[3]]} />
       </body>

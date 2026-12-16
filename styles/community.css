@@ -1499,3 +1499,10 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .tabbar a > i { font-size: 21px; height: 30px; }
 .tabbar a { font-size: 11px; }
 @media (max-width: 359px) { .tabbar a > i { font-size: 19px; } .tabbar a { font-size: 9.5px; } }
+/* Pastki menyu pastroq (ixcham) */
+.tabbar { padding: 4px 6px; }
+.tabbar a { padding: 4px 2px 3px; gap: 1px; }
+.tabbar a > i { height: 26px; }
+/* "+" menyu balandligiga ta'sir qilmasin: o'z joyida suzib turadi */
+.tabbar a.tb-new { position: relative; align-self: stretch; }
+.tb-plus { position: absolute; top: -22px; left: 50%; margin: 0 0 0 -29px; }
