@@ -1,5 +1,6 @@
 // Lenta: Siz uchun / Obunalar / Eng yangi
 import TodayCard from '@/components/community/TodayCard';
+import QaCard from '@/components/community/QaCard';
 import { interestsOf } from '@/lib/server/owners';
 import InterestsIntro from '@/components/community/InterestsIntro';
 import { catalogCategories } from '@/lib/server/community';
@@ -35,7 +36,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
   let next = '';
   if (tab === '') posts = await forYouPosts(me);
   else if (tab === 'obunalar') posts = me ? await followingPosts(me.id, before) : [];
-  else posts = await latestPosts({ before });
+  else posts = await latestPosts({ before, noQuestions: true });
   if (tab && posts.length > PAGE) { posts = posts.slice(0, PAGE); next = posts[posts.length - 1].published_at || ''; }
   const [hits, v, ints] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts), me && tab === '' ? interestsOf(me.id) : Promise.resolve(['-'])]);
 
@@ -46,7 +47,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
       <main id="main" className="main">
         {sp.ochirildi && !me ? <div className="msg msg-ok fade" role="status" style={{ marginBottom: 12 }}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'delAccDone')}</div> : null}
         <FeedHero lang={lang} me={me} />
-        {tab === '' ? <TodayCard lang={lang} /> : null}
+        {tab === '' ? <><TodayCard lang={lang} /><QaCard lang={lang} /></> : null}
         <nav className="tabs" aria-label={ct(lang, 'feedTitle')}>
           {tabs.map(([k, label, ico]) => <a key={k} href={k ? `${P}/?tab=${k}` : P + '/'} aria-current={k === tab ? 'page' : undefined}><i className={'fa-solid ' + ico} aria-hidden="true" />{label}</a>)}
         </nav>

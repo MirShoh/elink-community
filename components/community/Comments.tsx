@@ -53,7 +53,7 @@ function Form({ lang, postId, parentId, me, onDone, autoFocus }: { lang: Lang; p
       <Avatar name={me.name} src={me.avatar} size={36} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <label className="sr" htmlFor={`cmf-${parentId || 0}`}>{ph}</label>
-        <textarea id={`cmf-${parentId || 0}`} className="inp" maxLength={1000} placeholder={ph}
+        <textarea id={`cmf-${parentId || 0}`} className="inp" rows={1} maxLength={1000} placeholder={ph}
           value={body} onChange={e => setBody(e.target.value)} autoFocus={autoFocus}
           onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(e); }} />
         {err ? <div className="msg msg-err" role="alert" style={{ marginTop: 8 }}>{err}</div> : null}

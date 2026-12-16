@@ -41,7 +41,7 @@ export default async function ExplorePage({ params, searchParams }: Props) {
   ]);
   const cat = cats.find(c => c.id === sp.b);
   const before = sp.oldin && !isNaN(Date.parse(sp.oldin)) ? sp.oldin : undefined;
-  let posts = cat ? await latestPosts({ category: cat.id, before }) : [];
+  let posts = cat ? await latestPosts({ category: cat.id, before, noQuestions: true }) : [];
   let next = '';
   if (posts.length > PAGE) { posts = posts.slice(0, PAGE); next = posts[posts.length - 1].published_at || ''; }
   const [hits, top, v] = await Promise.all([hitsFor(posts, lang), cat ? categoryResources(cat.id, lang) : Promise.resolve([]), cardViewer(me, posts)]);

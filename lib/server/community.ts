@@ -96,12 +96,21 @@ async function list(q: string, all = false): Promise<Post[]> {
 }
 
 /** Eng yangi (ixtiyoriy: bo'lim, kursor = oldingi sahifaning oxirgi published_at) */
-export function latestPosts(opts: { before?: string; category?: string; limit?: number; kind?: Post['kind'] } = {}) {
+export function latestPosts(opts: { before?: string; category?: string; limit?: number; kind?: Post['kind']; noQuestions?: boolean; qa?: 'open' | 'solved' } = {}) {
   let q = 'status=eq.published&order=published_at.desc,id.desc&limit=' + (opts.limit || PAGE + 1);
   if (opts.kind) q += '&kind=eq.' + opts.kind;
+  else if (opts.noQuestions) q += '&kind=neq.question';   // savollar lentada emas — alohida "Savol-javob" sahifasida
+  if (opts.qa === 'open') q += '&comment_count=eq.0';
+  if (opts.qa === 'solved') q += '&accepted_comment_id=not.is.null';
   if (opts.before) q += '&published_at=lt.' + enc(opts.before);
   if (opts.category) q += '&category_id=eq.' + enc(opts.category);
   return list(q);
+}
+
+/** Javobsiz savollar soni (lentadagi Savol-javob kartasi uchun; 50 dan ko'pini sanamaydi) */
+export async function openQuestions(): Promise<{ open: number; latest: string }> {
+  const r = await dbGet<{ title: string }[]>(`/rest/v1/cm_posts?select=title&status=eq.published&kind=eq.question&comment_count=eq.0&order=published_at.desc&limit=50`);
+  return { open: (r || []).length, latest: r?.[0]?.title || '' };
 }
 
 export async function followingIds(userId: number): Promise<number[]> {
@@ -112,7 +121,7 @@ export async function followingIds(userId: number): Promise<number[]> {
 export async function followingPosts(userId: number, before?: string) {
   const ids = await followingIds(userId);
   if (!ids.length) return [];
-  let q = `status=eq.published&user_id=in.(${ids.join(',')})&order=published_at.desc,id.desc&limit=${PAGE + 1}`;
+  let q = `status=eq.published&kind=neq.question&user_id=in.(${ids.join(',')})&order=published_at.desc,id.desc&limit=${PAGE + 1}`;
   if (before) q += '&published_at=lt.' + enc(before);
   return list(q);
 }
@@ -124,7 +133,7 @@ export async function followingPosts(userId: number, before?: string) {
 export async function forYouPosts(me: SessionUser | null) {
   const since = new Date(Date.now() - 30 * 86400_000).toISOString();
   const [posts, follow, mine, ints] = await Promise.all([
-    list(`status=eq.published&published_at=gte.${enc(since)}&order=published_at.desc&limit=200`),
+    list(`status=eq.published&kind=neq.question&published_at=gte.${enc(since)}&order=published_at.desc&limit=200`),
     me ? followingIds(me.id) : Promise.resolve([] as number[]),
     me ? dbGet<{ category_id: string | null }[]>(`/rest/v1/cm_posts?select=category_id&user_id=eq.${me.id}&limit=100`) : Promise.resolve(null),
     me ? dbGet<{ interests: string[] }[]>(`/rest/v1/cm_users?select=interests&id=eq.${me.id}&limit=1`) : Promise.resolve(null),
