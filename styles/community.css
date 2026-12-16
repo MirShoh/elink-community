@@ -1259,12 +1259,60 @@ html.dark .rbtn.lib-pub { color: #6ee7b7; }
 .intro-logo { position: relative; width: 96px; height: 96px; border-radius: 28px; font-size: 48px; transform: rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) { .ia-card, .ia-av, .ia-tile, .intro-body { animation: none; } }
 .intro-ints { justify-content: flex-start; padding-top: 10px; }
-.ii-hi { font-weight: 700; color: var(--acc) !important; }
-.intro-ints h1 { margin-top: 6px; }
-.ii-g { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
-.ii-c { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink2); cursor: pointer; transition: all .15s; }
-.ii-c i { color: var(--acc); }
-.ii-c.on { background: var(--acc); border-color: var(--acc); color: #fff; }
-.ii-c.on i { color: #fff; }
 .intro-btn:disabled { opacity: .7; }
 .ia-tile small { font-weight: 700; color: var(--ink2); } .ia-tile small span { font-weight: 500; color: var(--mute); }
+/* Intro 4-qadam: statistik kartalar (to'lqin chiziqlari bilan) */
+.ia3 { display: block; }
+.ia-stat { position: absolute; width: 150px; padding: 14px 14px 12px; border-radius: 18px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line);
+  box-shadow: 0 20px 40px -26px rgba(60, 40, 160, .55); backdrop-filter: blur(8px); text-align: left; animation: iaFloat 5s ease-in-out infinite; }
+.ia-stat-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ia-stat-h b { font-size: 28px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ia-wave { width: 58px; height: 24px; }
+.ia-stat small { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.ia-stat small i { font-size: 10px; color: var(--mute); }
+.ia-stat.st0 { left: 0; top: 18px; }
+.ia-stat.st1 { left: calc(50% + 10px); top: 0; animation-delay: -1.2s; }
+.ia-stat.st2 { left: 12%; top: 132px; animation-delay: -2.4s; }
+.ia-stat.st3 { left: calc(50% + 28px); top: 120px; animation-delay: -3.6s; }
+@media (max-width: 360px) { .ia-stat { width: 136px; } }
+/* Intro 5-qadam: post namunasi */
+.ia4 { display: grid; place-items: center; }
+.ia-post { position: relative; width: 86%; padding: 16px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 26px 50px -28px rgba(60, 40, 160, .6); text-align: left; transform: rotate(-2deg); }
+.ia-post-h { display: flex; align-items: center; gap: 10px; }
+.ia-pav { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(135deg, #f97316, #ec4899); }
+.ia-post-h b { display: block; font-size: 14px; color: var(--ink); }
+.ia-post-h small { font-size: 11.5px; color: var(--mute); }
+.ia-post p { margin: 10px 0 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink2); max-width: none; }
+.ia-post-f { display: flex; align-items: center; gap: 16px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink2); }
+.ia-post-f .fa-heart { color: #f43f5e; }
+.ia-sv { margin-left: auto; color: var(--acc); }
+.ia-pill { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; box-shadow: 0 14px 28px -16px rgba(60, 40, 160, .6); animation: iaFloat 4.5s ease-in-out infinite; }
+.ia-pill.p1 { top: 4px; right: 2%; background: #fff; color: #047857; }
+.ia-pill.p2 { bottom: 34px; left: 0; background: linear-gradient(135deg, #7c5cff, #5b3df5); color: #fff; animation-delay: -2s; }
+html.dark .ia-pill.p1 { background: var(--card); color: #6ee7b7; }
+.ia-avs { position: absolute; bottom: 0; right: 6%; display: flex; }
+.ia-avs > * { width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--card); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; }
+.ia-avs span:nth-child(1) { background: #10b981; } .ia-avs span:nth-child(2) { background: #06b6d4; } .ia-avs span:nth-child(3) { background: #eab308; } .ia-avs span:nth-child(4) { background: #a855f7; }
+.ia-avs b { background: var(--acc); }
+/* Qiziqishlar oynasi: sarlavha tepada, bo'limlar 2 ustunli ro'yxat (o'zi aylanadi), tugma pastda */
+.ii-in { height: 100dvh; min-height: 0; }
+@media (min-width: 560px) { .ii-in { height: min(760px, 94dvh); } }
+.ii-head { text-align: center; padding: 6px 0 14px; }
+.ii-head h1 { margin: 4px 0 8px; font-size: clamp(24px, 7vw, 30px); line-height: 1.15; color: var(--ink); }
+.ii-head p { margin: 0 auto; max-width: 340px; font-size: 14px; line-height: 1.45; color: var(--mute); }
+.ii-head .ii-hi { font-weight: 700; color: var(--acc); }
+.ii-g { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 2px 2px 8px; margin: 0 -2px;
+  mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent); }
+.ii-c { position: relative; display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 8px 30px 8px 8px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card);
+  font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s; }
+.ii-ic { flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--card)); }
+.ii-t { font-size: 12.5px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ii-ck { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); font-size: 15px; color: color-mix(in srgb, var(--mute) 55%, transparent); }
+.ii-c.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 7%, var(--card)); }
+.ii-c.on .ii-ic { background: var(--acc); color: #fff; }
+.ii-c.on .ii-ck { color: var(--acc); }
+.ii-n { margin-left: 8px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: rgba(255, 255, 255, .25); display: inline-grid; place-items: center; font-size: 13px; }
+.ia-pill.p1 { top: auto; bottom: 26px; right: 0; }
+.ia-pill.p2 { bottom: auto; top: 6px; left: 4%; }
+.ia-avs { right: auto; left: 10%; bottom: -4px; }
+.ia-post { width: 84%; }

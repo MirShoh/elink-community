@@ -29,24 +29,29 @@ export default function InterestsIntro({ lang, cats, name }: { lang: Lang; cats:
   }
   return (
     <div className="intro" role="dialog" aria-modal="true" aria-labelledby="ii-h">
-      <div className="intro-in">
+      <div className="intro-in ii-in">
         <div className="intro-top"><span className="intro-mark">e</span><button type="button" className="intro-skip" onClick={close}>{ct(lang, 'intLater')}</button></div>
-        <div className="intro-body intro-ints">
+        <div className="ii-head">
           <p className="ii-hi">{ct(lang, 'intHi').replace('{name}', name)}</p>
           <h1 id="ii-h">{ct(lang, 'intAsk')}</h1>
           <p>{ct(lang, 'intSub')}</p>
-          <div className="ii-g">
-            {cats.map(c => (
-              <button key={c.id} type="button" className={'ii-c' + (sel.includes(c.id) ? ' on' : '')} aria-pressed={sel.includes(c.id)} onClick={() => flip(c.id)}>
-                <i className={'fa-solid ' + (sel.includes(c.id) ? 'fa-check' : c.icon)} aria-hidden="true" />{c.title}
+        </div>
+        <div className="ii-g">
+          {cats.map(c => {
+            const on = sel.includes(c.id);
+            return (
+              <button key={c.id} type="button" className={'ii-c' + (on ? ' on' : '')} aria-pressed={on} onClick={() => flip(c.id)}>
+                <span className="ii-ic"><i className={'fa-solid ' + c.icon} aria-hidden="true" /></span>
+                <span className="ii-t">{c.title}</span>
+                <i className={'ii-ck ' + (on ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle')} aria-hidden="true" />
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
         <div className="intro-foot">
           {err ? <div className="qp-err">{err}</div> : null}
           <button type="button" className="intro-btn" onClick={save} disabled={busy}>
-            {busy ? <i className="fa-solid fa-spinner fa-spin" /> : null}{sel.length ? `${ct(lang, 'intGo')} · ${sel.length}` : ct(lang, 'intGo')}
+            {busy ? <i className="fa-solid fa-spinner fa-spin" /> : null}{ct(lang, 'intGo')}{sel.length ? <span className="ii-n">{sel.length}</span> : null}
           </button>
         </div>
       </div>
