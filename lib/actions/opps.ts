@@ -2,6 +2,7 @@
 // Imkoniyatlar (grant, tanlov, ish, freelance): a'zo e'lon qo'shadi → moderator tasdiqlaydi; moderatorniki darhol chiqadi.
 import { currentUser, hit, type SessionUser } from '@/lib/server/auth';
 import { dbRequest } from '@/lib/server/db';
+import { staffNotify } from '@/lib/server/tg-notify';
 import { cleanNote, okId, tashkentDay, daysLeft } from '@/lib/community/pure';
 import type { CmKey } from '@/lib/community/texts';
 
@@ -31,6 +32,7 @@ export async function cmAddOpp(input: OppInput): Promise<R> {
   const r = await dbRequest('/rest/v1/cm_opps', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({
     user_id: me.id, kind, title, url, org: line(input.org, 80), body, place: line(input.place, 60), deadline: deadline || null,
     status: mod ? 'published' : 'pending', published_at: mod ? now : null }) });
+  if (r.status < 300 && !mod) void staffNotify('opp_pending', { actor: me.display_name, actorUser: me.username, title, text: url });
   return r.status < 300 ? { ok: true, published: mod } : { ok: false, error: 'eServer' };
 }
 

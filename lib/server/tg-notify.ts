@@ -46,3 +46,41 @@ export async function tgNotify(userId: number, kind: TgKind, o: { actor?: string
     await tgSend(chat, lines.join('\n'));
   } catch { /* jim */ }
 }
+
+// ── Admin/moderatorlar uchun muhim voqealar (yangi a'zo, moderatsiya navbati) ──
+// Telegram ulangan, faol, sozlamada o'chirmagan admin|moderator'larga community boti orqali. Xato bo'lsa jim.
+export type StaffKind = 'new_user' | 'post_pending' | 'report' | 'owner_claim' | 'fix_request' | 'opp_pending';
+const S: Record<StaffKind, [string, string, string]> = {
+  new_user: ['🎉 Yangi a\'zo: <b>{a}</b>', '🎉 Новый участник: <b>{a}</b>', '🎉 New member: <b>{a}</b>'],
+  post_pending: ['🕐 Moderatsiyaga yangi post (<b>{a}</b>):', '🕐 Новый пост на модерации (<b>{a}</b>):', '🕐 New post awaiting moderation (<b>{a}</b>):'],
+  report: ['🚩 Yangi shikoyat (<b>{a}</b>):', '🚩 Новая жалоба (<b>{a}</b>):', '🚩 New report (<b>{a}</b>):'],
+  owner_claim: ['🏷️ Egalik so\'rovi (<b>{a}</b>): {r}', '🏷️ Запрос на владение (<b>{a}</b>): {r}', '🏷️ Ownership request (<b>{a}</b>): {r}'],
+  fix_request: ['🛠️ "Ma\'lumot noto\'g\'ri" (<b>{a}</b>): {r}', '🛠️ «Неверные данные» (<b>{a}</b>): {r}', '🛠️ "Wrong info" (<b>{a}</b>): {r}'],
+  opp_pending: ['📢 Moderatsiyaga yangi e\'lon (<b>{a}</b>):', '📢 Новое объявление на модерации (<b>{a}</b>):', '📢 New listing awaiting moderation (<b>{a}</b>):'],
+};
+const TAB: Record<StaffKind, string> = {
+  new_user: '', post_pending: '/moderatsiya/', report: '/moderatsiya/?tab=shikoyatlar', owner_claim: '/moderatsiya/?tab=egalik',
+  fix_request: '/moderatsiya/?tab=tuzatish', opp_pending: '/moderatsiya/?tab=elonlar',
+};
+
+export async function staffNotify(kind: StaffKind, o: { actor?: string; actorUser?: string; title?: string; text?: string; resKey?: string }) {
+  const site = siteInfo().catch(() => null);
+  try {
+    const rows = await dbGet<{ subject: string; user: { lang: Lang; username: string } }[]>(
+      '/rest/v1/cm_identities?select=subject,user:cm_users!inner(lang,username)&provider=eq.telegram' +
+      '&user.role=in.(admin,moderator)&user.status=eq.active&user.tg_notify=is.true&limit=20');
+    const host = (await site)?.host;
+    if (!rows || !rows.length || !host) return;
+    await Promise.all(rows.map(row => {
+      if (!/^\d{1,20}$/.test(row.subject) || (o.actorUser && row.user.username === o.actorUser)) return null;   // o'zi qilgan ish haqida yozmaydi
+      const li = ['uz', 'ru', 'en'].indexOf(row.user.lang); const i = li < 0 ? 0 : li;
+      const base = `https://${host}${PREFIX[['uz', 'ru', 'en'][i] as Lang]}`;
+      const link = kind === 'new_user' && o.actorUser ? `${base}/u/${o.actorUser}/` : base + TAB[kind];
+      const lines = [S[kind][i].replace('{a}', esc(cut(o.actor || '', 60))).replace('{r}', esc(cut(o.resKey || '', 80)))];
+      if (o.title) lines.push(`«${esc(cut(o.title, 120))}»`);
+      if (o.text) lines.push(`\n<i>${esc(cut(o.text, 300))}</i>`);
+      lines.push(`\n<a href="${link}">${OPEN[i]} →</a>`);
+      return tgSend(row.subject, lines.join('\n')).catch(() => null);
+    }));
+  } catch { /* jim */ }
+}

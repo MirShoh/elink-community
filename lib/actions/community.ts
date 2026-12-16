@@ -5,7 +5,7 @@ import { currentUser, hit } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
 import { catalogCategories, catalogHit, isMod, type CatalogHit } from '@/lib/server/community';
 import { checkOne } from '@/lib/server/site-check';
-import { tgNotify } from '@/lib/server/tg-notify';
+import { staffNotify, tgNotify } from '@/lib/server/tg-notify';
 import { cleanUrl, resourceKey } from '@/lib/community/url';
 import { cleanText, parseTags } from '@/lib/community/pure';
 import { isLang, norm, type Lang } from '@/lib/i18n/core';
@@ -121,6 +121,7 @@ export async function cmCreatePost(input: NewPost): Promise<PostResult> {
   if (r.status === 409 || /23505/.test(r.body)) return { ok: false, error: 'eDup' };
   if (r.status >= 300) { console.warn('[cm] post', r.status, r.body.slice(0, 200)); return { ok: false, error: 'eServer' }; }
   const id = (JSON.parse(r.body) as { id: number }[])[0]?.id;
+  if (status === 'pending') void staffNotify('post_pending', { actor: me.display_name, actorUser: me.username, title, text: url });
   return { ok: true, id, status, key };
 }
 
@@ -344,6 +345,7 @@ export async function cmCreateTextPost(input: TextPost): Promise<PostResult> {
     user_id: me.id, kind, url_key: key, url, title, body, category_id: category || null, tags: parseTags(input.tags), meta,
     status, published_at: status === 'published' ? new Date().toISOString() : null }) });
   if (r.status >= 300) { console.warn('[cm] text post', r.status, r.body.slice(0, 200)); return { ok: false, error: 'eServer' }; }
+  if (status === 'pending') void staffNotify('post_pending', { actor: me.display_name, actorUser: me.username, title, text: url || '' });
   return { ok: true, id: (JSON.parse(r.body) as { id: number }[])[0]?.id, status, key: key || '' };
 }
 

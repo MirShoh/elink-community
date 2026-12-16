@@ -1,7 +1,7 @@
 'use server';
 // Elink Community moderatsiyasi. Faqat role = moderator | admin. Har amal cm_moderation_log'ga yoziladi.
 // Shikoyat yuborish (cmReport) — har qanday kirgan foydalanuvchi uchun.
-import { tgNotify } from '@/lib/server/tg-notify';
+import { staffNotify, tgNotify } from '@/lib/server/tg-notify';
 import { currentUser, hit, type SessionUser } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
 import { catalogHit } from '@/lib/server/community';
@@ -126,5 +126,6 @@ export async function cmReport(target: { post?: number; comment?: number; user?:
   if (dup && dup.length) return { ok: true };            // bir xil shikoyat ikki marta yozilmaydi
   const r = await dbRequest('/rest/v1/cm_reports', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ reporter_id: me.id, [col]: tid, reason }) });
   if (r.status >= 300) { console.warn('[cm] report', r.status, r.body.slice(0, 200)); return { ok: false, error: 'eServer' }; }
+  void staffNotify('report', { actor: me.display_name, actorUser: me.username, title: { post: 'post', comment: 'izoh', user: 'profil' }[k] + ' #' + tid, text: reason });
   return { ok: true };
 }

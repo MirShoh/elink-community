@@ -5,7 +5,7 @@ import { currentUser, hit, type SessionUser } from '@/lib/server/auth';
 import { dbGet, dbRequest } from '@/lib/server/db';
 import { catalogCategories, catalogHit, refOf } from '@/lib/server/community';
 import { pageHtml } from '@/lib/server/site-check';
-import { tgNotify } from '@/lib/server/tg-notify';
+import { staffNotify, tgNotify } from '@/lib/server/tg-notify';
 import { cleanNote, okId } from '@/lib/community/pure';
 import type { CmKey } from '@/lib/community/texts';
 
@@ -36,6 +36,7 @@ export async function cmClaimStart(key: string): Promise<ClaimView> {
   if (ex && ex[0]) {
     if (ex[0].status === 'rejected' || ex[0].status === 'revoked') {
       await dbRequest(`/rest/v1/cm_resource_owners?url_key=eq.${enc(res.key)}&user_id=eq.${me.id}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ status: 'pending', method: null, note: '', created_at: new Date().toISOString(), verified_at: null, handled_by: null }) });
+      void staffNotify('owner_claim', { actor: me.display_name, actorUser: me.username, resKey: res.key });
       return { ok: true, status: 'pending', code: ex[0].code, metaOk: metaOk(res.key), domain: res.key };
     }
     return { ok: true, status: ex[0].status, code: ex[0].code, metaOk: metaOk(res.key), domain: res.key };
@@ -46,6 +47,7 @@ export async function cmClaimStart(key: string): Promise<ClaimView> {
   const code = crypto.randomBytes(12).toString('hex');
   const r = await dbRequest('/rest/v1/cm_resource_owners', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ url_key: res.key, user_id: me.id, code }) });
   if (r.status >= 300) return { ok: false, error: 'eServer' };
+  void staffNotify('owner_claim', { actor: me.display_name, actorUser: me.username, resKey: res.key });
   return { ok: true, status: 'pending', code, metaOk: metaOk(res.key), domain: res.key };
 }
 
@@ -106,6 +108,7 @@ export async function cmFixRequest(key: string, kind: string, noteRaw: string): 
   if (!res) return { ok: false, error: 'eServer' };
   const own = await dbGet<unknown[]>(`/rest/v1/cm_resource_owners?select=id&url_key=eq.${enc(res.key)}&user_id=eq.${me.id}&status=eq.verified&limit=1`);
   const r = await dbRequest('/rest/v1/cm_fix_requests', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ url_key: res.key, user_id: me.id, kind, note, from_owner: !!(own && own.length) }) });
+  if (r.status < 300) void staffNotify('fix_request', { actor: me.display_name, actorUser: me.username, resKey: res.key, text: note });
   return r.status < 300 ? { ok: true } : { ok: false, error: 'eServer' };
 }
 

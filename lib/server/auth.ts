@@ -4,7 +4,7 @@
 //   TG_LOGIN_BOT_NAME + TG_LOGIN_BOT_TOKEN, GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET.
 import 'server-only';
 import { cookies } from 'next/headers';
-import { rpc } from './db';
+import { dbGet, rpc } from './db';
 import { isToken, newToken, sha256hex } from '@/lib/auth/core';
 
 export const SESSION_DAYS = 30;
@@ -59,6 +59,7 @@ export async function loginWith(info: LoginInfo, meta: { ua: string; ip: string 
   });
   if (!r) return { ok: false, error: 'db' };
   if (r.error) return { ok: false, error: r.error };
+  if (!cur && r.user_id) void announceIfNew(r.user_id);
   await dropSession();   // eski sessiya (bo'lsa) o'chadi, yangisi o'rnatiladi
   void rpc('cm_cleanup');   // muddati o'tgan sessiya/kodlar tozalanadi (javobni kutmaydi; funksiya yo'q bo'lsa jim o'tadi)
   jar.set(cfg.cookie, token, {
@@ -81,4 +82,15 @@ export async function dropSession() {
 export async function hit(key: string, windowSecs: number, max: number): Promise<boolean> {
   const r = await rpc<boolean>('cm_hit', { p_key: key, p_window_secs: windowSecs, p_max: max });
   return r !== false;   // baza javob bermasa — bloklamaymiz (login baribir bazasiz ishlamaydi)
+}
+
+/** Akkaunt shu daqiqada yaratilgan bo'lsa — admin/moderatorlarga "yangi a'zo" xabari */
+async function announceIfNew(userId: number) {
+  try {
+    const u = await dbGet<{ username: string; display_name: string; created_at: string }[]>(`/rest/v1/cm_users?select=username,display_name,created_at&id=eq.${userId}&limit=1`);
+    const x = u && u[0];
+    if (!x || Date.now() - Date.parse(x.created_at) > 120_000) return;
+    const { staffNotify } = await import('./tg-notify');
+    await staffNotify('new_user', { actor: x.display_name, actorUser: x.username, text: '@' + x.username });
+  } catch { /* jim */ }
 }
