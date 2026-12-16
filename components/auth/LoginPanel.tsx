@@ -11,7 +11,12 @@ export type Me = { user: User | null; providers: { telegram: boolean; google: bo
 /** Qaytish manzili: faqat shu saytdagi yo'l yoki https://*.elink.uz (server ham qayta tekshiradi) */
 export function safeBack(raw: string | null): string {
   const v = (raw || '').trim();
-  if (v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\')) return v;
+  // Boshqaruv belgilari (tab, yangi qator) bo'lmasin: brauzer ularni olib tashlaydi va "/\t/x.com" → "//x.com" (begona sayt) bo'lib qoladi
+  if (/[\u0000-\u001f\u007f\\]/.test(v)) return '/';
+  if (v.startsWith('/') && !v.startsWith('//')) {
+    try { const u = new URL(v, 'https://x.invalid'); if (u.origin === 'https://x.invalid') return u.pathname + u.search + u.hash; } catch { /* noto'g'ri */ }
+    return '/';
+  }
   try { const u = new URL(v); if (u.protocol === 'https:' && !u.username && (u.hostname === 'elink.uz' || u.hostname.endsWith('.elink.uz'))) return u.toString(); } catch { /* noto'g'ri */ }
   return '/';
 }

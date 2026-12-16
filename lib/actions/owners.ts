@@ -65,6 +65,10 @@ export async function cmClaimCheckMeta(key: string): Promise<ClaimView> {
   for (const u of [`https://${k}/`, `https://www.${k}/`]) {
     const p = await pageHtml(u);
     if (!p) continue;
+    // Yo'naltirishdan keyin ham sahifa shu domenning o'zida bo'lishi shart (begona saytdagi teg egalikni isbotlamaydi)
+    let fh = '';
+    try { fh = new URL(p.final).hostname.toLowerCase(); } catch { /* */ }
+    if (fh !== k.toLowerCase() && fh !== 'www.' + k.toLowerCase()) continue;
     // <meta name="elink-verify" content="KOD"> (atributlar istalgan tartibda)
     for (const m of p.html.match(/<meta\b[^>]*>/gi) || []) {
       if (/name\s*=\s*["']elink-verify["']/i.test(m) && new RegExp(`content\\s*=\\s*["']\\s*${cl.code}\\s*["']`, 'i').test(m)) { found = true; break; }

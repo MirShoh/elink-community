@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   reactStrictMode: true,
+  // app/global-not-found.tsx: community sahifalaridan tashqaridagi manzillar (/api/... va h.k.) uchun o'z dizaynimizdagi 404
+  experimental: { globalNotFound: true },
   async headers() {
     return [
       { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }] },

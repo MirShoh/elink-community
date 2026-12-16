@@ -1875,5 +1875,28 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .side a.side-sep::before { content: ''; position: absolute; left: 12px; right: 12px; top: -8px; border-top: 1px solid var(--line); }
 .side a.side-cta { justify-content: center; color: #fff; background: linear-gradient(135deg, #7c5cff, #5b3df5); box-shadow: 0 10px 22px -12px rgba(91, 61, 245, .7); font-weight: 800; }
 .side a.side-cta .side-ic { color: #fff; background: none; }
-.side a.side-cta:hover { filter: brightness(1.06); color: #fff; }
+.side a.side-cta:hover, .side a.side-cta:hover:not([aria-current]) { background: linear-gradient(135deg, #7c5cff, #5b3df5); filter: brightness(1.08); color: #fff; }
 .side a.side-cta.side-sep::before { left: 0; right: 0; }
+
+/* ── Butun sayt 404 (app/global-not-found.tsx): o'rtada karta, tepada logo ── */
+.gnf { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px 16px; }
+.gnf-logo { font-size: 18px; }
+.gnf-card { width: min(420px, 100%); background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 48px -28px rgba(60, 40, 160, .45); }
+.gnf-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* ── Banner bezagi (2026-12-16): ikonka banner balandligiga moslashadi, vertikal o'rtada; pastki chetga va havola qatoriga chiqmaydi ── */
+.xhero-art { top: 0; bottom: 0; right: 14px; width: 200px; height: auto; }
+.xhero-badge { left: 50%; top: 50%; width: 92px; height: 92px; border-radius: 28px; font-size: 38px; }
+.xo1 { width: 58px; height: 58px; right: 6px; top: 12px; }
+.xo2 { width: 28px; height: 28px; left: 26px; top: auto; bottom: 16px; }
+/* Ulashish: havola qatori butun enda — bezak faqat qator ustidagi joyda */
+.share-hero .xhero-art { bottom: 90px; width: 170px; }
+.share-hero .xhero-badge { width: 76px; height: 76px; border-radius: 24px; font-size: 32px; }
+.share-hero .xo1 { width: 46px; height: 46px; top: 4px; }
+.share-hero .xo2 { display: none; }
+/* Telefon: ikonka tepada, sarlavha yonida; tavsif butun enga yoyiladi (banner cho'zilib ketmaydi) */
+@media (max-width: 860px) {
+  .xhero-art, .share-hero .xhero-art { top: 6px; bottom: auto; right: 0; width: 160px; height: 120px; transform: scale(.72); transform-origin: top right; }
+  .xhero h1 { min-height: 64px; }
+  .xhero .xhero-lead { max-width: none; }
+}

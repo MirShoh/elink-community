@@ -76,7 +76,11 @@ export const emailCodeHash = (email: string, code: string, pepper: string) => sh
 export function safeReturn(raw: unknown, allowedHosts: string[], fallback = '/'): string {
   const s = typeof raw === 'string' ? raw.trim() : '';
   if (!s || s.length > 500) return fallback;
-  if (s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\')) return s;
+  // Boshqaruv belgilari va "\" — brauzer ularni tashlab/almashtirib "/\t/x.com" ni "//x.com" (begona sayt) qiladi
+  if (/[\u0000-\u001f\u007f\\]/.test(s)) return fallback;
+  if (s.startsWith('/') && !s.startsWith('//')) {
+    try { const u = new URL(s, 'https://x.invalid'); return u.origin === 'https://x.invalid' ? u.pathname + u.search + u.hash : fallback; } catch { return fallback; }
+  }
   try {
     const u = new URL(s);
     if (u.protocol !== 'https:' || u.username || u.password) return fallback;
