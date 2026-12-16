@@ -1,0 +1,139 @@
+'use client';
+// Birinchi tashrifdagi intro (mobil ilovalardagi kabi): til tanlash → 3 ta slayd → kirish.
+// Faqat mehmonlarga, bir marta (localStorage 'cm_intro'). Brauzerda chiziladi — sahifa HTML'iga (va qidiruv tizimlariga) ta'sir qilmaydi.
+import { useEffect, useRef, useState } from 'react';
+import { PREFIX, type Lang } from '@/lib/i18n/core';
+
+const T = {
+  uz: { pick: 'Tilni tanlang', pickSub: "Keyin ham o'zgartirish mumkin", next: 'Davom etish', skip: "O'tkazib yuborish", back: 'Orqaga',
+    s: [["Foydali saytlar bir joyda", "{n} dan ortiq tekshirilgan sayt va vosita — AI, dizayn, ta'lim, biznes va boshqalar."],
+        ["Tajriba ulashing", "Sinab ko'rgan saytlaringiz haqida yozing, savol bering va boshqalarning tavsiyalarini o'qing."],
+        ["Imkoniyatni qo'ldan boy bermang", "Har kuni yangi saytlar, grant va ishlar. Yoqqanini kutubxonangizga saqlang."]],
+    end: "Xush kelibsiz!", endSub: "Kirsangiz — post yozish, saqlash va tavsiya qilish ochiladi. Google yoki Telegram bilan bir necha soniya.",
+    login: 'Kirish', guest: "Mehmon sifatida ko'rish",
+    c1: ['AI vositalar', 'Dizayn va kreativ', 'Bepul kurslar'], c1s: 'Kategoriya', c3: ['ta sayt', 'Grant va ishlar', 'Kutubxona'], c3s: ['har kuni', 'har kuni yangi', 'papkalarda saqlang'] },
+  ru: { pick: 'Выберите язык', pickSub: 'Можно изменить позже', next: 'Далее', skip: 'Пропустить', back: 'Назад',
+    s: [['Полезные сайты в одном месте', 'Более {n} проверенных сайтов и инструментов — AI, дизайн, обучение, бизнес и другое.'],
+        ['Делитесь опытом', 'Пишите о сайтах, которые попробовали, задавайте вопросы и читайте рекомендации других.'],
+        ['Не упустите возможности', 'Каждый день новые сайты, гранты и вакансии. Сохраняйте понравившееся в библиотеку.']],
+    end: 'Добро пожаловать!', endSub: 'После входа можно писать посты, сохранять и рекомендовать. Через Google или Telegram за пару секунд.',
+    login: 'Войти', guest: 'Смотреть как гость',
+    c1: ['AI-инструменты', 'Дизайн и креатив', 'Бесплатные курсы'], c1s: 'Категория', c3: ['сайта', 'Гранты и работа', 'Библиотека'], c3s: ['каждый день', 'новое каждый день', 'храните по папкам'] },
+  en: { pick: 'Choose your language', pickSub: 'You can change it later', next: 'Continue', skip: 'Skip', back: 'Back',
+    s: [['Useful sites in one place', 'Over {n} checked sites and tools — AI, design, learning, business and more.'],
+        ['Share your experience', "Write about sites you've tried, ask questions and read what others recommend."],
+        ["Don't miss opportunities", 'New sites, grants and jobs every day. Save the ones you like to your library.']],
+    end: 'Welcome!', endSub: 'Sign in to post, save and recommend. With Google or Telegram in a few seconds.',
+    login: 'Sign in', guest: 'Browse as a guest',
+    c1: ['AI tools', 'Design & creative', 'Free courses'], c1s: 'Category', c3: ['sites', 'Grants & jobs', 'Library'], c3s: ['every day', 'new every day', 'save in folders'] },
+} as const;
+const LANGS: { id: Lang; name: string; code: string }[] = [{ id: 'uz', name: "O'zbekcha", code: 'UZ' }, { id: 'ru', name: 'Русский', code: 'RU' }, { id: 'en', name: 'English', code: 'EN' }];
+const KEY = 'cm_intro';
+
+function Art({ n, t }: { n: number; t: (typeof T)[Lang] }) {
+  if (n === 1) return (
+    <div className="ia ia1" aria-hidden="true">
+      {[['fa-robot', '#7c5cff'], ['fa-palette', '#f97316'], ['fa-graduation-cap', '#10b981']].map(([ic, c], i) => (
+        <div key={i} className={'ia-card ia-c' + i}>
+          <span className="ia-ic" style={{ background: c }}><i className={'fa-solid ' + ic} /></span>
+          <div><b>{t.c1[i]}</b><small><i style={{ background: c }} />{t.c1s}<i style={{ background: '#22c55e' }} />eLink</small></div>
+          <span className="ia-dots">⋮</span>
+        </div>
+      ))}
+    </div>
+  );
+  if (n === 2) return (
+    <div className="ia ia2" aria-hidden="true">
+      <span className="ia-ring r1" /><span className="ia-ring r2" />
+      <span className="ia-logo">e</span>
+      {['A', 'D', 'M', 'S', 'N', 'J'].map((x, i) => <span key={i} className={'ia-av av' + i}>{x}</span>)}
+      {[0, 1, 2, 3].map(i => <span key={i} className={'ia-dot d' + i} />)}
+    </div>
+  );
+  return (
+    <div className="ia ia3" aria-hidden="true">
+      {[['3', 'fa-wave-square', '#7c5cff'], ['🎁', 'fa-briefcase', '#f97316'], ['🔖', 'fa-folder-open', '#06b6d4']].map(([big, ic, c], i) => (
+        <div key={i} className={'ia-tile t' + i}>
+          <b>{big}</b><i className={'fa-solid ' + ic} style={{ color: c }} />
+          <small>{t.c3[i]} <span>{t.c3s[i]}</span></small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function Intro({ lang, size }: { lang: Lang; size: number }) {
+  const [show, setShow] = useState(false);
+  const [step, setStep] = useState(0);   // 0 til, 1-3 slaydlar, 4 kirish
+  const [sel, setSel] = useState<Lang>(lang);
+  const x0 = useRef<number | null>(null);
+  useEffect(() => {
+    try {
+      const p = location.pathname;
+      if (!localStorage.getItem(KEY) && !/\/(kirish|toplam)\//.test(p)) setShow(true);
+    } catch { /* localStorage yo'q — intro ko'rsatilmaydi */ }
+  }, []);
+  useEffect(() => {
+    if (!show) return;
+    const o = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+    return () => { document.documentElement.style.overflow = o; };
+  }, [show]);
+  if (!show) return null;
+  const t = T[sel];
+  const done = () => { try { localStorage.setItem(KEY, '1'); } catch { /* */ } };
+  const P = PREFIX[sel];
+  function guest() {
+    done();
+    if (sel !== lang) { const rest = location.pathname.replace(/^\/(ru|en)(?=\/|$)/, '') || '/'; location.href = P + rest + location.search; return; }
+    setShow(false);
+  }
+  function login() { done(); location.href = `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`; }
+  const go = (d: number) => setStep(s => Math.max(0, Math.min(4, s + d)));
+  return (
+    <div className="intro" role="dialog" aria-modal="true" aria-label="eLink"
+      onTouchStart={e => { x0.current = e.touches[0].clientX; }}
+      onTouchEnd={e => { if (x0.current === null || step === 0) return; const dx = e.changedTouches[0].clientX - x0.current; x0.current = null; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); }}>
+      <div className="intro-in">
+        <div className="intro-top">
+          {step > 0 ? <button type="button" className="intro-ib" onClick={() => go(-1)} aria-label={t.back}><i className="fa-solid fa-arrow-left" /></button> : <span className="intro-mark">e</span>}
+          {step > 0 && step < 4 ? <button type="button" className="intro-skip" onClick={() => setStep(4)}>{t.skip}</button> : null}
+        </div>
+
+        {step === 0 ? (
+          <div className="intro-body intro-lang" key="l">
+            <div className="intro-hello" aria-hidden="true"><span>Salom</span><span>Привет</span><span>Hello</span></div>
+            <h1>{t.pick}</h1>
+            <p>{t.pickSub}</p>
+            <div className="intro-langs" role="radiogroup">
+              {LANGS.map(l => (
+                <button key={l.id} type="button" role="radio" aria-checked={sel === l.id} className={'intro-lo' + (sel === l.id ? ' on' : '')} onClick={() => setSel(l.id)}>
+                  <span className="intro-code">{l.code}</span><b>{l.name}</b><i className={'fa-solid ' + (sel === l.id ? 'fa-circle-check' : 'fa-circle')} />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : step < 4 ? (
+          <div className="intro-body" key={'s' + step}>
+            <Art n={step} t={t} />
+            <h1>{t.s[step - 1][0]}</h1>
+            <p>{t.s[step - 1][1].replace('{n}', (Math.floor(size / 100) * 100).toLocaleString(sel === 'en' ? 'en-US' : 'ru-RU'))}</p>
+          </div>
+        ) : (
+          <div className="intro-body intro-end" key="e">
+            <div className="intro-big" aria-hidden="true"><span className="ia-ring r1" /><span className="intro-logo">e</span></div>
+            <h1>{t.end}</h1>
+            <p>{t.endSub}</p>
+          </div>
+        )}
+
+        <div className="intro-foot">
+          {step > 0 && step < 4 ? <div className="intro-dots" aria-hidden="true">{[1, 2, 3].map(i => <span key={i} className={i === step ? 'on' : ''} />)}</div> : null}
+          {step < 4 ? <button type="button" className="intro-btn" onClick={() => go(1)}>{t.next}</button> : <>
+            <button type="button" className="intro-btn" onClick={login}><i className="fa-solid fa-right-to-bracket" /> {t.login}</button>
+            <button type="button" className="intro-ghost" onClick={guest}>{t.guest}</button>
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}

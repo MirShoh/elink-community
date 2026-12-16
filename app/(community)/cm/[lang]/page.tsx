@@ -1,6 +1,8 @@
 // Lenta: Siz uchun / Obunalar / Eng yangi
 import TodayCard from '@/components/community/TodayCard';
 import { interestsOf } from '@/lib/server/owners';
+import InterestsIntro from '@/components/community/InterestsIntro';
+import { catalogCategories } from '@/lib/server/community';
 import type { Metadata } from 'next';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { currentUser } from '@/lib/server/auth';
@@ -49,7 +51,10 @@ export default async function FeedPage({ params, searchParams }: Props) {
           {tabs.map(([k, label, ico]) => <a key={k} href={k ? `${P}/?tab=${k}` : P + '/'} aria-current={k === tab ? 'page' : undefined}><i className={'fa-solid ' + ico} aria-hidden="true" />{label}</a>)}
         </nav>
         {me && tab === '' && !ints.length ? (
-          <a className="int-banner fade" href={`${P}/sozlamalar/#qiziqish`}><i className="fa-solid fa-heart" aria-hidden="true" /><span>{ct(lang, 'intBanner')}</span><b>{ct(lang, 'intPick')} <i className="fa-solid fa-arrow-right" aria-hidden="true" /></b></a>
+          <>
+            <a className="int-banner fade" href={`${P}/sozlamalar/#qiziqish`}><i className="fa-solid fa-heart" aria-hidden="true" /><span>{ct(lang, 'intBanner')}</span><b>{ct(lang, 'intPick')} <i className="fa-solid fa-arrow-right" aria-hidden="true" /></b></a>
+            <InterestsIntro lang={lang} name={me.display_name.split(' ')[0]} cats={(await catalogCategories(lang)).filter(c => c.id !== 'suggested').map(c => ({ id: c.id, title: c.title, icon: c.icon }))} />
+          </>
         ) : null}
         {posts.length ? (
           <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[hitKey(p)]} v={v} />)}</div>
