@@ -41,6 +41,7 @@ export default async function NewPostPage({ params, searchParams }: Props) {
   return (
     <>
       <main id="main" className="main">
+        <div className="narrow">
         {me ? <>{picker}{tur === 'share' ? <NewPostForm lang={lang} cats={cats} initialUrl={u} username={me.username} ideas={ideas.map(r => ({ key: r.key, name: r.name, url: r.url, logo: r.logo, catName: r.catName }))} /> : <TextPostForm lang={lang} kind={tur} cats={cats} />}</>
           : (<>
             <PageHead id="nt" title={ct(lang, 'newTitle')} icon="fa-share-nodes" colors={['#7c5cff', '#c026d3']} lead={ct(lang, 'newLead')} />
@@ -50,6 +51,7 @@ export default async function NewPostPage({ params, searchParams }: Props) {
               <a className="btn btn-ink" href={`${P}/kirish/?qaytish=${encodeURIComponent(back)}`}>{ct(lang, 'signIn')}</a>
             </div>
           </>)}
+        </div>
       </main>
       <Rail lang={lang} />
     </>

@@ -1737,3 +1737,26 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .wrap { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1700px) { .wrap { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding-inline: 36px; } }
+
+/* ── Keng ekran: cho'zilib ketmasin ── */
+@media (min-width: 1000px) {
+  /* Bannerlar: sarlavha 1-2 qatorga sig'adi, banner pastroq bo'ladi */
+  .xhero { padding: 26px 32px 24px; }
+  .xhero h1 { max-width: 24ch; font-size: 34px; }
+  .xhero-lead { max-width: min(62ch, calc(100% - 220px)); }
+  .phead-cover { height: 96px; }
+  /* Resurs ro'yxatlari: 2-3 ustun, har biri alohida kartochka */
+  .dps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 10px; }
+  .dp + .dp { border-top: 0; }
+  .dp { padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--acc) 3%, var(--bg2)); border: 1px solid var(--line); }
+  .dp:hover { background: color-mix(in srgb, var(--acc) 7%, var(--bg2)); }
+  /* Bo'sh holat va kirish taklifi: past, ixcham */
+  .empty { padding: 28px 24px; }
+  /* Ulashish, kirish, sozlamalar formalari: o'qishga qulay kenglikda, markazda */
+  .narrow, .lg { max-width: 880px; margin-inline: auto; width: 100%; }
+}
+/* Juda keng ekranda postlar lentasi 2 ustun */
+@media (min-width: 1500px) {
+  .feed:has(> .post) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .feed:has(> .post) > .post { margin: 0; }
+}
