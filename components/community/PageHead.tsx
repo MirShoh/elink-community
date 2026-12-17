@@ -1,7 +1,7 @@
 // Sahifa sarlavhasi: rangli muqova + ikonka/rasm + nom, tavsif, sonlar va tugmalar (Kashf, bo'lim, resurs, profil, ulashish)
 import type { ReactNode } from 'react';
 
-export type HeadStat = { n: number | string; label: string; id?: string };
+export type HeadStat = { n: number | string; label: string; id?: string; href?: string; on?: boolean };
 
 export default function PageHead({ id, title, sub, lead, icon, media, colors, stats, actions, chips }: {
   id: string; title: string; sub?: ReactNode; lead?: ReactNode; icon?: string; media?: ReactNode;
@@ -21,7 +21,7 @@ export default function PageHead({ id, title, sub, lead, icon, media, colors, st
         {chips ? <div className="phead-chips">{chips}</div> : null}
         {stats?.length ? (
           <div className="phead-stats">
-            {stats.map(s => <div key={s.label}><b id={s.id}>{typeof s.n === 'number' ? s.n.toLocaleString('ru-RU') : s.n}</b><span>{s.label}</span></div>)}
+            {stats.map(s => { const inner = <><b id={s.id}>{typeof s.n === 'number' ? s.n.toLocaleString('ru-RU') : s.n}</b><span>{s.label}</span></>; return s.href ? <a key={s.label} href={s.href} className={'phead-st-a' + (s.on ? ' on' : '')} aria-current={s.on ? 'page' : undefined}>{inner}</a> : <div key={s.label}>{inner}</div>; })}
           </div>
         ) : null}
       </div>

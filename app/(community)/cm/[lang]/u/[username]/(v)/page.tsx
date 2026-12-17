@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { userGate } from '@/lib/server/gates';
-import { cardViewer, followCounts, hitsFor, isFollowing, isMod, savedPosts, userByName, userPosts, hitKey } from '@/lib/server/community';
+import { cardViewer, followCounts, followList, hitsFor, isFollowing, isMod, myFollowSet, savedPosts, userByName, userPosts, hitKey } from '@/lib/server/community';
 import ReportButton from '@/components/community/ReportButton';
 import ModButtons from '@/components/community/ModButtons';
 import { ct } from '@/lib/community/texts';
@@ -33,14 +33,18 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const { u, me } = g;
   const mod = isMod(me);
   const own = me?.id === u.id;
-  const tab = own && (await searchParams).tab === 'saved' ? 'saved' : '';
+  const t0 = (await searchParams).tab;
+  const tab = own && t0 === 'saved' ? 'saved' : '';
+  const fl = t0 === 'followers' || t0 === 'following' ? t0 : null;   // obunachilar / obunalar ro'yxati (hammaga ochiq)
   const P = PREFIX[lang];
   const base = `${P}/u/${u.username}/`;
   const [mine, saved, fc, following] = await Promise.all([
     userPosts(u.id, own), tab ? savedPosts(u.id) : Promise.resolve([]), followCounts(u.id), isFollowing(me, u.id),
   ]);
   const posts = tab ? saved : mine;
-  const [hits, v, colls] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts), publicFolders(u.id)]);
+  const [hits, v, colls, people] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts), publicFolders(u.id), fl ? followList(u.id, fl) : Promise.resolve([])]);
+  const mySet = await myFollowSet(me, people.map(x => x.id));
+  const login = `${P}/login/?next=${encodeURIComponent(base + (fl ? '?tab=' + fl : ''))}`;
   const joined = new Date(u.created_at).toLocaleDateString(lang === 'uz' ? 'uz-UZ' : lang === 'ru' ? 'ru-RU' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Tashkent' });
   const pub = mine.filter(p => p.status === 'published').length;
   return (
@@ -50,7 +54,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           sub={<>@{u.username}{u.role !== 'user' ? <span className="chip chip-acc">{u.role}</span> : null}</>}
           lead={u.bio || undefined}
           chips={<span className="chip"><i className="fa-regular fa-calendar" aria-hidden="true" />{ct(lang, 'joined')} {joined}</span>}
-          stats={[{ n: pub, label: ct(lang, 'posts') }, { n: fc.followers, label: ct(lang, 'followers'), id: 'followers-n' }, { n: fc.following, label: ct(lang, 'followingN') }]}
+          stats={[{ n: pub, label: ct(lang, 'posts'), href: base, on: !fl && !tab }, { n: fc.followers, label: ct(lang, 'followers'), id: 'followers-n', href: base + '?tab=followers', on: fl === 'followers' }, { n: fc.following, label: ct(lang, 'followingN'), href: base + '?tab=following', on: fl === 'following' }]}
           actions={own
             ? <>
                 <a className="btn btn-sm" href={P + '/settings/'}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'editProfile')}</a>
@@ -67,6 +71,31 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             <ModButtons lang={lang} kind="user" id={u.id} acts={u.status === 'banned' ? ['unban'] : ['ban']} />
           </div>
         ) : null}
+        {fl ? (
+          <section aria-labelledby="fl-h">
+            <nav className="ptabs" aria-label={ct(lang, 'navProfile')}>
+              <a href={base + '?tab=followers'} aria-current={fl === 'followers' ? 'page' : undefined}><i className="fa-solid fa-users" aria-hidden="true" /> {ct(lang, 'fwersTitle')} · {fc.followers.toLocaleString('ru-RU')}</a>
+              <a href={base + '?tab=following'} aria-current={fl === 'following' ? 'page' : undefined}><i className="fa-solid fa-user-check" aria-hidden="true" /> {ct(lang, 'fwingTitle')} · {fc.following.toLocaleString('ru-RU')}</a>
+            </nav>
+            <h2 id="fl-h" className="sr-only">{ct(lang, fl === 'followers' ? 'fwersTitle' : 'fwingTitle')}</h2>
+            {people.length ? (
+              <div className="card fl-list">
+                {people.map(x => (
+                  <div key={x.id} className="fl-i">
+                    <a className="fl-u" href={`${P}/u/${x.username}/`}><Avatar name={x.display_name} src={x.avatar_url} size={44} /><span><b>{x.display_name}</b><small>@{x.username}</small></span></a>
+                    {me?.id === x.id ? <span className="chip">{ct(lang, 'youTag')}</span>
+                      : <FollowButton lang={lang} userId={x.id} following={mySet.has(x.id)} signedIn={!!me} loginHref={login} inList />}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="card empty">
+                <span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-user-group" /></span>
+                <p>{ct(lang, fl === 'followers' ? 'fwersEmpty' : 'fwingEmpty')}</p>
+              </div>
+            )}
+          </section>
+        ) : <>
         {own ? (
           <nav className="ptabs" aria-label={ct(lang, 'navProfile')}>
             <a href={base} aria-current={!tab ? 'page' : undefined}>{ct(lang, 'myPosts')}</a>
@@ -86,6 +115,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               {own && !tab ? <a className="btn btn-acc" href={P + '/new/'}>{ct(lang, 'navNew')}</a> : null}
             </div>
           )}
+        </>}
       </main>
       <Rail lang={lang} />
     </>

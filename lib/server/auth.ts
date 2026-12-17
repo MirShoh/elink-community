@@ -59,7 +59,7 @@ export async function loginWith(info: LoginInfo, meta: { ua: string; ip: string 
   });
   if (!r) return { ok: false, error: 'db' };
   if (r.error) return { ok: false, error: r.error };
-  if (!cur && r.user_id) void announceIfNew(r.user_id);
+  if (!cur && r.user_id) void announceIfNew(r.user_id, info.provider);
   if (r.user_id) { const uid = r.user_id; void import('./tg-notify').then(m => m.staffLoginAlert(uid, info.provider, meta)).catch(() => {}); }   // admin/moderator: har bir kirish haqida Telegram xabar
   await dropSession();   // eski sessiya (bo'lsa) o'chadi, yangisi o'rnatiladi
   void rpc('cm_cleanup');   // muddati o'tgan sessiya/kodlar tozalanadi (javobni kutmaydi; funksiya yo'q bo'lsa jim o'tadi)
@@ -85,13 +85,14 @@ export async function hit(key: string, windowSecs: number, max: number): Promise
   return r !== false;   // baza javob bermasa — bloklamaymiz (login baribir bazasiz ishlamaydi)
 }
 
-/** Akkaunt shu daqiqada yaratilgan bo'lsa — admin/moderatorlarga "yangi a'zo" xabari */
-async function announceIfNew(userId: number) {
+/** Akkaunt shu daqiqada yaratilgan bo'lsa — admin/moderatorlarga "yangi a'zo" xabari (qaysi usul bilan: Google / Telegram / Email) */
+const VIA: Record<LoginInfo['provider'], string> = { google: 'Google', telegram: 'Telegram', email: 'Email' };
+async function announceIfNew(userId: number, provider: LoginInfo['provider']) {
   try {
     const u = await dbGet<{ username: string; display_name: string; created_at: string }[]>(`/rest/v1/cm_users?select=username,display_name,created_at&id=eq.${userId}&limit=1`);
     const x = u && u[0];
     if (!x || Date.now() - Date.parse(x.created_at) > 120_000) return;
     const { staffNotify } = await import('./tg-notify');
-    await staffNotify('new_user', { actor: x.display_name, actorUser: x.username, text: '@' + x.username });
+    await staffNotify('new_user', { actor: x.display_name, actorUser: x.username, text: `@${x.username} · ${VIA[provider] || provider}` });
   } catch { /* jim */ }
 }

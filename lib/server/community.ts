@@ -172,6 +172,20 @@ export async function followCounts(userId: number) {
   return { followers: (a || []).length, following: (b || []).length };
 }
 
+export type FollowUser = { id: number; username: string; display_name: string; avatar_url: string | null };
+/** Profil: obunachilar (followers) yoki obunalar (following) ro'yxati — faqat faol a'zolar, eng yangi obuna birinchi */
+export async function followList(userId: number, dir: 'followers' | 'following', limit = 200): Promise<FollowUser[]> {
+  const [me, other] = dir === 'followers' ? ['followee_id', 'follower_id'] : ['follower_id', 'followee_id'];
+  const r = await dbGet<{ u: (FollowUser & { status: string }) | null }[]>(`/rest/v1/cm_follows?select=u:cm_users!cm_follows_${other}_fkey!inner(id,username,display_name,avatar_url,status)&u.status=eq.active&${me}=eq.${userId}&order=created_at.desc&limit=${limit}`);
+  return (r || []).map(x => x.u).filter((x): x is FollowUser & { status: string } => !!x).map(({ status: _s, ...x }) => x);
+}
+/** Men obuna bo'lganlar ichidan shu ro'yxatdagilar (tugmalar holati uchun) */
+export async function myFollowSet(me: SessionUser | null, ids: number[]): Promise<Set<number>> {
+  if (!me || !ids.length) return new Set();
+  const r = await dbGet<{ followee_id: number }[]>(`/rest/v1/cm_follows?select=followee_id&follower_id=eq.${me.id}&followee_id=in.(${ids.slice(0, 200).join(',')})`);
+  return new Set((r || []).map(x => x.followee_id));
+}
+
 /** A'zolar sahifasi: faol a'zolar, eng yangisi birinchi (kursor = oldingi sahifaning oxirgi created_at) */
 export async function membersPage(before?: string, limit = 48) {
   let q = `/rest/v1/cm_users?select=id,username,display_name,avatar_url,created_at&status=eq.active&order=created_at.desc,id.desc&limit=${limit + 1}`;

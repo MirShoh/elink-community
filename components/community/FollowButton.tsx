@@ -5,7 +5,7 @@ import { cmToggleFollow } from '@/lib/actions/community';
 import { ct } from '@/lib/community/texts';
 import type { Lang } from '@/lib/i18n/core';
 
-export default function FollowButton({ lang, userId, following, signedIn, loginHref }: { lang: Lang; userId: number; following: boolean; signedIn: boolean; loginHref: string }) {
+export default function FollowButton({ lang, userId, following, signedIn, loginHref, inList = false }: { lang: Lang; userId: number; following: boolean; signedIn: boolean; loginHref: string; inList?: boolean }) {
   const [on, setOn] = useState(following);
   const [busy, setBusy] = useState(false);
   const [hover, setHover] = useState(false);
@@ -19,7 +19,7 @@ export default function FollowButton({ lang, userId, following, signedIn, loginH
       const r = await cmToggleFollow(userId);
       if (r.ok) {
         setOn(!!r.on);
-        const el = document.getElementById('followers-n');
+        const el = inList ? null : document.getElementById('followers-n');   // ro'yxatda — profil egasining soni o'zgarmaydi
         if (el && typeof r.count === 'number') el.textContent = r.count.toLocaleString('ru-RU');
       } else setErr(ct(lang, r.error || 'eServer'));
     } catch { setErr(ct(lang, 'eServer')); }
