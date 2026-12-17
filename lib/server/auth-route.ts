@@ -12,9 +12,9 @@ export function returnUrl(raw: unknown): string {
   return r.startsWith('/') ? c.base + r : r;
 }
 export const go = (url: string) => NextResponse.redirect(url, { status: 303, headers: { 'Cache-Control': 'no-store' } });
-/** Xato kodi bilan kirish sahifasiga: /kirish/?xato=<kod>&qaytish=... */
+/** Xato kodi bilan kirish sahifasiga: /login/?error=<kod>&next=... */
 export function fail(code: string, back: string) {
   const c = authCfg();
-  return go(`${c.base}/kirish/?xato=${encodeURIComponent(code)}&qaytish=${encodeURIComponent(back)}`);
+  return go(`${c.base}/login/?error=${encodeURIComponent(code)}&next=${encodeURIComponent(back)}`);
 }
 export const reqMeta = (req: Request) => ({ ua: String(req.headers.get('user-agent') || '').slice(0, 300), ip: ipFromHeaders(req.headers) });

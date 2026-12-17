@@ -1,4 +1,4 @@
-// "Imkoniyatlar" (/bugun/): har kuni 3 foydali sayt, 3 AI vosita, 2 bepul o'rganish; grant va ish e'loni bo'lsagina ko'rinadi
+// "Imkoniyatlar" (/today/): har kuni 3 foydali sayt, 3 AI vosita, 2 bepul o'rganish; grant va ish e'loni bo'lsagina ko'rinadi
 import type { Metadata } from 'next';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { ct } from '@/lib/community/texts';
@@ -58,7 +58,7 @@ export default async function TodayPage({ params }: Props) {
   const lang: Lang = isLang(l) ? l : 'uz';
   const P = PREFIX[lang];
   const [d, me] = await Promise.all([daily(lang), currentUser()]);
-  const v: Viewer = { signedIn: !!me, saved: await savedKeys(me), loginHref: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/bugun/')}` };
+  const v: Viewer = { signedIn: !!me, saved: await savedKeys(me), loginHref: `${P}/login/?next=${encodeURIComponent(P + '/today/')}` };
   const list = (rs: CatalogHit[]) => <div className="dps">{rs.map(r => <Pick key={r.key} lang={lang} r={r} v={v} />)}</div>;
   // Faqat bor bo'limlar: e'lon bo'lmasa grant/ish bo'limi umuman chiqmaydi
   const secs: { id: string; icon: string; t: string; n?: number; node: React.ReactNode }[] = [
@@ -84,7 +84,7 @@ export default async function TodayPage({ params }: Props) {
           </div>
         </section>
         {secs.map(x => <Sec key={x.id} id={x.id} icon={x.icon} title={x.t} n={x.n}>{x.node}</Sec>)}
-        <a className="card dcta" href={`${P}/imkoniyatlar/${d.liveCount ? '' : '#qoshish'}`}>
+        <a className="card dcta" href={`${P}/grants/${d.liveCount ? '' : '#qoshish'}`}>
           <span className="dsec-ico" aria-hidden="true"><i className="fa-solid fa-briefcase" /></span>
           <span className="dcta-t">
             <b>{d.liveCount ? `${ct(lang, 'oppsAll')} · ${d.liveCount}` : ct(lang, 'oppsHave')}</b>

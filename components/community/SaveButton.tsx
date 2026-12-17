@@ -72,7 +72,7 @@ export default function SaveButton({ lang, k, saved, signedIn, loginHref, varian
   }
 
   const label = ct(lang, on ? 'libSaved' : 'libSave');
-  const lib = `${PREFIX[lang]}/kutubxona/`;
+  const lib = `${PREFIX[lang]}/library/`;
   return (
     <>
       <button type="button" className={(variant === 'rbtn' ? 'rbtn' : variant === 'corner' ? 'save-i save-c' : 'save-i') + (on ? ' save-on' : '')} onClick={click} aria-pressed={on} aria-label={label} title={label} disabled={busy}>

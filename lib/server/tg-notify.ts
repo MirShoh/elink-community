@@ -38,7 +38,7 @@ export async function tgNotify(userId: number, kind: TgKind, o: { actor?: string
     const host = (await site)?.host;
     if (!host) return;
     const base = `https://${host}${PREFIX[['uz', 'ru', 'en'][i] as Lang]}`;
-    const link = o.resKey ? `${base}/resurs/?k=${encodeURIComponent(o.resKey)}` : o.postId ? `${base}/p/${o.postId}/${kind === 'comment' || kind === 'reply' ? '#izohlar' : ''}` : o.actorUser ? `${base}/u/${o.actorUser}/` : base + '/';
+    const link = o.resKey ? `${base}/resource/?k=${encodeURIComponent(o.resKey)}` : o.postId ? `${base}/p/${o.postId}/${kind === 'comment' || kind === 'reply' ? '#izohlar' : ''}` : o.actorUser ? `${base}/u/${o.actorUser}/` : base + '/';
     const lines = [T[kind][i].replace('{a}', esc(cut(o.actor || '', 60))).replace('{r}', esc(cut(o.resKey || '', 80)))];
     if (o.postTitle) lines.push(`«${esc(cut(o.postTitle, 120))}»`);
     if (o.text) lines.push(`\n<i>${esc(cut(o.text, 300))}</i>`);
@@ -59,8 +59,8 @@ const S: Record<StaffKind, [string, string, string]> = {
   opp_pending: ['📢 Moderatsiyaga yangi e\'lon (<b>{a}</b>):', '📢 Новое объявление на модерации (<b>{a}</b>):', '📢 New listing awaiting moderation (<b>{a}</b>):'],
 };
 const TAB: Record<StaffKind, string> = {
-  new_user: '', post_pending: '/moderatsiya/', report: '/moderatsiya/?tab=shikoyatlar', owner_claim: '/moderatsiya/?tab=egalik',
-  fix_request: '/moderatsiya/?tab=tuzatish', opp_pending: '/moderatsiya/?tab=elonlar',
+  new_user: '', post_pending: '/moderation/', report: '/moderation/?tab=reports', owner_claim: '/moderation/?tab=claims',
+  fix_request: '/moderation/?tab=fixes', opp_pending: '/moderation/?tab=listings',
 };
 
 export async function staffNotify(kind: StaffKind, o: { actor?: string; actorUser?: string; title?: string; text?: string; resKey?: string }) {
@@ -113,7 +113,7 @@ export async function staffLoginAlert(userId: number, provider: string, meta: { 
     const t = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const [h, body, tip, setL] = LOGIN_T[i];
     const lines = [h.replace('{p}', esc(PROV[provider] || provider)), '', body.replace('{d}', esc(device(meta.ua || ''))).replace('{ip}', esc(cut(meta.ip || '?', 45))).replace('{t}', t), '', tip];
-    if (host) lines.push('', `<a href="https://${host}${PREFIX[['uz', 'ru', 'en'][i] as Lang]}/sozlamalar/">${setL} →</a>`);
+    if (host) lines.push('', `<a href="https://${host}${PREFIX[['uz', 'ru', 'en'][i] as Lang]}/settings/">${setL} →</a>`);
     await tgSend(chat, lines.join('\n'));
   } catch { /* jim */ }
 }

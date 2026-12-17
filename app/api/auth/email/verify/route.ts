@@ -12,7 +12,7 @@ const J = (b: object, status = 200) => Response.json(b, { status, headers: { 'Ca
 export async function POST(req: Request) {
   if (!originAllowed(req.headers.get('origin'), authCfg().hosts)) return J({ ok: false, error: 'forbidden' }, 403);
   if (!providersOn().email) return J({ ok: false, error: 'email_off' });
-  const b = await req.json().catch(() => ({})) as { email?: string; code?: string; qaytish?: string; prefix?: string };
+  const b = await req.json().catch(() => ({})) as { email?: string; code?: string; next?: string; qaytish?: string; prefix?: string };
   const email = normEmail(b.email);
   const code = String(b.code || '').replace(/\D/g, '');
   if (!email || code.length !== 6) return J({ ok: false, error: 'code_bad' });
@@ -22,11 +22,11 @@ export async function POST(req: Request) {
   if (st !== 'ok') return J({ ok: false, error: st === 'locked' ? 'code_locked' : st === 'expired' ? 'code_expired' : st === 'bad' ? 'code_bad' : 'db' });
   const res = await loginWith({ provider: 'email', subject: email, email, name: EMAIL_NEW_NAME, usernameHint: 'azo' + crypto.randomInt(1000, 10000) }, meta);
   if (!res.ok) return J({ ok: false, error: res.error || 'db' });
-  let next = returnUrl(b.qaytish);
+  let next = returnUrl(b.next ?? b.qaytish);
   if (res.userId) {
     const u = await dbGet<{ display_name: string }[]>(`/rest/v1/cm_users?select=display_name&id=eq.${res.userId}`);
     const prefix = /^\/(ru|en)$/.test(String(b.prefix || '')) ? b.prefix : '';
-    if (EMAIL_NEW_NAMES.includes(u?.[0]?.display_name || '')) next = `${prefix}/sozlamalar/?yangi=1`;
+    if (EMAIL_NEW_NAMES.includes(u?.[0]?.display_name || '')) next = `${prefix}/settings/?new=1`;
   }
   return J({ ok: true, next });
 }

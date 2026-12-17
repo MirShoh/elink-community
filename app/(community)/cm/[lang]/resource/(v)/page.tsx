@@ -48,7 +48,7 @@ export default async function ResourcePage({ params, searchParams }: Props) {
   const isOwner = !!me && owners.some(o => o.id === me.id);
   // Statistika: faqat tasdiqlangan egaga va moderatorga
   const clicks = (isOwner || isMod(me)) && d.hit ? await catalogClicks(d.hit.name) : null;
-  const loginHref = `${P}/kirish/?qaytish=${encodeURIComponent(resHref(lang, d.key))}`;
+  const loginHref = `${P}/login/?next=${encodeURIComponent(resHref(lang, d.key))}`;
   const metaOk = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d.key);
   const related = more.filter(r => r.key !== d.key).slice(0, 6);
   const pal = paletteFor(name);
@@ -71,7 +71,7 @@ export default async function ResourcePage({ params, searchParams }: Props) {
                 <span className={'rhead-badge' + (d.hit ? '' : ' rhead-badge-new')}>
                   <i className={'fa-solid ' + (d.hit ? 'fa-circle-check' : 'fa-seedling')} aria-hidden="true" />{ct(lang, d.hit ? 'inCatalog' : 'newResource')}
                 </span>
-                {d.hit ? <a className="rhead-cat" href={`${P}/kashf/?b=${d.hit.catId}`}><i className="fa-solid fa-layer-group" aria-hidden="true" />{d.hit.catName}</a> : null}
+                {d.hit ? <a className="rhead-cat" href={`${P}/explore/?cat=${d.hit.catId}`}><i className="fa-solid fa-layer-group" aria-hidden="true" />{d.hit.catName}</a> : null}
               </div>
             </div>
           </div>
@@ -85,7 +85,7 @@ export default async function ResourcePage({ params, searchParams }: Props) {
           <div className="rhead-acts">
           <div className="rhead-main">
             <a className="btn btn-ink" href={url} target="_blank" rel="nofollow ugc noopener noreferrer"><i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />{ct(lang, 'open')}</a>
-            <a className="btn btn-acc2" href={`${P}/yangi/?u=${encodeURIComponent(url)}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'writePost')}</a>
+            <a className="btn btn-acc2" href={`${P}/new/?u=${encodeURIComponent(url)}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'writePost')}</a>
           </div>
           <div className="rhead-more">
             <RecommendButton lang={lang} k={d.key} init={rec} signedIn={!!me} loginHref={loginHref} cls="rbtn" />
@@ -98,7 +98,7 @@ export default async function ResourcePage({ params, searchParams }: Props) {
         {isOwner || isMod(me) ? <OwnerStats lang={lang} clicks={clicks} community={{ posts: d.posts.length, likes: d.posts.reduce((a, p) => a + p.like_count, 0), comments: d.posts.reduce((a, p) => a + p.comment_count, 0) }} /> : null}
         <h2 className="sec">{ct(lang, 'resourcePosts')}</h2>
         {d.posts.length ? <div className="feed">{d.posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[hitKey(p)]} showRes={false} v={v} />)}</div>
-          : <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-regular fa-comments" /></span><p>{ct(lang, 'noResourcePosts')}</p><a className="btn btn-acc" href={`${P}/yangi/?u=${encodeURIComponent(url)}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'shareThis')}</a></div>}
+          : <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-regular fa-comments" /></span><p>{ct(lang, 'noResourcePosts')}</p><a className="btn btn-acc" href={`${P}/new/?u=${encodeURIComponent(url)}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'shareThis')}</a></div>}
         {related.length && d.hit ? (
           <section className="card ideas" aria-labelledby="rel">
             <div className="ideas-h">

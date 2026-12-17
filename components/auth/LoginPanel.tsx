@@ -34,7 +34,7 @@ export function TelegramButton({ bot, back, lang, cls }: { bot: string; back: st
     sc.setAttribute('data-size', 'large');
     sc.setAttribute('data-radius', '12');
     sc.setAttribute('data-lang', lang === 'uz' ? 'en' : lang);
-    sc.setAttribute('data-auth-url', '/api/auth/telegram?qaytish=' + encodeURIComponent(back));
+    sc.setAttribute('data-auth-url', '/api/auth/telegram?next=' + encodeURIComponent(back));
     el.appendChild(sc);
   }, [bot, back, lang]);
   return <div ref={box} className={cls ?? s.tgBox} />;
@@ -47,12 +47,12 @@ export default function LoginPanel({ lang }: { lang: Lang }) {
   const [error, setError] = useState('');
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
-    setBack(safeBack(sp.get('qaytish')));
-    setError((sp.get('xato') || '').replace(/[^a-z_]/g, '').slice(0, 30));
+    setBack(safeBack(sp.get('next')));
+    setError((sp.get('error') || '').replace(/[^a-z_]/g, '').slice(0, 30));
     fetch('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(setMe).catch(() => setFailed(true));
   }, []);
-  const q = '?qaytish=' + encodeURIComponent(back);
+  const q = '?next=' + encodeURIComponent(back);
 
   let body: React.ReactNode;
   if (failed) body = <p className={s.err} role="alert">{t(lang, 'off')}</p>;
@@ -70,7 +70,7 @@ export default function LoginPanel({ lang }: { lang: Lang }) {
         <a className={`${s.btn} ${s.primary}`} href={back}>{t(lang, 'back')}</a>
         {!has('google') && me.providers.google ? <a className={s.btn} href={'/api/auth/google' + q}><i className="fa-brands fa-google" aria-hidden="true" />{t(lang, 'linkGoogle')}</a> : null}
         {!has('telegram') && me.providers.telegram ? <><p className={s.tg}>{t(lang, 'linkTg')}</p><TelegramButton bot={me.tgBot} back={back} lang={lang} /></> : null}
-        <form method="post" action="/api/auth/logout"><input type="hidden" name="qaytish" value={back} />
+        <form method="post" action="/api/auth/logout"><input type="hidden" name="next" value={back} />
           <button className={s.btn} type="submit"><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />{t(lang, 'logout')}</button></form>
       </div>
     </>;

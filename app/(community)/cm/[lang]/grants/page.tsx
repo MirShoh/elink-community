@@ -12,7 +12,7 @@ import ModOppButtons from '@/components/community/ModOppButtons';
 import Rail from '@/components/community/Rail';
 
 export const dynamic = 'force-dynamic';
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ t?: string; yangi?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ t?: string; add?: string }> };
 const KINDS = ['grant', 'contest', 'job', 'freelance'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,7 +30,7 @@ export default async function OppsPage({ params, searchParams }: Props) {
   const me = await currentUser();
   const [opps, mine] = await Promise.all([liveOpps(t ? [t] : undefined, 100), me ? myOpps(me.id) : Promise.resolve([])]);
   const mod = isMod(me);
-  const initKind = (KINDS as readonly string[]).includes(sp.yangi || '') ? sp.yangi : '';
+  const initKind = (KINDS as readonly string[]).includes(sp.add || '') ? sp.add : '';
   const pendingMine = mine.filter(o => o.status !== 'published');
   return (
     <>
@@ -40,12 +40,12 @@ export default async function OppsPage({ params, searchParams }: Props) {
             <span className="xo xo1" /><span className="xo xo2" />
             <span className="xhero-badge"><i className="fa-solid fa-briefcase" /></span>
           </div>
-          <p className="xhero-hi"><a href={`${P}/bugun/`} style={{ color: 'inherit' }}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {ct(lang, 'todayTitle')}</a></p>
+          <p className="xhero-hi"><a href={`${P}/today/`} style={{ color: 'inherit' }}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {ct(lang, 'todayTitle')}</a></p>
           <h1 id="oh">{ct(lang, 'oppsTitle')}</h1>
           <p className="xhero-lead">{ct(lang, 'oppsLead')}</p>
           <div className="dhero-chips">
-            <a href={`${P}/imkoniyatlar/`} aria-current={!t ? 'true' : undefined}>{ct(lang, 'oppAll')}</a>
-            {KINDS.map(k => <a key={k} href={`${P}/imkoniyatlar/?t=${k}`} aria-current={t === k ? 'true' : undefined}><i className={'fa-solid ' + KIND[k].icon} aria-hidden="true" />{ct(lang, KIND[k].t)}</a>)}
+            <a href={`${P}/grants/`} aria-current={!t ? 'true' : undefined}>{ct(lang, 'oppAll')}</a>
+            {KINDS.map(k => <a key={k} href={`${P}/grants/?t=${k}`} aria-current={t === k ? 'true' : undefined}><i className={'fa-solid ' + KIND[k].icon} aria-hidden="true" />{ct(lang, KIND[k].t)}</a>)}
             <a className="dhero-add" href="#qoshish"><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'oppAdd')}</a>
           </div>
         </section>
@@ -78,7 +78,7 @@ export default async function OppsPage({ params, searchParams }: Props) {
               <h2 id="oa">{ct(lang, 'oppCtaTitle')}</h2>
               <p>{ct(lang, 'oppCtaText')}</p>
             </div>
-            <a className="btn btn-acc oppcta-btn" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/imkoniyatlar/#qoshish')}`}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'oppCtaBtn')}</a>
+            <a className="btn btn-acc oppcta-btn" href={`${P}/login/?next=${encodeURIComponent(P + '/grants/#qoshish')}`}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'oppCtaBtn')}</a>
           </section>
         )}
       </main>

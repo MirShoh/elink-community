@@ -17,7 +17,7 @@ export default async function Ideas({ lang, interests, shift = 0, base = '/' }: 
       </div>
       <div className="ideas-g">
         {ideas.map(r => (
-          <a key={r.key} className="idea" href={`${P}/yangi/?u=${encodeURIComponent(r.url)}`}>
+          <a key={r.key} className="idea" href={`${P}/new/?u=${encodeURIComponent(r.url)}`}>
             <ResIcon name={r.name} domain={domainOf(r.url)} logo={r.logo} size={40} />
             <span className="idea-t"><b>{r.name}</b><span>{r.catName}</span></span>
             <span className="idea-go"><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'writeAbout')}</span>
@@ -29,12 +29,12 @@ export default async function Ideas({ lang, interests, shift = 0, base = '/' }: 
       <div className="ideas-alt">
         <span>{ct(lang, 'ideasAlt')}</span>
         <div className="ideas-row">
-          <form className="ideas-s" action={P + '/qidiruv/'} role="search">
+          <form className="ideas-s" action={P + '/search/'} role="search">
             <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
             <input name="q" type="search" placeholder={ct(lang, 'ideasSearchPh')} aria-label={ct(lang, 'searchTitle')} maxLength={60} required />
             <button type="submit" className="ideas-go" aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
           </form>
-          <a className="btn btn-acc ideas-add" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'ideasAdd')}</a>
+          <a className="btn btn-acc ideas-add" href={P + '/new/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'ideasAdd')}</a>
         </div>
       </div>
     </section>

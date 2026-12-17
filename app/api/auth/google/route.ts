@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const OAUTH_COOKIE = 'elink_oauth';
 
 export async function GET(req: Request) {
-  const back = returnUrl(new URL(req.url).searchParams.get('qaytish'));
+  const back = returnUrl(new URL(req.url).searchParams.get('next') ?? new URL(req.url).searchParams.get('qaytish'));
   const cfg = authCfg();
   if (!cfg.gId || !cfg.gSecret) return fail('google_off', back);
   if (!(await hit('login:' + reqMeta(req).ip, 600, 20))) return fail('limit', back);

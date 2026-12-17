@@ -18,8 +18,8 @@ import { pendingOpps } from '@/lib/server/daily';
 import { modClaims, modExtraCounts, modFixes } from '@/lib/server/owners';
 import { resHref } from '@/components/community/PostCard';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; b?: string }> };
-const TABS = ['navbat', 'shikoyatlar', 'elonlar', 'egalik', 'tuzatish', 'yashirin', 'boshlash', 'jurnal'] as const;
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; cat?: string }> };
+const TABS = ['queue', 'reports', 'listings', 'claims', 'fixes', 'hidden', 'starter', 'log'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -34,13 +34,13 @@ export default async function ModerationPage({ params, searchParams }: Props) {
   if (!me) notFound();
   const sp = await searchParams;
   const t = sp.tab;
-  const tab = (TABS as readonly string[]).includes(String(t)) ? (t as typeof TABS[number]) : 'navbat';
+  const tab = (TABS as readonly string[]).includes(String(t)) ? (t as typeof TABS[number]) : 'queue';
   const P = PREFIX[lang];
-  const base = P + '/moderatsiya/';
+  const base = P + '/moderation/';
   const [counts, extra, popps] = await Promise.all([modCounts(), modExtraCounts(), pendingOpps()]);
 
   let body: React.ReactNode = null;
-  if (tab === 'navbat') {
+  if (tab === 'queue') {
     const posts = await modQueue();
     const hits = await hitsFor(posts, lang);
     body = posts.length ? (
@@ -61,7 +61,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         })}
       </div>
     ) : <Empty icon="fa-inbox" text={ct(lang, 'modEmptyQ')} />;
-  } else if (tab === 'shikoyatlar') {
+  } else if (tab === 'reports') {
     const reps = await modReports();
     body = reps.length ? (
       <div className="card notes">
@@ -87,7 +87,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         ))}
       </div>
     ) : <Empty icon="fa-flag" text={ct(lang, 'modEmptyR')} />;
-  } else if (tab === 'yashirin') {
+  } else if (tab === 'hidden') {
     const [posts, comments] = await Promise.all([modHiddenPosts(), modHiddenComments()]);
     const hits = await hitsFor(posts, lang);
     body = posts.length || comments.length ? (
@@ -111,10 +111,10 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         ) : null}
       </>
     ) : <Empty icon="fa-eye-slash" text={ct(lang, 'modEmptyH')} />;
-  } else if (tab === 'elonlar') {
+  } else if (tab === 'listings') {
     body = popps.length ? <div className="opps">{popps.map(o => <OppCard key={o.id} lang={lang} o={o} extra={<ModOppButtons lang={lang} id={o.id} />} />)}</div>
       : <Empty icon="fa-briefcase" text={ct(lang, 'modEmptyOpps')} />;
-  } else if (tab === 'egalik') {
+  } else if (tab === 'claims') {
     const rows = await modClaims();
     body = rows.length ? (
       <div className="card notes">
@@ -131,7 +131,7 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         ))}
       </div>
     ) : <Empty icon="fa-tag" text={ct(lang, 'modEmptyClaims')} />;
-  } else if (tab === 'tuzatish') {
+  } else if (tab === 'fixes') {
     const rows = await modFixes();
     const KL: Record<string, Parameters<typeof ct>[1]> = { broken: 'fixBroken', name: 'fixName', desc: 'fixDesc', category: 'fixCategory', logo: 'fixLogo', other: 'fixOther' };
     body = rows.length ? (
@@ -149,17 +149,17 @@ export default async function ModerationPage({ params, searchParams }: Props) {
         ))}
       </div>
     ) : <Empty icon="fa-circle-check" text={ct(lang, 'modEmptyFixes')} />;
-  } else if (tab === 'boshlash') {
+  } else if (tab === 'starter') {
     // Lenta bo'sh boshlanmasligi uchun: katalogdagi hali post yozilmagan resurslar haqida tez post
     const cats = await catalogCategories(lang);
-    const cat = cats.find(c => c.id === sp.b) || cats[0];
+    const cat = cats.find(c => c.id === sp.cat) || cats[0];
     const seed = cat ? await seedCandidates(cat.id, lang) : { items: [], total: 0, covered: 0 };
     body = (
       <>
         <div className="card seed-intro">
           <p>{ct(lang, 'seedLead')}</p>
           <div className="seed-cats">
-            {cats.map(c => <a key={c.id} className={'chip' + (c.id === cat?.id ? ' chip-on' : '')} href={`${base}?tab=boshlash&b=${c.id}`}>{c.title}</a>)}
+            {cats.map(c => <a key={c.id} className={'chip' + (c.id === cat?.id ? ' chip-on' : '')} href={`${base}?tab=starter&cat=${c.id}`}>{c.title}</a>)}
           </div>
           {cat ? <p className="seed-prog"><b>{cat.title}</b>: {ct(lang, 'seedProgress').replace('{a}', String(seed.covered)).replace('{b}', String(seed.total))}</p> : null}
         </div>
@@ -186,19 +186,19 @@ export default async function ModerationPage({ params, searchParams }: Props) {
     ) : <Empty icon="fa-clock-rotate-left" text={ct(lang, 'modEmptyL')} />;
   }
 
-  const label = (x: typeof TABS[number]) => x === 'navbat' ? `${ct(lang, 'modQueue')}${counts.queue ? ` (${counts.queue})` : ''}`
-    : x === 'shikoyatlar' ? `${ct(lang, 'modReports')}${counts.reports ? ` (${counts.reports})` : ''}`
-    : x === 'elonlar' ? `${ct(lang, 'modOpps')}${popps.length ? ` (${popps.length})` : ''}`
-    : x === 'egalik' ? `${ct(lang, 'modClaims')}${extra.claims ? ` (${extra.claims})` : ''}`
-    : x === 'tuzatish' ? `${ct(lang, 'modFixes')}${extra.fixes ? ` (${extra.fixes})` : ''}`
-    : x === 'yashirin' ? ct(lang, 'modHidden') : x === 'boshlash' ? ct(lang, 'modSeed') : ct(lang, 'modLog');
+  const label = (x: typeof TABS[number]) => x === 'queue' ? `${ct(lang, 'modQueue')}${counts.queue ? ` (${counts.queue})` : ''}`
+    : x === 'reports' ? `${ct(lang, 'modReports')}${counts.reports ? ` (${counts.reports})` : ''}`
+    : x === 'listings' ? `${ct(lang, 'modOpps')}${popps.length ? ` (${popps.length})` : ''}`
+    : x === 'claims' ? `${ct(lang, 'modClaims')}${extra.claims ? ` (${extra.claims})` : ''}`
+    : x === 'fixes' ? `${ct(lang, 'modFixes')}${extra.fixes ? ` (${extra.fixes})` : ''}`
+    : x === 'hidden' ? ct(lang, 'modHidden') : x === 'starter' ? ct(lang, 'modSeed') : ct(lang, 'modLog');
 
   return (
     <main id="main" className="main main-wide">
       <PageHead id="mh" title={ct(lang, 'modTitle')} icon="fa-shield-halved" colors={['#0f766e', '#5b3df5']} lead={ct(lang, 'modLead')}
         stats={[{ n: counts.queue, label: ct(lang, 'modQueue') }, { n: counts.reports, label: ct(lang, 'modReports') }]} />
       <nav className="ptabs" aria-label={ct(lang, 'modTitle')}>
-        {TABS.map(x => <a key={x} href={x === 'navbat' ? base : `${base}?tab=${x}`} aria-current={tab === x ? 'page' : undefined}>{label(x)}</a>)}
+        {TABS.map(x => <a key={x} href={x === 'queue' ? base : `${base}?tab=${x}`} aria-current={tab === x ? 'page' : undefined}>{label(x)}</a>)}
       </nav>
       {body}
     </main>

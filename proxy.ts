@@ -22,10 +22,46 @@ function csp(nonce: string) {
   ].join('; ');
 }
 
+// 2026-12-17: manzillar inglizchaga o'tdi. Eski (o'zbekcha) havolalar — Telegram xabarlari, ulashilgan linklar, qidiruv tizimlari —
+// 301 bilan yangisiga yo'naltiriladi: yo'l, parametr nomlari va qiymatlari.
+const OLD_PATHS: Record<string, string> = {
+  kirish: 'login', bugun: 'today', imkoniyatlar: 'grants', kashf: 'explore', kutubxona: 'library', yangi: 'new', savollar: 'questions',
+  qidiruv: 'search', bildirishnomalar: 'notifications', sozlamalar: 'settings', moderatsiya: 'moderation', azolar: 'members',
+  toplam: 'collection', resurs: 'resource', shartlar: 'terms', maxfiylik: 'privacy',
+};
+const OLD_RE = new RegExp(`^(/(?:ru|en))?/(${Object.keys(OLD_PATHS).join('|')})(?=/|$)`);
+const OLD_NAMES: Record<string, string> = { qaytish: 'next', xato: 'error', oldin: 'before', ochirildi: 'deleted', tur: 'type' };
+const PAGE_NAMES: Record<string, Record<string, string>> = { explore: { b: 'cat', s: 'sort' }, moderation: { b: 'cat' }, library: { p: 'folder' }, settings: { yangi: 'new' }, grants: { yangi: 'add' } };
+const OLD_VALUES: Record<string, Record<string, string>> = {
+  tab: { obunalar: 'following', yangi: 'latest', saqlangan: 'saved', navbat: 'queue', shikoyatlar: 'reports', elonlar: 'listings', egalik: 'claims', tuzatish: 'fixes', yashirin: 'hidden', boshlash: 'starter', jurnal: 'log' },
+  type: { savol: 'question', tajriba: 'experience' }, f: { javobsiz: 'open', hal: 'solved' }, sort: { tavsiya: 'top', muhokama: 'discussed' },
+};
+const newPath = (p: string) => p.replace(OLD_RE, (_m, pre: string | undefined, w: string) => (pre || '') + '/' + OLD_PATHS[w]);
+
+/** Eski manzil bo'lsa — yangisi (yo'l + so'rov qismi), aks holda null */
+function legacy(u: URL): string | null {
+  const path = newPath(u.pathname);
+  const page = /^(?:\/(?:ru|en))?\/([a-z]+)\//.exec(path)?.[1] || '';
+  let changed = path !== u.pathname;
+  const q = new URLSearchParams();
+  for (const [k0, v0] of u.searchParams) {
+    const k = OLD_NAMES[k0] || PAGE_NAMES[page]?.[k0] || k0;
+    let v = OLD_VALUES[k]?.[v0] || v0;
+    if (k === 'next' && v.startsWith('/')) v = newPath(v.split('?')[0]) + (v.includes('?') ? v.slice(v.indexOf('?')) : '');
+    if (k !== k0 || v !== v0) changed = true;
+    q.append(k, v);
+  }
+  if (!changed) return null;
+  const qs = q.toString();
+  return path + (qs ? '?' + qs : '');
+}
+
 export function proxy(req: NextRequest) {
   const p = req.nextUrl.pathname;
   if (/\.[a-zA-Z0-9]+$/.test(p)) return NextResponse.next();
   if (/^\/cm(\/|$)/.test(p)) return new NextResponse('Not found', { status: 404 });
+  const old = legacy(req.nextUrl);
+  if (old) { const to = new URL(old, req.url); if (!to.pathname.endsWith('/')) to.pathname += '/'; return NextResponse.redirect(to, 301); }
   if (!p.endsWith('/')) return NextResponse.redirect(new URL(p + '/' + req.nextUrl.search, req.url), 301);
   const m = /^\/(ru|en)(\/.*)?$/.exec(p);
   const lang = m ? m[1] : 'uz';

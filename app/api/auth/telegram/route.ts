@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   const q = Object.fromEntries(new URL(req.url).searchParams);
-  const back = returnUrl(q.qaytish);
+  const back = returnUrl(q.next ?? q.qaytish);
   const cfg = authCfg();
   if (!cfg.tgToken || !cfg.tgBot) return fail('telegram_off', back);
   const meta = reqMeta(req);

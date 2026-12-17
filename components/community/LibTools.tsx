@@ -17,7 +17,7 @@ export function NewFolder({ lang }: { lang: Lang }) {
     if (!t.trim() || busy) return;
     setBusy(true); setErr('');
     const r = await cmLibCreate(t, '', lang).catch(() => null);
-    if (r?.ok && r.id) { window.location.href = `${PREFIX[lang]}/kutubxona/?p=${r.id}`; return; }
+    if (r?.ok && r.id) { window.location.href = `${PREFIX[lang]}/library/?p=${r.id}`; return; }
     setErr(ct(lang, r?.error || 'eServer')); setBusy(false);
   }
   const ideas: CmKey[] = ['libIdea1', 'libIdea2', 'libIdea3', 'libIdea4', 'libIdea5'];
@@ -63,7 +63,7 @@ export function FolderTools({ lang, id, title, isPublic, isDefault, shareUrl }: 
   async function del() {
     if (!window.confirm(ct(lang, 'libDeleteConfirm'))) return;
     const r = await cmLibDelete(id).catch(() => null);
-    if (r?.ok) window.location.href = `${PREFIX[lang]}/kutubxona/`;
+    if (r?.ok) window.location.href = `${PREFIX[lang]}/library/`;
   }
   async function copy() { try { await navigator.clipboard.writeText(shareUrl); setMsg(ct(lang, 'copied')); setTimeout(() => setMsg(''), 1600); } catch { /* */ } }
   return (
@@ -124,7 +124,7 @@ export function AddToFolder({ lang, folderId }: { lang: Lang; folderId: number }
         <input className="inp" value={q} onChange={e => setQ(e.target.value)} maxLength={120} placeholder={ct(lang, 'libAddPh')} aria-label={ct(lang, 'libAddPh')} enterKeyHint="search" />
         {q ? <button type="button" className="libadd-x" onClick={() => setQ('')} aria-label={ct(lang, 'cancel')}><i className="fa-solid fa-xmark" aria-hidden="true" /></button> : null}
       </div>
-      {items && !items.length ? <p className="libadd-none">{ct(lang, 'libAddNone')} <a href={`${PREFIX[lang]}/yangi/`}>{ct(lang, 'libAddShare')}</a></p> : null}
+      {items && !items.length ? <p className="libadd-none">{ct(lang, 'libAddNone')} <a href={`${PREFIX[lang]}/new/`}>{ct(lang, 'libAddShare')}</a></p> : null}
       {items?.length ? (
         <ul className="libadd-l">
           {items.map(it => (

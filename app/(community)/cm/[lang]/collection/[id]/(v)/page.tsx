@@ -39,7 +39,7 @@ export default async function CollectionPage({ params }: Props) {
           <p className="xhero-hi"><a href={userHref(lang, f.user.username)} className="lib-by"><Avatar name={f.user.display_name} src={f.user.avatar_url} size={22} /> {ct(lang, 'libBy')}: @{f.user.username}</a></p>
           <h1 id="th">{f.title}</h1>
           <p className="xhero-lead">{f.description || `${f.item_count} ${ct(lang, 'libItems')}`}</p>
-          {me?.id === f.user_id ? <div className="dhero-chips"><a href={`${PREFIX[lang]}/kutubxona/?p=${f.id}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'navLibrary')}</a></div> : null}
+          {me?.id === f.user_id ? <div className="dhero-chips"><a href={`${PREFIX[lang]}/library/?folder=${f.id}`}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'navLibrary')}</a></div> : null}
         </section>
         <section className="card dsec"><LibItems lang={lang} items={items} folderId={f.id} own={false} /></section>
       </main>

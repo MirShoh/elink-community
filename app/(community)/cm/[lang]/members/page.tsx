@@ -8,7 +8,7 @@ import Avatar from '@/components/community/Avatar';
 import PageHead from '@/components/community/PageHead';
 import Rail from '@/components/community/Rail';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ oldin?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ before?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -23,7 +23,7 @@ export default async function MembersPage({ params, searchParams }: Props) {
   const lang: Lang = isLang(l) ? l : 'uz';
   const P = PREFIX[lang];
   const sp = await searchParams;
-  const before = sp.oldin && !isNaN(Date.parse(sp.oldin)) ? sp.oldin : undefined;
+  const before = sp.before && !isNaN(Date.parse(sp.before)) ? sp.before : undefined;
   const [rows, st] = await Promise.all([membersPage(before, PER), communityStats()]);
   const list = rows.slice(0, PER);
   const next = rows.length > PER ? list[list.length - 1].created_at : '';
@@ -45,10 +45,10 @@ export default async function MembersPage({ params, searchParams }: Props) {
           <div className="card empty" style={{ marginTop: 14 }}>
             <span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-user-group" /></span>
             <p>{ct(lang, 'membersEmpty')}</p>
-            <a className="btn btn-acc" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/azolar/')}`}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'join')}</a>
+            <a className="btn btn-acc" href={`${P}/login/?next=${encodeURIComponent(P + '/members/')}`}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'join')}</a>
           </div>
         )}
-        {next ? <div className="more"><a className="btn" href={`${P}/azolar/?oldin=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
+        {next ? <div className="more"><a className="btn" href={`${P}/members/?before=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
       </main>
       <Rail lang={lang} />
     </>

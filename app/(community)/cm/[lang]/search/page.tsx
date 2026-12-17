@@ -31,7 +31,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   // Topilmasa — shu yerning o'zida qo'shish: so'rov havolaga o'xshasa, ulashish formasi u bilan ochiladi
   const t = raw.trim();
   const isUrl = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t);
-  const addHref = P + '/yangi/' + (isUrl ? '?u=' + encodeURIComponent(t) : '');
+  const addHref = P + '/new/' + (isUrl ? '?u=' + encodeURIComponent(t) : '');
   // Havola qidirilib, hech narsa topilmasa — darhol shu havola bilan qo'shish formasi ochiladi
   if (none && isUrl) redirect(addHref);
   return (
@@ -44,7 +44,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
           </div>
           <h1 id="sh">{ct(lang, 'searchTitle')}</h1>
           <p className="xhero-lead">{ct(lang, 'searchLead')}</p>
-          <form className="xhero-s" action={P + '/qidiruv/'} role="search">
+          <form className="xhero-s" action={P + '/search/'} role="search">
             <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
             <label className="sr" htmlFor="q">{ct(lang, 'searchTitle')}</label>
             <input id="q" name="q" type="search" defaultValue={raw} placeholder={ct(lang, 'searchPh')} maxLength={60} autoFocus={!raw} />
@@ -58,13 +58,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
             <div className="pills">
               {cats.map(c => {
                 const [c1, c2] = paletteFor(c.id);
-                return <a key={c.id} className="pill" href={`${P}/kashf/?b=${c.id}`} style={{ ['--c1' as string]: c1, ['--c2' as string]: c2 }}><i className={'fa-solid ' + c.icon} aria-hidden="true" />{c.title}</a>;
+                return <a key={c.id} className="pill" href={`${P}/explore/?cat=${c.id}`} style={{ ['--c1' as string]: c1, ['--c2' as string]: c2 }}><i className={'fa-solid ' + c.icon} aria-hidden="true" />{c.title}</a>;
               })}
             </div>
           </section>
         ) : null}
         {none ? <div className="card empty"><span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-magnifying-glass" /></span><p>{ct(lang, 'searchNone')}</p><p className="s-add-t">{ct(lang, 'searchAddName').replace('{q}', t)}</p>
-          <form className="s-addf" action={P + '/yangi/'}>
+          <form className="s-addf" action={P + '/new/'}>
             <input className="inp" name="u" type="text" inputMode="url" required autoFocus placeholder={ct(lang, 'searchAddPh')} aria-label={ct(lang, 'urlLabel')} maxLength={500} />
             <button type="submit" className="btn btn-acc"><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'ideasAdd')}</button>
           </form></div> : null}

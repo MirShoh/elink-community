@@ -41,7 +41,7 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
       <span className={'um-sw' + (dark ? ' on' : '')} aria-hidden="true"><span /></span>
     </button>
   );
-  // Til almashganda ?qaytish=... kabi so'rov qismi saqlanadi (masalan, kirishdan keyin qaytiladigan sahifa)
+  // Til almashganda ?next=... kabi so'rov qismi saqlanadi (masalan, kirishdan keyin qaytiladigan sahifa)
   const keepQuery = (to: string) => (e: React.MouseEvent) => { if (location.search) { e.preventDefault(); location.href = to + location.search; } };
   return (
     <div className="um" ref={box}>
@@ -59,10 +59,10 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
                 <span><b>{user.name}</b><small>@{user.username}</small></span>
               </a>
               <a href={`${P}/u/${user.username}/`} role="menuitem"><i className="fa-solid fa-user" aria-hidden="true" />{labels.profile}</a>
-              <a href={`${P}/u/${user.username}/?tab=saqlangan`} role="menuitem"><i className="fa-solid fa-bookmark" aria-hidden="true" />{labels.saved}</a>
-              <a href={P + '/bildirishnomalar/'} role="menuitem"><i className="fa-solid fa-bell" aria-hidden="true" />{labels.notif}{unread ? <span className="um-n">{unread > 99 ? '99+' : unread}</span> : null}</a>
-              {isMod ? <a href={P + '/moderatsiya/'} role="menuitem"><i className="fa-solid fa-shield-halved" aria-hidden="true" />{labels.mod}{modN ? <span className="um-n">{modN}</span> : null}</a> : null}
-              <a href={P + '/sozlamalar/'} role="menuitem"><i className="fa-solid fa-gear" aria-hidden="true" />{labels.settings}</a>
+              <a href={`${P}/u/${user.username}/?tab=saved`} role="menuitem"><i className="fa-solid fa-bookmark" aria-hidden="true" />{labels.saved}</a>
+              <a href={P + '/notifications/'} role="menuitem"><i className="fa-solid fa-bell" aria-hidden="true" />{labels.notif}{unread ? <span className="um-n">{unread > 99 ? '99+' : unread}</span> : null}</a>
+              {isMod ? <a href={P + '/moderation/'} role="menuitem"><i className="fa-solid fa-shield-halved" aria-hidden="true" />{labels.mod}{modN ? <span className="um-n">{modN}</span> : null}</a> : null}
+              <a href={P + '/settings/'} role="menuitem"><i className="fa-solid fa-gear" aria-hidden="true" />{labels.settings}</a>
             </>
           ) : <a className="btn btn-acc um-login" href={labels.signInHref} role="menuitem"><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{labels.signIn}</a>}
           {user ? (
@@ -78,7 +78,7 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
           {themeRow}
           {user ? (
             <form method="post" action="/api/auth/logout">
-              <input type="hidden" name="qaytish" value={P + '/'} />
+              <input type="hidden" name="next" value={P + '/'} />
               <button type="submit" className="um-out" role="menuitem"><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />{labels.logout}</button>
             </form>
           ) : null}

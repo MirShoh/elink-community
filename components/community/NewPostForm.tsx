@@ -108,7 +108,7 @@ export default function NewPostForm({ lang, cats, initialUrl, username, ideas }:
   const name = chk?.catalog ? chk.catalog.name : chk?.siteTitle || domainOf(chk?.url);
   const cur = chk && !chk.mine ? (busy === 'post' ? 2 : 1) : 0;
   const choose = !!chk && !chk.mine && !!chk.posts && mode === '';
-  const resHref = chk ? `${P}/resurs/?k=${encodeURIComponent(chk.key || '')}` : '';
+  const resHref = chk ? `${P}/resource/?k=${encodeURIComponent(chk.key || '')}` : '';
   // Hali hech kim yozmagan resurs: natija kartasidagi "Tajriba yozish" tugmasi formani ochadi
   const showGo = !!chk && !chk.mine && !chk.posts && mode === '';
   function goWrite() {

@@ -1,4 +1,4 @@
-// Foydalanish shartlari va maxfiylik siyosati matnlari (uz/ru/en). Sahifalar: /shartlar/ va /maxfiylik/.
+// Foydalanish shartlari va maxfiylik siyosati matnlari (uz/ru/en). Sahifalar: /terms/ va /privacy/.
 // Matn saytning haqiqiy ishlashiga mos: qaysi ma'lumot olinadi, qayerda saqlanadi, qanday o'chiriladi.
 // Bog'lanish manzili env CM_CONTACT dan (masalan @elink_support yoki pochta); yo'q bo'lsa — sayt ichidagi "Shikoyat" tugmasi.
 import type { Lang } from '@/lib/i18n/core';

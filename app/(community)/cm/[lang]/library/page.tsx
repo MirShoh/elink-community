@@ -1,4 +1,4 @@
-// Mening kutubxonam: papkalar ro'yxati (?p=<id> — papka ichi). Faqat egasiga; ochiq papkaning umumiy havolasi /toplam/<id>/
+// Mening kutubxonam: papkalar ro'yxati (?folder=<id> — papka ichi). Faqat egasiga; ochiq papkaning umumiy havolasi /collection/<id>/
 import type { Metadata } from 'next';
 import { isLang, PREFIX, type Lang } from '@/lib/i18n/core';
 import { ct } from '@/lib/community/texts';
@@ -10,7 +10,7 @@ import LibItems from '@/components/community/LibItems';
 import Rail from '@/components/community/Rail';
 
 export const dynamic = 'force-dynamic';
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ p?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ folder?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -27,7 +27,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
   const hero = (title: string, lead: string, back?: boolean) => (
     <section className="xhero dhero fade" aria-labelledby="lh">
       <div className="xhero-art" aria-hidden="true"><span className="xo xo1" /><span className="xo xo2" /><span className="xhero-badge"><i className="fa-solid fa-book-bookmark" /></span></div>
-      {back ? <p className="xhero-hi"><a className="lib-back" href={`${P}/kutubxona/`}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {ct(lang, 'libBack')}</a></p> : null}
+      {back ? <p className="xhero-hi"><a className="lib-back" href={`${P}/library/`}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {ct(lang, 'libBack')}</a></p> : null}
       <h1 id="lh">{title}</h1>
       <p className="xhero-lead">{lead}</p>
     </section>
@@ -39,14 +39,14 @@ export default async function LibraryPage({ params, searchParams }: Props) {
         <section className="card oppcta">
           <span className="oppcta-ico" aria-hidden="true"><i className="fa-solid fa-bookmark" /></span>
           <div className="oppcta-t"><p>{ct(lang, 'libSignIn')}</p></div>
-          <a className="btn btn-acc oppcta-btn" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/kutubxona/')}`}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'signIn')}</a>
+          <a className="btn btn-acc oppcta-btn" href={`${P}/login/?next=${encodeURIComponent(P + '/library/')}`}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'signIn')}</a>
         </section>
       </main>
       <Rail lang={lang} />
     </>
   );
 
-  const fid = Number(sp.p);
+  const fid = Number(sp.folder);
   if (fid) {
     const f = await folderById(fid);
     if (f && f.user_id === me.id) {
@@ -56,7 +56,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
           <main id="main" className="main">
             {hero(f.title, `${f.item_count} ${ct(lang, 'libItems')}`, true)}
             <section className="card dsec">
-              <FolderTools lang={lang} id={f.id} title={f.title} isPublic={f.is_public} isDefault={f.is_default} shareUrl={`https://${site.host}${P}/toplam/${f.id}/`} />
+              <FolderTools lang={lang} id={f.id} title={f.title} isPublic={f.is_public} isDefault={f.is_default} shareUrl={`https://${site.host}${P}/collection/${f.id}/`} />
               <LibItems lang={lang} items={items} folderId={f.id} own />
             </section>
             <section className="card dsec" aria-labelledby="la">
@@ -82,7 +82,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
             <h2 id="lf" className="sec">{ct(lang, 'libFolders')} <small>{folders.length}</small></h2>
             <div className="libg">
               {folders.map(f => (
-                <a key={f.id} className="libf" href={`${P}/kutubxona/?p=${f.id}`}>
+                <a key={f.id} className="libf" href={`${P}/library/?folder=${f.id}`}>
                   <span className="libf-ico" aria-hidden="true"><i className={'fa-solid ' + (f.is_default ? 'fa-bookmark' : 'fa-folder')} /></span>
                   <b>{f.title}</b>
                   <small>{f.item_count} {ct(lang, 'libItems')} · <i className={'fa-solid ' + (f.is_public ? 'fa-globe' : 'fa-lock')} aria-hidden="true" /> {ct(lang, f.is_public ? 'libPublic' : 'libPrivate')}</small>

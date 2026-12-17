@@ -98,7 +98,7 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
   useEffect(() => {
     try {
       const p = location.pathname;
-      if (!localStorage.getItem(KEY) && !/\/(kirish|toplam)\//.test(p)) {
+      if (!localStorage.getItem(KEY) && !/\/(login|collection)\//.test(p)) {
         // Til manzilda aniq berilmagan bo'lsa (/ru/, /en/ emas) — brauzer tiliga qarab oldindan tanlanadi
         if (!/^\/(ru|en)(\/|$)/.test(p)) { const b = browserLang(); if (b) setSel(b); }
         setShow(true);

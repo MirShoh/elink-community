@@ -41,7 +41,7 @@ export default async function NotificationsPage({ params }: Props) {
           <div className="card empty">
             <span className="empty-ico" aria-hidden="true"><i className="fa-regular fa-bell" /></span>
             <p>{ct(lang, 'signInToAct')}</p>
-            <a className="btn btn-ink" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/bildirishnomalar/')}`}>{ct(lang, 'signIn')}</a>
+            <a className="btn btn-ink" href={`${P}/login/?next=${encodeURIComponent(P + '/notifications/')}`}>{ct(lang, 'signIn')}</a>
           </div>
         ) : notes.length ? (
           <div className="card notes">

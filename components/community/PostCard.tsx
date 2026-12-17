@@ -7,7 +7,7 @@ import { domainOf } from '@/lib/community/url';
 import { PREFIX, type Lang } from '@/lib/i18n/core';
 import type { CatalogHit, Post } from '@/lib/server/community';
 
-export const resHref = (lang: Lang, key: string) => `${PREFIX[lang]}/resurs/?k=${encodeURIComponent(key)}`;
+export const resHref = (lang: Lang, key: string) => `${PREFIX[lang]}/resource/?k=${encodeURIComponent(key)}`;
 export const userHref = (lang: Lang, u: string) => `${PREFIX[lang]}/u/${u}/`;
 export const postHref = (lang: Lang, id: number) => `${PREFIX[lang]}/p/${id}/`;
 
@@ -49,14 +49,14 @@ export default function PostCard({ post, lang, hit, showRes = true, v, full = fa
         </a>
       ) : null}
       <div className="post-foot">
-        {!post.url ? (post.category_id && (catName || hit?.catName) ? <a className="chip" href={`${PREFIX[lang]}/kashf/?b=${post.category_id}`}><i className="fa-solid fa-layer-group" aria-hidden="true" />{catName || hit?.catName}</a> : null)
+        {!post.url ? (post.category_id && (catName || hit?.catName) ? <a className="chip" href={`${PREFIX[lang]}/explore/?cat=${post.category_id}`}><i className="fa-solid fa-layer-group" aria-hidden="true" />{catName || hit?.catName}</a> : null)
           : hit ? <a className="chip chip-lime" href={resHref(lang, post.url_key)}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'inCatalog')}</a> : <span className="chip chip-acc"><i className="fa-solid fa-seedling" aria-hidden="true" />{ct(lang, 'newResource')}</span>}
         {post.tags?.length ? <span>{post.tags.map(t => <span key={t} className="tag">#{t} </span>)}</span> : null}
       </div>
       {post.status === 'published' ? (
         <PostActions lang={lang} postId={post.id} title={post.title} likes={post.like_count} comments={post.comment_count} answers={kind === 'question'}
           liked={!!v?.liked.includes(post.id)} saved={!!v?.saved.includes(post.id)} signedIn={!!v?.signedIn} own={!!v?.uid && v.uid === post.user_id}
-          loginHref={`${PREFIX[lang]}/kirish/?qaytish=${encodeURIComponent(href)}`} postHref={href} />
+          loginHref={`${PREFIX[lang]}/login/?next=${encodeURIComponent(href)}`} postHref={href} />
       ) : null}
     </article>
   );

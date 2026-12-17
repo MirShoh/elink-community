@@ -11,7 +11,7 @@ export default async function TodayCard({ lang }: { lang: Lang }) {
   if (!d || !(d.sites.length + d.ai.length + d.learn.length)) return null;
   const icons = [...d.sites.slice(0, 3), ...d.ai.slice(0, 2), ...d.learn.slice(0, 1)];
   return (
-    <a className="tcard fade" href={`${PREFIX[lang]}/bugun/`}>
+    <a className="tcard fade" href={`${PREFIX[lang]}/today/`}>
       <span className="tcard-cal" aria-hidden="true"><i className="fa-solid fa-gift" /></span>
       <span className="tcard-t">
         <b>{ct(lang, 'todayTitle')} <span className="tcard-d">· {dayTitle(lang, d.day)}</span></b>

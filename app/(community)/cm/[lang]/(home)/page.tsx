@@ -14,8 +14,8 @@ import Rail from '@/components/community/Rail';
 import FeedHero, { RailStats } from '@/components/community/FeedHero';
 import Ideas from '@/components/community/Ideas';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; oldin?: string; ochirildi?: string; g?: string }> };
-const TABS = ['', 'obunalar', 'yangi'] as const;
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ tab?: string; before?: string; deleted?: string; g?: string }> };
+const TABS = ['', 'following', 'latest'] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -28,24 +28,24 @@ export default async function FeedPage({ params, searchParams }: Props) {
   const lang: Lang = isLang(l) ? l : 'uz';
   const sp = await searchParams;
   const tab = (TABS as readonly string[]).includes(sp.tab || '') ? sp.tab || '' : '';
-  const before = sp.oldin && !isNaN(Date.parse(sp.oldin)) ? sp.oldin : undefined;
+  const before = sp.before && !isNaN(Date.parse(sp.before)) ? sp.before : undefined;
   const me = await currentUser();
   const P = PREFIX[lang];
 
   let posts: Post[] = [];
   let next = '';
   if (tab === '') posts = await forYouPosts(me);
-  else if (tab === 'obunalar') posts = me ? await followingPosts(me.id, before) : [];
+  else if (tab === 'following') posts = me ? await followingPosts(me.id, before) : [];
   else posts = await latestPosts({ before, noQuestions: true });
   if (tab && posts.length > PAGE) { posts = posts.slice(0, PAGE); next = posts[posts.length - 1].published_at || ''; }
   const [hits, v, ints] = await Promise.all([hitsFor(posts, lang), cardViewer(me, posts), me && tab === '' ? interestsOf(me.id) : Promise.resolve(['-'])]);
 
-  const tabs: [string, string, string][] = [['', ct(lang, 'tabForYou'), 'fa-wand-magic-sparkles'], ['obunalar', ct(lang, 'tabFollowing'), 'fa-user-group'], ['yangi', ct(lang, 'tabLatest'), 'fa-bolt']];
-  const empty = tab === 'obunalar' ? (me ? ct(lang, 'emptyFollowing') : ct(lang, 'followingSignIn')) : ct(lang, 'emptyFeed');
+  const tabs: [string, string, string][] = [['', ct(lang, 'tabForYou'), 'fa-wand-magic-sparkles'], ['following', ct(lang, 'tabFollowing'), 'fa-user-group'], ['latest', ct(lang, 'tabLatest'), 'fa-bolt']];
+  const empty = tab === 'following' ? (me ? ct(lang, 'emptyFollowing') : ct(lang, 'followingSignIn')) : ct(lang, 'emptyFeed');
   return (
     <>
       <main id="main" className="main">
-        {sp.ochirildi && !me ? <div className="msg msg-ok fade" role="status" style={{ marginBottom: 12 }}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'delAccDone')}</div> : null}
+        {sp.deleted && !me ? <div className="msg msg-ok fade" role="status" style={{ marginBottom: 12 }}><i className="fa-solid fa-circle-check" aria-hidden="true" />{ct(lang, 'delAccDone')}</div> : null}
         <FeedHero lang={lang} me={me} />
         {tab === '' ? <div className="home-today"><TodayCard lang={lang} /></div> : null}
         <nav className="tabs" aria-label={ct(lang, 'feedTitle')}>
@@ -53,7 +53,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
         </nav>
         {me && tab === '' && !ints.length ? (
           <>
-            <a className="int-banner fade" href={`${P}/sozlamalar/#qiziqish`}><i className="fa-solid fa-heart" aria-hidden="true" /><span>{ct(lang, 'intBanner')}</span><b>{ct(lang, 'intPick')} <i className="fa-solid fa-arrow-right" aria-hidden="true" /></b></a>
+            <a className="int-banner fade" href={`${P}/settings/#qiziqish`}><i className="fa-solid fa-heart" aria-hidden="true" /><span>{ct(lang, 'intBanner')}</span><b>{ct(lang, 'intPick')} <i className="fa-solid fa-arrow-right" aria-hidden="true" /></b></a>
             <InterestsIntro lang={lang} name={me.display_name.split(' ')[0]} cats={(await catalogCategories(lang)).filter(c => c.id !== 'suggested').map(c => ({ id: c.id, title: c.title, icon: c.icon }))} />
           </>
         ) : null}
@@ -62,16 +62,16 @@ export default async function FeedPage({ params, searchParams }: Props) {
         ) : (
           <>
             <div className="card empty">
-              <span className="empty-ico" aria-hidden="true"><i className={tab === 'obunalar' ? 'fa-solid fa-user-group' : 'fa-solid fa-share-nodes'} /></span>
+              <span className="empty-ico" aria-hidden="true"><i className={tab === 'following' ? 'fa-solid fa-user-group' : 'fa-solid fa-share-nodes'} /></span>
               <p>{empty}</p>
-              {tab === 'obunalar' && !me
-                ? <a className="btn btn-ink" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/?tab=obunalar')}`}>{ct(lang, 'signIn')}</a>
-                : <a className="btn btn-acc" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>}
+              {tab === 'following' && !me
+                ? <a className="btn btn-ink" href={`${P}/login/?next=${encodeURIComponent(P + '/?tab=following')}`}>{ct(lang, 'signIn')}</a>
+                : <a className="btn btn-acc" href={P + '/new/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>}
             </div>
-            {tab !== 'obunalar' ? <Ideas lang={lang} interests={ints.filter(x => x !== '-')} shift={Math.max(0, Math.min(49, parseInt(sp.g || '0', 10) || 0))} base={tab ? `/?tab=${tab}` : '/'} /> : null}
+            {tab !== 'following' ? <Ideas lang={lang} interests={ints.filter(x => x !== '-')} shift={Math.max(0, Math.min(49, parseInt(sp.g || '0', 10) || 0))} base={tab ? `/?tab=${tab}` : '/'} /> : null}
           </>
         )}
-        {next ? <div className="more"><a className="btn" href={`${P}/?tab=${tab}&oldin=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
+        {next ? <div className="more"><a className="btn" href={`${P}/?tab=${tab}&before=${encodeURIComponent(next)}`}>{ct(lang, 'more')}</a></div> : null}
       </main>
       <Rail lang={lang} top={<><RailStats lang={lang} /><QaCard lang={lang} /></>} />
     </>

@@ -17,7 +17,7 @@ export default function TextPostForm({ lang, kind, cats }: { lang: Lang; kind: '
     e.preventDefault(); if (busy) return;
     setBusy(true); setErr('');
     const r = await cmCreateTextPost({ kind, ...f, category: f.category === OTHER ? '' : f.category, url: q ? '' : f.url, lang }).catch(() => null);
-    if (r?.ok) { window.location.href = r.status === 'published' ? `${P}/p/${r.id}/` : `${P}/yangi/?ok=pending`; return; }
+    if (r?.ok) { window.location.href = r.status === 'published' ? `${P}/p/${r.id}/` : `${P}/new/?ok=pending`; return; }
     setErr(ct(lang, r?.error || 'eServer')); setBusy(false);
   }
   const minBody = q ? 0 : 30;

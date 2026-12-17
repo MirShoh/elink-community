@@ -15,11 +15,11 @@ import { PREFIX } from '@/lib/i18n/core';
 export function LegalNote({ lang }: { lang: Lang }) {
   const P = PREFIX[lang];
   const [a, b, c, d2, e2] = ct(lang, 'termsAgree').split('|');
-  return <p className="lg-legal">{a}<a href={P + '/shartlar/'} target="_blank" rel="noopener">{b}</a>{c}<a href={P + '/maxfiylik/'} target="_blank" rel="noopener">{d2}</a>{e2}</p>;
+  return <p className="lg-legal">{a}<a href={P + '/terms/'} target="_blank" rel="noopener">{b}</a>{c}<a href={P + '/privacy/'} target="_blank" rel="noopener">{d2}</a>{e2}</p>;
 }
 
 export function Methods({ lang, me, back, usul = '' }: { lang: Lang; me: Me; back: string; usul?: string }) {
-  const q = '?qaytish=' + encodeURIComponent(back);
+  const q = '?next=' + encodeURIComponent(back);
   return (
     <div className="lg-stack">
 
@@ -54,13 +54,13 @@ export default function CmLogin({ lang }: { lang: Lang }) {
   const [usul, setUsul] = useState('');
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
-    setBack(safeBack(sp.get('qaytish')));
-    setError((sp.get('xato') || '').replace(/[^a-z_]/g, '').slice(0, 30));
+    setBack(safeBack(sp.get('next')));
+    setError((sp.get('error') || '').replace(/[^a-z_]/g, '').slice(0, 30));
     setUsul(sp.get('usul') || '');
     fetch('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(setMe).catch(() => setFailed(true));
   }, []);
-  const q = '?qaytish=' + encodeURIComponent(back);
+  const q = '?next=' + encodeURIComponent(back);
   const u = me?.user;
   let body: React.ReactNode;
   if (failed || (me && !u && !me.providers.google && !me.providers.telegram && !me.providers.email)) body = <div className="share-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{t(lang, 'off')}</div>;
@@ -87,7 +87,7 @@ export default function CmLogin({ lang }: { lang: Lang }) {
             {!has('email') && me.providers.email ? <EmailLogin lang={lang} back={back} autoFocus={usul === 'email'} /> : null}
           </div>
         ) : null}
-        <form method="post" action="/api/auth/logout" className="lg-out"><input type="hidden" name="qaytish" value={back} />
+        <form method="post" action="/api/auth/logout" className="lg-out"><input type="hidden" name="next" value={back} />
           <button type="submit"><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />{t(lang, 'logout')}</button></form>
       </div>
     );

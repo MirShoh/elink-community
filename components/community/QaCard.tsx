@@ -6,7 +6,7 @@ import { openQuestions } from '@/lib/server/community';
 export default async function QaCard({ lang }: { lang: Lang }) {
   const q = await openQuestions().catch(() => ({ open: 0, latest: '' }));
   return (
-    <a className="tcard qacard fade" href={`${PREFIX[lang]}/savollar/`}>
+    <a className="tcard qacard fade" href={`${PREFIX[lang]}/questions/`}>
       <span className="tcard-cal qacard-ic" aria-hidden="true"><i className="fa-solid fa-comments" /></span>
       <span className="tcard-t">
         <b>{ct(lang, 'qaTitle')}{q.open ? <span className="qacard-n">{q.open >= 50 ? '50+' : q.open}</span> : null}</b>

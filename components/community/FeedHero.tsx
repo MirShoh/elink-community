@@ -11,8 +11,8 @@ async function statList(lang: Lang) {
   const P = PREFIX[lang];
   // Har bir son o'ziga mos sahifaga olib boradi
   return [
-    { icon: 'fa-user-group', n: st.members, label: ct(lang, 'statMembers'), c: ['#10b981', '#84cc16'], href: P + '/azolar/' },
-    { icon: 'fa-pen-nib', n: st.posts, label: ct(lang, 'statPosts'), c: ['#ec4899', '#f97316'], href: P + '/?tab=yangi' },
+    { icon: 'fa-user-group', n: st.members, label: ct(lang, 'statMembers'), c: ['#10b981', '#84cc16'], href: P + '/members/' },
+    { icon: 'fa-pen-nib', n: st.posts, label: ct(lang, 'statPosts'), c: ['#ec4899', '#f97316'], href: P + '/?tab=latest' },
     { icon: 'fa-globe', n: st.resources, label: ct(lang, 'statResources'), c: ['#06b6d4', '#3b82f6'], href: site.catalog + P + '/' },   // elink.uz katalogining o'zi
   ];
 }
@@ -46,9 +46,9 @@ export default function FeedHero({ lang, me }: { lang: Lang; me: SessionUser | n
         <h1 id="hero-t">{me ? ct(lang, 'heroMe') : ct(lang, 'heroGuest')}</h1>
         <p className="xhero-lead">{ct(lang, 'heroLead')}</p>
         <div className="xhero-act">
-          <a className="btn btn-white" href={P + '/yangi/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
-          {me ? <a className="btn btn-ghost" href={P + '/kashf/'}><i className="fa-solid fa-compass" aria-hidden="true" />{ct(lang, 'navExplore')}</a>
-            : <a className="btn btn-ghost" href={`${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'join')}</a>}
+          <a className="btn btn-white" href={P + '/new/'}><i className="fa-solid fa-plus" aria-hidden="true" />{ct(lang, 'navNew')}</a>
+          {me ? <a className="btn btn-ghost" href={P + '/explore/'}><i className="fa-solid fa-compass" aria-hidden="true" />{ct(lang, 'navExplore')}</a>
+            : <a className="btn btn-ghost" href={`${P}/login/?next=${encodeURIComponent(P + '/')}`}><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />{ct(lang, 'join')}</a>}
         </div>
       </section>
     </>

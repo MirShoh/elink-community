@@ -15,7 +15,7 @@ export default function DeleteAccount({ lang, username }: { lang: Lang; username
     e.preventDefault(); if (!ok || busy) return;
     setBusy(true); setErr('');
     const r = await cmDeleteAccount(val).catch(() => null);
-    if (r?.ok) { window.location.href = (PREFIX[lang] || '') + '/?ochirildi=1'; return; }
+    if (r?.ok) { window.location.href = (PREFIX[lang] || '') + '/?deleted=1'; return; }
     setErr(ct(lang, r?.error || 'eServer')); setBusy(false);
   }
   return (

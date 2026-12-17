@@ -33,7 +33,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const { u, me } = g;
   const mod = isMod(me);
   const own = me?.id === u.id;
-  const tab = own && (await searchParams).tab === 'saqlangan' ? 'saqlangan' : '';
+  const tab = own && (await searchParams).tab === 'saved' ? 'saved' : '';
   const P = PREFIX[lang];
   const base = `${P}/u/${u.username}/`;
   const [mine, saved, fc, following] = await Promise.all([
@@ -53,13 +53,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           stats={[{ n: pub, label: ct(lang, 'posts') }, { n: fc.followers, label: ct(lang, 'followers'), id: 'followers-n' }, { n: fc.following, label: ct(lang, 'followingN') }]}
           actions={own
             ? <>
-                <a className="btn btn-sm" href={P + '/sozlamalar/'}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'editProfile')}</a>
-                <form method="post" action="/api/auth/logout"><input type="hidden" name="qaytish" value={P + '/'} />
+                <a className="btn btn-sm" href={P + '/settings/'}><i className="fa-solid fa-pen" aria-hidden="true" />{ct(lang, 'editProfile')}</a>
+                <form method="post" action="/api/auth/logout"><input type="hidden" name="next" value={P + '/'} />
                   <button className="btn btn-sm" type="submit" aria-label={ct(lang, 'logout')} title={ct(lang, 'logout')}><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" /><span className="hide-m">{ct(lang, 'logout')}</span></button></form>
               </>
             : <>
-                <FollowButton lang={lang} userId={u.id} following={following} signedIn={!!me} loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(base)}`} />
-                <ReportButton lang={lang} target={{ user: u.id }} signedIn={!!me} loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(base)}`} variant="btn" />
+                <FollowButton lang={lang} userId={u.id} following={following} signedIn={!!me} loginHref={`${P}/login/?next=${encodeURIComponent(base)}`} />
+                <ReportButton lang={lang} target={{ user: u.id }} signedIn={!!me} loginHref={`${P}/login/?next=${encodeURIComponent(base)}`} variant="btn" />
               </>} />
         {mod && !own && u.role !== 'admin' ? (
           <div className="mod-bar" style={{ margin: '-4px 0 14px' }}><b><i className="fa-solid fa-shield-halved" aria-hidden="true" /> {ct(lang, 'modTitle')}</b>
@@ -70,12 +70,12 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         {own ? (
           <nav className="ptabs" aria-label={ct(lang, 'navProfile')}>
             <a href={base} aria-current={!tab ? 'page' : undefined}>{ct(lang, 'myPosts')}</a>
-            <a href={base + '?tab=saqlangan'} aria-current={tab ? 'page' : undefined}><i className="fa-solid fa-bookmark" aria-hidden="true" /> {ct(lang, 'savedTab')}</a>
+            <a href={base + '?tab=saved'} aria-current={tab ? 'page' : undefined}><i className="fa-solid fa-bookmark" aria-hidden="true" /> {ct(lang, 'savedTab')}</a>
           </nav>
         ) : <h2 className="sec">{ct(lang, 'userPosts')}</h2>}
         {colls.length && !tab ? (
           <div className="ucolls"><h3 className="ucolls-h"><i className="fa-solid fa-book-bookmark" aria-hidden="true" /> {ct(lang, 'libPublicFolders')}</h3>
-            {colls.map(c => <a key={c.id} className="libf libf-s" href={`${P}/toplam/${c.id}/`}><span className="libf-ico" aria-hidden="true"><i className="fa-solid fa-folder-open" /></span><b>{c.title}</b><small>{c.item_count} {ct(lang, 'libItems')}</small></a>)}
+            {colls.map(c => <a key={c.id} className="libf libf-s" href={`${P}/collection/${c.id}/`}><span className="libf-ico" aria-hidden="true"><i className="fa-solid fa-folder-open" /></span><b>{c.title}</b><small>{c.item_count} {ct(lang, 'libItems')}</small></a>)}
           </div>
         ) : null}
         {posts.length ? <div className="feed">{posts.map(p => <PostCard key={p.id} post={p} lang={lang} hit={hits[hitKey(p)]} v={v} />)}</div>
@@ -83,7 +83,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             <div className="card empty">
               <span className="empty-ico" aria-hidden="true"><i className={tab ? 'fa-regular fa-bookmark' : 'fa-solid fa-share-nodes'} /></span>
               <p>{tab ? ct(lang, 'noSaved') : ct(lang, 'noUserPosts')}</p>
-              {own && !tab ? <a className="btn btn-acc" href={P + '/yangi/'}>{ct(lang, 'navNew')}</a> : null}
+              {own && !tab ? <a className="btn btn-acc" href={P + '/new/'}>{ct(lang, 'navNew')}</a> : null}
             </div>
           )}
       </main>

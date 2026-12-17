@@ -1,4 +1,4 @@
-// "Imkoniyatlar" (/bugun/): har kuni 3 foydali sayt, 3 AI vosita, 2 bepul o'rganish resursi; grant/tanlov va ish e'loni bo'lsa — bittadan.
+// "Imkoniyatlar" (/today/): har kuni 3 foydali sayt, 3 AI vosita, 2 bepul o'rganish resursi; grant/tanlov va ish e'loni bo'lsa — bittadan.
 // Katalogdan kunlik aylanma tanlov (kecha ko'rsatilgani bugun chiqmaydi) + hamjamiyat qo'shgan e'lonlar (cm_opps).
 import 'server-only';
 import { dbGet } from './db';

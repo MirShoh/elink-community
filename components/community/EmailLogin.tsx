@@ -34,7 +34,7 @@ export default function EmailLogin({ lang, back, autoFocus }: { lang: Lang; back
     if (busy || c.length !== 6) return;
     setBusy(true); setErr('');
     try {
-      const r = await post('/api/auth/email/verify', { email: sent, code: c, qaytish: back, prefix: PREFIX[lang] });
+      const r = await post('/api/auth/email/verify', { email: sent, code: c, next: back, prefix: PREFIX[lang] });
       if (r.ok) { location.href = r.next || back; return; }
       setErr(ct(lang, errKey(r.error || ''))); setCode('');
     } catch { setErr(ct(lang, 'eServer')); }

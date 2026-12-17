@@ -32,7 +32,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 const THEME_HEAD = `(function(){try{var t=localStorage.getItem('cm_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();`;
 // Mehmonning birinchi tashrifi: intro chizilguncha sayt ko'rinib qolmasin (Intro.tsx klassni olib tashlaydi; CSS 4 s dan keyin baribir ko'rsatadi)
-const INTRO_HEAD = `(function(){try{if(!localStorage.getItem('cm_intro')&&!/\\/(kirish|toplam)\\//.test(location.pathname))document.documentElement.classList.add('cm-intro-wait');}catch(e){}})();`;
+const INTRO_HEAD = `(function(){try{if(!localStorage.getItem('cm_intro')&&!/\\/(login|collection)\\//.test(location.pathname))document.documentElement.classList.add('cm-intro-wait');}catch(e){}})();`;
 
 export default async function CommunityLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
   const { lang: l } = await params;
@@ -45,14 +45,14 @@ export default async function CommunityLayout({ children, params }: { children: 
   const P = PREFIX[lang];
   const nav: NavItem[] = [
     { href: P + '/', label: ct(lang, 'navFeed'), icon: 'fa-house', match: '/' },
-    { href: P + '/kashf/', label: ct(lang, 'navExplore'), icon: 'fa-compass', match: '/kashf/' },
-    { href: P + '/yangi/', label: ct(lang, 'navNew'), icon: 'fa-plus', match: '/yangi/', cls: 'tb-new' },
+    { href: P + '/explore/', label: ct(lang, 'navExplore'), icon: 'fa-compass', match: '/explore/' },
+    { href: P + '/new/', label: ct(lang, 'navNew'), icon: 'fa-plus', match: '/new/', cls: 'tb-new' },
     me ? { href: `${P}/u/${me.username}/`, label: ct(lang, 'navProfile'), icon: 'fa-user', match: '/u/' }
-      : { href: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}`, label: ct(lang, 'signIn'), icon: 'fa-right-to-bracket', match: '/kirish/' },
+      : { href: `${P}/login/?next=${encodeURIComponent(P + '/')}`, label: ct(lang, 'signIn'), icon: 'fa-right-to-bracket', match: '/login/' },
   ];
-  const today: NavItem = { href: P + '/bugun/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/bugun/' };
-  const qa: NavItem = { href: P + '/savollar/', label: ct(lang, 'qaTitle'), icon: 'fa-comments', match: '/savollar/' };
-  const lib: NavItem = { href: P + '/kutubxona/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/kutubxona/' };
+  const today: NavItem = { href: P + '/today/', label: ct(lang, 'navToday'), icon: 'fa-gift', match: '/today/' };
+  const qa: NavItem = { href: P + '/questions/', label: ct(lang, 'qaTitle'), icon: 'fa-comments', match: '/questions/' };
+  const lib: NavItem = { href: P + '/library/', label: ct(lang, 'navLibrary'), icon: 'fa-book-bookmark', match: '/library/' };
   return (
     <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <head>
@@ -68,22 +68,22 @@ export default async function CommunityLayout({ children, params }: { children: 
               <span className="logo-mark" aria-hidden="true">e</span>
               <span>eLink<small>community</small></span>
             </Link>
-            <Suspense fallback={<span className="hdr-sp" />}><HdrSearch action={P + '/qidiruv/'} ph={ct(lang, 'searchPh')} label={ct(lang, 'searchTitle')} /></Suspense>
+            <Suspense fallback={<span className="hdr-sp" />}><HdrSearch action={P + '/search/'} ph={ct(lang, 'searchPh')} label={ct(lang, 'searchTitle')} /></Suspense>
             <span className="hdr-sp" />
             <div className="hdr-tools">
-            {me ? <Link className="btn btn-ico hdr-bell" href={P + '/bildirishnomalar/'} aria-label={ct(lang, 'notifTitle')} title={ct(lang, 'notifTitle')}><i className="fa-regular fa-bell" aria-hidden="true" />{unread ? <span className="hdr-dot">{unread > 9 ? '9+' : unread}</span> : null}</Link> : null}
-            <Link className="btn btn-ico hdr-ico" href={P + '/qidiruv/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></Link>
+            {me ? <Link className="btn btn-ico hdr-bell" href={P + '/notifications/'} aria-label={ct(lang, 'notifTitle')} title={ct(lang, 'notifTitle')}><i className="fa-regular fa-bell" aria-hidden="true" />{unread ? <span className="hdr-dot">{unread > 9 ? '9+' : unread}</span> : null}</Link> : null}
+            <Link className="btn btn-ico hdr-ico" href={P + '/search/'} aria-label={ct(lang, 'searchTitle')} title={ct(lang, 'searchTitle')}><i className="fa-solid fa-magnifying-glass" aria-hidden="true" /></Link>
             <UserMenu lang={lang} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url } : null} unread={unread} modN={modN} isMod={!!mc}
-              labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu'), toDark: ct(lang, 'darkMode'), toLight: ct(lang, 'themeToLight'), signInHref: `${P}/kirish/?qaytish=${encodeURIComponent(P + '/')}` }} />
+              labels={{ profile: ct(lang, 'navProfile'), saved: ct(lang, 'savedTab'), notif: ct(lang, 'notifTitle'), settings: ct(lang, 'settings'), mod: ct(lang, 'modTitle'), lang: ct(lang, 'langLabel'), logout: ct(lang, 'logout'), signIn: ct(lang, 'signIn'), menu: ct(lang, 'menu'), toDark: ct(lang, 'darkMode'), toLight: ct(lang, 'themeToLight'), signInHref: `${P}/login/?next=${encodeURIComponent(P + '/')}` }} />
             </div>
           </div>
         </header>
         <div className="wrap">
           {/* Tartib: 1) kontent (Lenta → Kashf → Imkoniyatlar → Savol-javob → Qidiruv), 2) shaxsiy (Kutubxona, Bildirishnomalar, Profil),
               3) xodimlar (Moderatsiya), oxirida asosiy tugma "Ulashish" */}
-          <SideNav items={[nav[0], nav[1], today, qa, { href: P + '/qidiruv/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/qidiruv/' }, { ...lib, sep: true }, ...(me ? [{ href: P + '/bildirishnomalar/', label: ct(lang, 'notifTitle'), icon: 'fa-bell', match: '/bildirishnomalar/', badge: unread }] : []), nav[3], ...(mc ? [{ href: P + '/moderatsiya/', label: ct(lang, 'modTitle'), icon: 'fa-shield-halved', match: '/moderatsiya/', badge: modN }] : []), { ...nav[2], sep: true }]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
+          <SideNav items={[nav[0], nav[1], today, qa, { href: P + '/search/', label: ct(lang, 'searchTitle'), icon: 'fa-magnifying-glass', match: '/search/' }, { ...lib, sep: true }, ...(me ? [{ href: P + '/notifications/', label: ct(lang, 'notifTitle'), icon: 'fa-bell', match: '/notifications/', badge: unread }] : []), nav[3], ...(mc ? [{ href: P + '/moderation/', label: ct(lang, 'modTitle'), icon: 'fa-shield-halved', match: '/moderation/', badge: modN }] : []), { ...nav[2], sep: true }]} user={me ? { name: me.display_name, username: me.username, avatar: me.avatar_url, href: `${P}/u/${me.username}/` } : null}
             home={P + '/'}
-            legal={[{ href: P + '/shartlar/', label: ct(lang, 'termsTitle') }, { href: P + '/maxfiylik/', label: ct(lang, 'privacyTitle') }]}
+            legal={[{ href: P + '/terms/', label: ct(lang, 'termsTitle') }, { href: P + '/privacy/', label: ct(lang, 'privacyTitle') }]}
             extra={{ href: site.catalog + P + '/', label: ct(lang, 'navCatalog'), sub: ct(lang, 'catalogSub').replace('{n}', size.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')) }} />
           {children}
         </div>

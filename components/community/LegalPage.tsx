@@ -7,7 +7,7 @@ export default function LegalPage({ kind, lang }: { kind: 'terms' | 'privacy'; l
   const d = legalDoc(kind, lang);
   const P = PREFIX[lang];
   const contact = (process.env.CM_CONTACT || '').trim();
-  const other = kind === 'terms' ? { href: P + '/maxfiylik/', label: legalDoc('privacy', lang).title } : { href: P + '/shartlar/', label: legalDoc('terms', lang).title };
+  const other = kind === 'terms' ? { href: P + '/privacy/', label: legalDoc('privacy', lang).title } : { href: P + '/terms/', label: legalDoc('terms', lang).title };
   const date = new Date(LEGAL_DATE + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'ru' ? 'ru-RU' : 'uz-UZ', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <main id="main" className="main">

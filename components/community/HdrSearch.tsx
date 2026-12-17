@@ -8,7 +8,7 @@ export default function HdrSearch({ action, ph, label }: { action: string; ph: s
   const path = usePathname();
   const sp = useSearchParams();
   // Qidiruv sahifasida so'rov maydonda qoladi
-  useEffect(() => { if (ref.current) ref.current.value = path.endsWith('/qidiruv/') ? sp.get('q') || '' : ''; }, [path, sp]);
+  useEffect(() => { if (ref.current) ref.current.value = path.endsWith('/search/') ? sp.get('q') || '' : ''; }, [path, sp]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;

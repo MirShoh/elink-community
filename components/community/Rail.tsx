@@ -37,7 +37,7 @@ export default async function Rail({ lang, top }: { lang: Lang; top?: React.Reac
               </a>
             ))}
           </div>
-          <a className="box-more" href={PREFIX[lang] + '/azolar/'}>{ct(lang, 'allMembers')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></a>
+          <a className="box-more" href={PREFIX[lang] + '/members/'}>{ct(lang, 'allMembers')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></a>
         </div>
       ) : null}
     </aside>

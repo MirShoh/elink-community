@@ -16,5 +16,5 @@ export async function POST(req: Request) {
     if (isToken(t)) await rpc('cm_logout_all', { p_token_hash: sha256hex(t) });
   }
   await dropSession();
-  return go(returnUrl(form?.get('qaytish')));
+  return go(returnUrl(form?.get('next') ?? form?.get('qaytish')));
 }

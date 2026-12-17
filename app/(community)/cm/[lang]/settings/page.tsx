@@ -15,7 +15,7 @@ import DeleteAccount from '@/components/community/DeleteAccount';
 import { catalogCategories } from '@/lib/server/community';
 import { dbGet } from '@/lib/server/db';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ yangi?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ new?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -28,13 +28,13 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const lang: Lang = isLang(l) ? l : 'uz';
   const P = PREFIX[lang];
   const me = await currentUser();
-  if (!me) redirect(`${P}/kirish/?qaytish=${encodeURIComponent(P + '/sozlamalar/')}`);
+  if (!me) redirect(`${P}/login/?next=${encodeURIComponent(P + '/settings/')}`);
   const [u, nt] = await Promise.all([userByName(me.username), dbGet<{ tg_notify: boolean; interests: string[] }[]>(`/rest/v1/cm_users?select=tg_notify,interests&id=eq.${me.id}&limit=1`)]);
   const cats = await catalogCategories(lang);
   const hasTg = me.providers.includes('telegram');
-  const welcome = (await searchParams).yangi === '1';
+  const welcome = (await searchParams).new === '1';
   const on = providersOn();
-  const back = encodeURIComponent(P + '/sozlamalar/');
+  const back = encodeURIComponent(P + '/settings/');
   const methods: { id: string; label: string; icon: string; color: string; avail: boolean }[] = [
     { id: 'telegram', label: 'Telegram', icon: 'fa-brands fa-telegram', color: '#229ED9', avail: on.telegram },
     { id: 'google', label: 'Google', icon: 'fa-brands fa-google', color: '#ea4335', avail: on.google },
@@ -58,7 +58,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
                   <span className="st-ico" style={{ background: m.color }} aria-hidden="true"><i className={m.icon} /></span>
                   <b>{m.label}</b>
                   {has ? <span className="chip chip-ok"><i className="fa-solid fa-check" aria-hidden="true" />{ct(lang, 'connected')}</span>
-                    : m.avail ? <a className="btn btn-sm" href={`${P}/kirish/?qaytish=${back}${m.id === 'email' ? '&usul=email' : ''}`}>{ct(lang, 'connect')}</a> : <span className="st-off">—</span>}
+                    : m.avail ? <a className="btn btn-sm" href={`${P}/login/?next=${back}${m.id === 'email' ? '&usul=email' : ''}`}>{ct(lang, 'connect')}</a> : <span className="st-off">—</span>}
                 </div>
               );
             })}
@@ -74,22 +74,22 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         <section className="card form" aria-labelledby="st-n">
           <h2 id="st-n" className="form-h"><i className="fa-solid fa-bell" aria-hidden="true" /> {ct(lang, 'setNotify')}</h2>
           {hasTg ? <TgNotifyToggle lang={lang} init={nt?.[0]?.tg_notify !== false} />
-            : <p className="st-hint">{ct(lang, 'tgNotifyNeedTg')}{on.telegram ? <> <a href={`${P}/kirish/?qaytish=${back}`} style={{ textDecoration: 'underline' }}>{ct(lang, 'connect')}</a></> : null}</p>}
+            : <p className="st-hint">{ct(lang, 'tgNotifyNeedTg')}{on.telegram ? <> <a href={`${P}/login/?next=${back}`} style={{ textDecoration: 'underline' }}>{ct(lang, 'connect')}</a></> : null}</p>}
         </section>
 
         <section className="card form" aria-labelledby="st-g">
           <h2 id="st-g" className="form-h"><i className="fa-solid fa-globe" aria-hidden="true" /> {ct(lang, 'langLabel')}</h2>
           <div className="st-langs">
-            {LANGS.map(x => <a key={x} href={PREFIX[x] + '/sozlamalar/'} hrefLang={x} lang={x} aria-current={x === lang ? 'true' : undefined}>{LABEL[x]}</a>)}
+            {LANGS.map(x => <a key={x} href={PREFIX[x] + '/settings/'} hrefLang={x} lang={x} aria-current={x === lang ? 'true' : undefined}>{LABEL[x]}</a>)}
           </div>
         </section>
 
         <section className="card form" aria-labelledby="st-o">
           <h2 id="st-o" className="form-h"><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" /> {ct(lang, 'setSession')}</h2>
           <div className="st-out">
-            <form method="post" action="/api/auth/logout"><input type="hidden" name="qaytish" value={P + '/'} />
+            <form method="post" action="/api/auth/logout"><input type="hidden" name="next" value={P + '/'} />
               <button className="btn btn-danger" type="submit"><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />{ct(lang, 'logout')}</button></form>
-            <form method="post" action="/api/auth/logout"><input type="hidden" name="qaytish" value={P + '/'} /><input type="hidden" name="all" value="1" />
+            <form method="post" action="/api/auth/logout"><input type="hidden" name="next" value={P + '/'} /><input type="hidden" name="all" value="1" />
               <button className="btn" type="submit"><i className="fa-solid fa-laptop-mobile" aria-hidden="true" />{ct(lang, 'logoutAll')}</button></form>
           </div>
           <p className="st-hint">{ct(lang, 'logoutAllHint')}</p>

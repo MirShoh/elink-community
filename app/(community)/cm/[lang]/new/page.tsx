@@ -9,7 +9,7 @@ import Rail from '@/components/community/Rail';
 import PageHead from '@/components/community/PageHead';
 import TextPostForm from '@/components/community/TextPostForm';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ u?: string; tur?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ u?: string; type?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -22,16 +22,16 @@ export default async function NewPostPage({ params, searchParams }: Props) {
   const lang: Lang = isLang(l) ? l : 'uz';
   const sp = await searchParams;
   const u = String(sp.u || '').slice(0, 1000);
-  const tur = sp.tur === 'savol' ? 'question' : sp.tur === 'tajriba' ? 'experience' : 'share';
+  const tur = sp.type === 'question' ? 'question' : sp.type === 'experience' ? 'experience' : 'share';
   const me = await currentUser();
   const P = PREFIX[lang];
-  const back = P + '/yangi/' + (u ? '?u=' + encodeURIComponent(u) : tur !== 'share' ? '?tur=' + sp.tur : '');
+  const back = P + '/new/' + (u ? '?u=' + encodeURIComponent(u) : tur !== 'share' ? '?type=' + sp.type : '');
   const kinds: [string, string, string, Parameters<typeof ct>[1], Parameters<typeof ct>[1]][] = [
-    ['share', '', 'fa-share-nodes', 'kindShare', 'kindShareSub'], ['experience', 'tajriba', 'fa-lightbulb', 'kindExperience', 'kindExperienceSub'], ['question', 'savol', 'fa-circle-question', 'kindQuestion', 'kindQuestionSub']];
+    ['share', '', 'fa-share-nodes', 'kindShare', 'kindShareSub'], ['experience', 'experience', 'fa-lightbulb', 'kindExperience', 'kindExperienceSub'], ['question', 'question', 'fa-circle-question', 'kindQuestion', 'kindQuestionSub']];
   const picker = (
     <nav className="kpick" aria-label={ct(lang, 'newTitle')}>
       {kinds.map(([k, q, ic, t, s]) => (
-        <a key={k} href={P + '/yangi/' + (q ? '?tur=' + q : '')} className={'kpick-i kpick-' + k} aria-current={tur === k ? 'page' : undefined}>
+        <a key={k} href={P + '/new/' + (q ? '?type=' + q : '')} className={'kpick-i kpick-' + k} aria-current={tur === k ? 'page' : undefined}>
           <span className="kpick-ico" aria-hidden="true"><i className={'fa-solid ' + ic} /></span><b>{ct(lang, t)}</b><small>{ct(lang, s)}</small>
         </a>
       ))}
@@ -48,7 +48,7 @@ export default async function NewPostPage({ params, searchParams }: Props) {
             <div className="card empty">
               <span className="empty-ico" aria-hidden="true"><i className="fa-solid fa-right-to-bracket" /></span>
               <p>{ct(lang, 'signInToPost')}</p>
-              <a className="btn btn-ink" href={`${P}/kirish/?qaytish=${encodeURIComponent(back)}`}>{ct(lang, 'signIn')}</a>
+              <a className="btn btn-ink" href={`${P}/login/?next=${encodeURIComponent(back)}`}>{ct(lang, 'signIn')}</a>
             </div>
           </>)}
         </div>

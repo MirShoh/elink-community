@@ -59,7 +59,7 @@ export default async function PostPage({ params }: Props) {
         {p.status === 'published' ? (
           <Comments lang={lang} postId={p.id} comments={comments} liked={await likedComments(me, comments.map(c => c.id))}
             me={me ? { id: me.id, name: me.display_name, avatar: me.avatar_url, mod } : null}
-            loginHref={`${P}/kirish/?qaytish=${encodeURIComponent(`${P}/p/${p.id}/#izohlar`)}`} owners={owners.map(o => o.id)}
+            loginHref={`${P}/login/?next=${encodeURIComponent(`${P}/p/${p.id}/#izohlar`)}`} owners={owners.map(o => o.id)}
             question={p.kind === 'question' ? { authorId: p.user_id, accepted: p.accepted_comment_id } : null} />
         ) : p.status === 'pending' ? <div className="note" style={{ marginTop: 14 }}><i className="fa-solid fa-hourglass-half" aria-hidden="true" />{ct(lang, 'pendingHint')}</div>
           : <div className="note" style={{ marginTop: 14 }}><i className="fa-solid fa-eye-slash" aria-hidden="true" />{ct(lang, 'postHiddenNote')}</div>}
