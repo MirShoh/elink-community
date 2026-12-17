@@ -2053,14 +2053,14 @@ html.cm-boot body::before { content: 'e'; position: fixed; top: 50%; left: 50%; 
   animation: cmLogoFlip 1.6s cubic-bezier(.7, 0, .3, 1) infinite, cmLogoShine 1.6s ease-in-out infinite, cmBootHide 0s 3s forwards; }
 html.cm-boot body::after { content: ''; position: fixed; top: 50%; left: 50%; z-index: 2147483001; pointer-events: none;
   width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; box-sizing: border-box;
-  border: 3px solid color-mix(in srgb, #7c5cff 14%, transparent); border-top-color: #7c5cff; border-right-color: #ec4899;
+  border: 3px solid color-mix(in srgb, #7c5cff 14%, transparent); border-top-color: #7c5cff; border-right-color: #7c5cff;
   animation: cmOrbit .9s linear infinite, cmBootHide 0s 3s forwards; }
 /* belgi: turib turadi → qirrasiga burilib, narigi tomondan yana old yuzi bilan chiqadi ("e" teskari ko'rinmaydi) → biroz "sakraydi" */
 @keyframes cmLogoFlip { 0%, 30% { transform: perspective(300px) rotateY(0) scale(1); } 52% { transform: perspective(300px) rotateY(90deg) scale(.9); }
   52.01% { transform: perspective(300px) rotateY(-90deg) scale(.9); } 78% { transform: perspective(300px) rotateY(0) scale(1.07); } 100% { transform: perspective(300px) rotateY(0) scale(1); } }
 @keyframes cmLogoShine { 0%, 20% { background-position: -150% 0, 0 0; } 60%, 100% { background-position: 250% 0, 0 0; } }
 @keyframes cmOrbit { to { transform: rotate(360deg); } }
-/* chiqish: yoy yoyilib yo'qoladi, belgi kattalashib eriydi, parda ochiladi */
+/* (yoy — bitta binafsha rang) chiqish: yoy yoyilib yo'qoladi, belgi kattalashib eriydi, parda ochiladi */
 html.cm-boot-out::before { transition: opacity .4s ease; opacity: 0; }
 html.cm-boot-out body::before { animation: cmLogoOut .4s ease forwards; }
 html.cm-boot-out body::after { animation: cmOrbitOut .35s ease forwards; }
