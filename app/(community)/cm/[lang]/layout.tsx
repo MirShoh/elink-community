@@ -32,6 +32,9 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 const THEME_HEAD = `(function(){try{var t=localStorage.getItem('cm_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();`;
 // Mehmonning birinchi tashrifi: intro chizilguncha sayt ko'rinib qolmasin (Intro.tsx klassni olib tashlaydi; CSS 4 s dan keyin baribir ko'rsatadi)
+// Har to'liq yuklanishda (yangilash, havolani ochish) qisqa "zanjir" animatsiyasi; birinchi tashrifdagi intro bo'lsa — u o'z belgisini ko'rsatadi.
+// Sahifa tayyor bo'lgach (DOMContentLoaded, kamida 0,7 s) yumshoq yo'qoladi; JS ishlamasa CSS 3 s da o'zi yashiradi. Ichki o'tishlarda chiqmaydi.
+const BOOT_HEAD = `(function(){try{var d=document.documentElement;if(d.classList.contains('cm-intro-wait')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('cm-boot');var go=function(){setTimeout(function(){d.classList.add('cm-boot-out');setTimeout(function(){d.classList.remove('cm-boot','cm-boot-out');},420);},Math.max(0,700-performance.now()));};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();`;
 const INTRO_HEAD = `(function(){try{if(!localStorage.getItem('cm_intro')&&!/\\/(login|collection)\\//.test(location.pathname))document.documentElement.classList.add('cm-intro-wait');}catch(e){}})();`;
 
 export default async function CommunityLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
@@ -57,7 +60,7 @@ export default async function CommunityLayout({ children, params }: { children: 
     <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <head>
         {/* Mavzu sahifa chizilishidan oldin qo'yiladi (oq miltillash bo'lmasin). next/script: 404 kabi brauzerda chiziladigan sahifalarda ham ishlaydi */}
-        <Script id="cm-theme" strategy="beforeInteractive" nonce={nonce}>{me ? THEME_HEAD : THEME_HEAD + INTRO_HEAD}</Script>
+        <Script id="cm-theme" strategy="beforeInteractive" nonce={nonce}>{(me ? THEME_HEAD : THEME_HEAD + INTRO_HEAD) + BOOT_HEAD}</Script>
         <meta name="robots" content={site.test ? 'noindex, nofollow' : 'index, follow'} />
       </head>
       <body>

@@ -2040,3 +2040,28 @@ body { min-height: 100dvh; }
 .fl-u:hover b { color: var(--acc); }
 .fl-i .btn { flex-shrink: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ── Har yuklanishda: "zanjir" animatsiyasi (layout.tsx BOOT_HEAD) — ikki halqa uchib kelib ulanadi (eLink = havola), ostida eLink yozuvi ── */
+html.cm-boot::before { content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: radial-gradient(40% 30% at 30% 35%, color-mix(in srgb, #a78bfa 28%, transparent), transparent 70%),
+              radial-gradient(40% 30% at 70% 65%, color-mix(in srgb, #f9a8d4 24%, transparent), transparent 70%), var(--bg);
+  animation: cmBootHide 0s 3s forwards; }
+html.cm-boot body::before, html.cm-boot body::after { content: ''; position: fixed; top: 50%; left: 50%; z-index: 2147483001; pointer-events: none;
+  width: 54px; height: 32px; margin: -34px 0 0 -27px; border-radius: 18px; border: 6px solid; box-sizing: border-box; }
+html.cm-boot body::before { border-color: #7c5cff; animation: cmLinkA 1.1s cubic-bezier(.65, 0, .35, 1) infinite, cmBootHide 0s 3s forwards; }
+html.cm-boot body::after { border-color: #ec4899; animation: cmLinkB 1.1s cubic-bezier(.65, 0, .35, 1) infinite, cmBootHide 0s 3s forwards; }
+html.cm-boot::after { content: 'eLink'; position: fixed; top: calc(50% + 22px); left: 0; right: 0; z-index: 2147483002; pointer-events: none; text-align: center;
+  font: 800 20px/1 var(--font-jakarta), system-ui, sans-serif; letter-spacing: .02em; color: transparent;
+  background: linear-gradient(90deg, #7c5cff, #ec4899, #7c5cff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text;
+  animation: cmWord 1.4s linear infinite, cmFadeIn .3s ease both, cmBootHide 0s 3s forwards; }
+/* halqalar: chetdan uchib kelib bir-biriga kiradi, ulanganda biroz buriladi, keyin yana ajraladi */
+@keyframes cmLinkA { 0%, 100% { transform: translateX(-34px) rotate(0); } 45%, 60% { transform: translateX(-12px) rotate(-18deg); } }
+@keyframes cmLinkB { 0%, 100% { transform: translateX(34px) rotate(0); } 45%, 60% { transform: translateX(12px) rotate(-18deg); } }
+@keyframes cmWord { to { background-position: -200% 0; } }
+/* chiqish: halqalar mahkam ulanib kichrayadi, parda eriydi */
+html.cm-boot-out::before { transition: opacity .4s ease; opacity: 0; }
+html.cm-boot-out::after { transition: opacity .25s ease, transform .4s ease; opacity: 0; transform: translateY(6px); }
+html.cm-boot-out body::before, html.cm-boot-out body::after { animation: cmLinkOut .4s ease forwards; }
+@keyframes cmLinkOut { to { transform: translateX(0) rotate(-45deg) scale(.4); opacity: 0; } }
+/* zaxira: skript ishlamasa 3 s da parda o'zi yo'qoladi */
+@keyframes cmBootHide { to { visibility: hidden; } }
