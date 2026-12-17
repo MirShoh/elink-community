@@ -15,7 +15,10 @@ type L = { profile: string; saved: string; notif: string; settings: string; mod:
 export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { lang: Lang; user: MenuUser | null; unread: number; modN: number; isMod: boolean; labels: L }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const path = (usePathname() || '/').replace(/^\/(ru|en)(?=\/|$)/, '') || '/';
+  const full = usePathname() || '/';
+  const path = full.replace(/^\/(ru|en)(?=\/|$)/, '') || '/';
+  // Boshqa sahifaga o'tilganda menyu yopiladi (layout saqlanib qolgani uchun o'zi yopilmasdi)
+  useEffect(() => { setOpen(false); }, [full]);
   const P = PREFIX[lang];
   useEffect(() => {
     if (!open) return;
@@ -48,7 +51,7 @@ export default function UserMenu({ lang, user, unread, modN, isMod, labels }: { 
         {dot ? <span className="um-dot" aria-hidden="true">{dot > 99 ? '99+' : dot}</span> : null}
       </button>
       {open ? (
-        <div className={'um-panel fade' + (user ? '' : ' um-sm')} role="menu">
+        <div className={'um-panel fade' + (user ? '' : ' um-sm')} role="menu" onClick={e => { if ((e.target as Element).closest('a')) setOpen(false); }}>
           {user ? (
             <>
               <a className="um-head" href={`${P}/u/${user.username}/`} role="menuitem">
