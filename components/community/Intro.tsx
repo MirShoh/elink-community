@@ -46,7 +46,7 @@ function browserLang(): Lang | null {
   return null;
 }
 /** Intro kutilayotgan paytdagi yashirish (layout'dagi skript qo'yadi) olib tashlanadi */
-const unhide = () => document.documentElement.classList.remove('cm-intro-wait');
+const unhide = () => document.documentElement.classList.remove('cm-intro-wait', 'cm-intro-out');
 
 function Art({ n, t, lang }: { n: number; t: (typeof T)[Lang]; lang: Lang }) {
   if (n === 1) return (
@@ -101,7 +101,12 @@ export default function Intro({ lang, size }: { lang: Lang; size: number }) {
       if (!localStorage.getItem(KEY) && !/\/(login|collection)\//.test(p)) {
         // Til manzilda aniq berilmagan bo'lsa (/ru/, /en/ emas) — brauzer tiliga qarab oldindan tanlanadi
         if (!/^\/(ru|en)(\/|$)/.test(p)) { const b = browserLang(); if (b) setSel(b); }
-        setShow(true);
+        // Yuklanish belgisi kamida ~1,2 s ko'rinadi (tez internetda ham), so'ng yumshoq yo'qolib intro ochiladi
+        const d = document.documentElement;
+        if (!d.classList.contains('cm-intro-wait')) { setShow(true); return; }
+        const t1 = window.setTimeout(() => d.classList.add('cm-intro-out'), Math.max(0, 1200 - performance.now()));
+        const t2 = window.setTimeout(() => setShow(true), Math.max(0, 1200 - performance.now()) + 300);
+        return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
       } else unhide();
     } catch { unhide(); /* localStorage yo'q — intro ko'rsatilmaydi */ }
   }, []);

@@ -2002,13 +2002,23 @@ html.dark .sv-toast > i { color: #16a34a; }
 .sv-foot .btn { justify-content: center; height: 46px; border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .sv-toast, .sv-sheet, .sv-back { animation: none; } }
 /* Birinchi tashrif: intro chizilguncha o'rtada eLink belgisi (yuklanmoqda) */
-html.cm-intro-wait::before { content: 'e'; position: fixed; left: 50%; top: 50%; z-index: 1; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 20px;
-  display: grid; place-items: center; font: 800 32px/1 system-ui, sans-serif; color: #fff; background: linear-gradient(140deg, #8b6dff, #5b3df5);
-  box-shadow: 0 16px 34px -14px rgba(91, 61, 245, .8); animation: cmPulse 1.1s ease-in-out infinite; }
-html.cm-intro-wait::after { content: ''; position: fixed; left: 50%; top: calc(50% + 52px); width: 72px; height: 4px; margin-left: -36px; border-radius: 99px;
-  background: linear-gradient(90deg, transparent, #7c5cff, transparent) 0 0 / 200% 100%, color-mix(in srgb, #7c5cff 18%, transparent); animation: cmBar 1.1s linear infinite; }
-@keyframes cmPulse { 50% { transform: scale(.92); } }
+html.cm-intro-wait::before { content: 'e'; position: fixed; left: 50%; top: 50%; z-index: 1; width: 76px; height: 76px; margin: -58px 0 0 -38px; border-radius: 24px;
+  display: grid; place-items: center; font: 800 38px/1 system-ui, sans-serif; color: #fff; background: linear-gradient(140deg, #8b6dff, #5b3df5);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 18px 40px -16px rgba(91, 61, 245, .9);
+  animation: cmPop .5s cubic-bezier(.34, 1.56, .64, 1) both, cmGlow 1.4s ease-out .5s infinite; }
+html.cm-intro-wait::after { content: ''; position: fixed; left: 50%; top: calc(50% + 40px); width: 96px; height: 5px; margin-left: -48px; border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #7c5cff, #c4b5fd, transparent) 0 0 / 200% 100% no-repeat, color-mix(in srgb, #7c5cff 16%, transparent);
+  animation: cmFadeIn .4s ease .15s both, cmBar 1.1s linear infinite; }
+html.cm-intro-out::before { animation: cmOut .32s ease forwards; }
+html.cm-intro-out::after { animation: cmOutBar .25s ease forwards; }
+@keyframes cmPop { from { opacity: 0; transform: scale(.55) rotate(-8deg); } }
+@keyframes cmGlow { 0% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 18px 40px -16px rgba(91, 61, 245, .9), 0 0 0 0 rgba(124, 92, 255, .45); }
+  100% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 18px 40px -16px rgba(91, 61, 245, .9), 0 0 0 22px rgba(124, 92, 255, 0); } }
+@keyframes cmFadeIn { from { opacity: 0; } }
+@keyframes cmOut { to { opacity: 0; transform: scale(1.25); } }
+@keyframes cmOutBar { to { opacity: 0; } }
 @keyframes cmBar { from { background-position: 100% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { html.cm-intro-wait::before, html.cm-intro-wait::after { animation: none; } }
 /* Telefonda 100vh = manzil satri yashiringandagi balandlik → qisqa sahifalar (kirish) ham ~60px aylanardi. dvh — ko'rinib turgan balandlik */
 body { min-height: 100dvh; }
 
