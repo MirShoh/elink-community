@@ -2,15 +2,15 @@
 // akkaunt (yangi bo'lsa yaratiladi; rasmiy vidjet bilan bir xil "telegram" akkaunti) + sessiya cookie'si.
 import { cookies } from 'next/headers';
 import { hit, loginWith } from '@/lib/server/auth';
-import { reqMeta } from '@/lib/server/auth-route';
+import { cors, reqMeta } from '@/lib/server/auth-route';
 import { rpc } from '@/lib/server/db';
 import { isToken, sha256hex } from '@/lib/auth/core';
 import { TG_LOGIN_COOKIE } from '@/lib/server/tg-bot';
 
 export const dynamic = 'force-dynamic';
-const J = (b: object) => Response.json(b, { headers: { 'Cache-Control': 'no-store' } });
 
 export async function GET(req: Request) {
+  const J = (b: object) => Response.json(b, { headers: { 'Cache-Control': 'no-store', ...cors(req) } });
   const jar = await cookies();
   const t = jar.get(TG_LOGIN_COOKIE)?.value;
   if (!isToken(t)) return J({ state: 'expired' });
