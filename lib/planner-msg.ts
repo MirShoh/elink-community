@@ -17,23 +17,23 @@ const f = (k: keyof typeof T, l: string, v: Record<string, string | number> = {}
 export const plannerLink = (url: string, lang: string) => { const u = new URL(url); u.pathname = ['', '/ru', '/en'][li(lang)] + u.pathname; return u.toString(); };
 
 export const soonMsg = (m: Soon) => ({
-  text: `<b>${m.mins <= 0 ? f('now', m.lang) : m.mins === 60 ? f('hour', m.lang) : f('in', m.lang, { n: m.mins })}</b>, ${esc(m.time)}\n${esc(m.title)}`,
-  reply_markup: { inline_keyboard: [[{ text: f('done', m.lang), callback_data: 'pl:d:' + m.id }, { text: f('later', m.lang), callback_data: 'pl:l:' + m.id }]] },
+  text: `⏰ <b>${m.mins <= 0 ? f('now', m.lang) : m.mins === 60 ? f('hour', m.lang) : f('in', m.lang, { n: m.mins })}</b>, ${esc(m.time)}\n${esc(m.title)}`,
+  reply_markup: { inline_keyboard: [[{ text: '✅ ' + f('done', m.lang), callback_data: 'pl:d:' + m.id }, { text: '🕐 ' + f('later', m.lang), callback_data: 'pl:l:' + m.id }]] },
 });
 export function digestMsg(m: Digest, url: string) {
   const show = m.items.slice(0, 15), lines: string[] = [];
-  if (m.n) lines.push(`<b>${f('day', m.lang, { n: m.n })}</b>`, ...show.map(x => `• ${x.time ? esc(x.time) + ' ' : ''}${esc(x.title)}`));
+  if (m.n) lines.push(`📋 <b>${f('day', m.lang, { n: m.n })}</b>`, ...show.map(x => `• ${x.time ? esc(x.time) + ' ' : ''}${esc(x.title)}`));
   if (m.n > show.length) lines.push(f('more', m.lang, { n: m.n - show.length }));
-  if (m.late) lines.push((m.n ? '\n' : '') + f('late', m.lang, { n: m.late }));
-  return { text: lines.join('\n'), reply_markup: { inline_keyboard: [[{ text: f('open', m.lang), url: plannerLink(url, m.lang) }]] } };
+  if (m.late) lines.push((m.n ? '\n' : '') + '⚠️ ' + f('late', m.lang, { n: m.late }));
+  return { text: lines.join('\n'), reply_markup: { inline_keyboard: [[{ text: '📅 ' + f('open', m.lang), url: plannerLink(url, m.lang) }]] } };
 }
 /** Tugma bosilgandan keyin xabar o'rniga chiqadigan matn */
 export function actMsg(a: Act): string {
-  if (a.r === 'gone') return f('gone', a.lang);
+  if (a.r === 'gone') return 'ℹ️ ' + f('gone', a.lang);
   const d = a.next && /^\d{4}-(\d\d)-(\d\d)$/.exec(a.next);
   const head = a.r === 'done' ? f('done', a.lang) : f(a.tomorrow ? 'movedT' : 'moved', a.lang, { t: a.time || '' });
   const t = esc(a.title || '');
-  return `<b>${head}</b>\n${a.r === 'done' ? `<s>${t}</s>` : t}${d ? '\n' + f('next', a.lang, { d: d[2] + '.' + d[1] }) : ''}`;
+  return `${a.r === 'done' ? '✅' : '🕐'} <b>${head}</b>\n${a.r === 'done' ? `<s>${t}</s>` : t}${d ? '\n🔁 ' + f('next', a.lang, { d: d[2] + '.' + d[1] }) : ''}`;
 }
 /** "pl:d:<id>" → amal */
 export const parseAct = (s: unknown) => { const m = /^pl:([dl]):([A-Za-z0-9_-]{4,40})$/.exec(String(s ?? '')); return m ? { act: m[1] === 'd' ? 'done' : 'later', id: m[2] } : null; };

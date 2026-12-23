@@ -14,9 +14,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // Til tartibi: uz, ru, en
 const T = {
-  ok: ['<b>eLink\'ga kirdingiz</b>\nSaytga qayting, sahifa o\'zi ochiladi.\n\nBu siz bo\'lmasangiz, <a href="{set}">barcha qurilmalardan chiqing</a>.',
-       '<b>Вы вошли в eLink</b>\nВернитесь на сайт, страница откроется сама.\n\nЕсли это были не вы, <a href="{set}">выйдите на всех устройствах</a>.',
-       '<b>You are signed in to eLink</b>\nGo back to the site, the page will open by itself.\n\nIf this was not you, <a href="{set}">sign out on all devices</a>.'],
+  ok: ['✅ <b>eLink\'ga kirdingiz</b>\nSaytga qayting, sahifa o\'zi ochiladi.\n\n🔒 Bu siz bo\'lmasangiz, <a href="{set}">barcha qurilmalardan chiqing</a>.',
+       '✅ <b>Вы вошли в eLink</b>\nВернитесь на сайт, страница откроется сама.\n\n🔒 Если это были не вы, <a href="{set}">выйдите на всех устройствах</a>.',
+       '✅ <b>You are signed in to eLink</b>\nGo back to the site, the page will open by itself.\n\n🔒 If this was not you, <a href="{set}">sign out on all devices</a>.'],
   old: ['⌛ Bu havolaning muddati tugagan yoki u allaqachon ishlatilgan.\nSaytda "Telegram orqali kirish" tugmasini qayta bosing.',
         '⌛ Ссылка устарела или уже использована.\nНажмите «Войти через Telegram» на сайте ещё раз.',
         '⌛ This link has expired or was already used.\nPress "Sign in with Telegram" on the site again.'],
