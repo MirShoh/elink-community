@@ -14,9 +14,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // Til tartibi: uz, ru, en
 const T = {
-  ok: ['✅ <b>Kirish tasdiqlandi.</b>\nSaytga qayting — u o\'zi ochiladi.\n\nAgar siz hozir {site} saytida "Telegram orqali kirish" tugmasini bosmagan bo\'lsangiz, bu xabarni e\'tiborsiz qoldiring va hech kimga bot havolasini yubormang.',
-       '✅ <b>Вход подтверждён.</b>\nВернитесь на сайт — он откроется сам.\n\nЕсли вы сейчас не нажимали «Войти через Telegram» на {site}, проигнорируйте это сообщение и никому не пересылайте ссылку на бота.',
-       '✅ <b>Sign-in confirmed.</b>\nGo back to the site — it will continue on its own.\n\nIf you did not just press "Sign in with Telegram" on {site}, ignore this message and do not forward the bot link to anyone.'],
+  ok: ['<b>eLink\'ga kirdingiz</b>\nSaytga qayting, sahifa o\'zi ochiladi.\n\nBu siz bo\'lmasangiz, <a href="{set}">barcha qurilmalardan chiqing</a>.',
+       '<b>Вы вошли в eLink</b>\nВернитесь на сайт, страница откроется сама.\n\nЕсли это были не вы, <a href="{set}">выйдите на всех устройствах</a>.',
+       '<b>You are signed in to eLink</b>\nGo back to the site, the page will open by itself.\n\nIf this was not you, <a href="{set}">sign out on all devices</a>.'],
   old: ['⌛ Bu havolaning muddati tugagan yoki u allaqachon ishlatilgan.\nSaytda "Telegram orqali kirish" tugmasini qayta bosing.',
         '⌛ Ссылка устарела или уже использована.\nНажмите «Войти через Telegram» на сайте ещё раз.',
         '⌛ This link has expired or was already used.\nPress "Sign in with Telegram" on the site again.'],
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   const li = pre ? ['uz', 'ru', 'en'].indexOf(pre[1]) : 0;
   const arg = pre ? pre[2] : raw;
   const site = esc(new URL(authCfg().base).hostname);
-  const say = (k: keyof typeof T) => tgSend(m.chat!.id, T[k][li].replace('{site}', site));
+  const say = (k: keyof typeof T) => tgSend(m.chat!.id, T[k][li].replace('{site}', site).replace('{set}', `${authCfg().base}${['', '/ru', '/en'][li]}/settings/`));
   if (!arg) { await say('hi'); return new Response('ok'); }
   if (!isToken(arg)) { await say('old'); return new Response('ok'); }
   const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(' ').trim() || m.from.username || 'Telegram';

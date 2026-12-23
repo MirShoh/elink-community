@@ -19,10 +19,5 @@ export async function tgCall(method: string, body: object): Promise<boolean> {
 
 /** Botdan foydalanuvchiga xabar (javobni kutmaydi; xato bo'lsa jim) */
 export async function tgSend(chatId: number | string, text: string) {
-  const t = authCfg().tgToken;
-  if (!t) return;
-  await fetch(`https://api.telegram.org/bot${t}/sendMessage`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000),
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-  }).catch(() => {});
+  await tgCall('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true });
 }
