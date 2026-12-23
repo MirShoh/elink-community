@@ -4,11 +4,12 @@
 import { rpc } from '@/lib/server/db';
 import { isToken, safeEq, sha256hex } from '@/lib/auth/core';
 import { tgSend, webhookSecret } from '@/lib/server/tg-bot';
+import { plannerButton } from '@/lib/server/planner-remind';
 import { authCfg } from '@/lib/server/auth';
 
 export const dynamic = 'force-dynamic';
 
-type Upd = { message?: { text?: string; chat?: { id: number; type?: string }; from?: { id: number; is_bot?: boolean; first_name?: string; last_name?: string; username?: string; language_code?: string } } };
+type Upd = { callback_query?: Parameters<typeof plannerButton>[0]; message?: { text?: string; chat?: { id: number; type?: string }; from?: { id: number; is_bot?: boolean; first_name?: string; last_name?: string; username?: string; language_code?: string } } };
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Til tartibi: uz, ru, en
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
   const sec = webhookSecret();
   if (!sec || !safeEq(String(req.headers.get('x-telegram-bot-api-secret-token') || ''), sec)) return new Response('no', { status: 403 });
   const u = await req.json().catch(() => ({})) as Upd;
+  if (u.callback_query) { await plannerButton(u.callback_query); return new Response('ok'); }
   const m = u.message;
   // Telegram'ga har doim 200 qaytaramiz (aks holda u xabarni qayta-qayta yuboradi)
   if (!m?.from || m.from.is_bot || !m.chat || m.chat.type !== 'private' || typeof m.text !== 'string') return new Response('ok');
