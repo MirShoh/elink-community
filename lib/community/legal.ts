@@ -3,7 +3,7 @@
 // Bog'lanish manzili env CM_CONTACT dan (masalan @elink_support yoki pochta); yo'q bo'lsa — sayt ichidagi "Shikoyat" tugmasi.
 import type { Lang } from '@/lib/i18n/core';
 
-export const LEGAL_DATE = '2026-12-16';
+export const LEGAL_DATE = '2026-12-23';
 export type LegalSection = { h: string; p: string[] };
 export type LegalDoc = { title: string; lead: string; updated: string; sections: LegalSection[] };
 
@@ -139,6 +139,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
       { h: "1. Qanday ma'lumot olamiz", p: [
         "Kirish uchun: Telegram orqali — Telegram ID, ism va (bo'lsa) foydalanuvchi nomi, rasm; Google orqali — Google ID, ism, elektron pochta va rasm; pochta orqali — elektron pochta manzili. Telefon raqamingiz so'ralmaydi.",
         "Siz yozgan narsalar: profil (ism, foydalanuvchi nomi, bio, qiziqishlar), postlar, izohlar, savollar, layklar, saqlanganlar va to'plamlar, obunalar, tavsiyalar, shikoyatlar, sayt egaligi so'rovlari.",
+        "«Kun tartibim» (elink.uz): akkauntga kirgan bo'lsangiz, u yerda yozgan ishlaringiz, odatlaringiz, eslatma sozlamalaringiz va vaqt mintaqangiz. Ularni faqat o'zingiz ko'rasiz. Kirmasangiz, ishlar faqat brauzeringizda qoladi.",
         "Texnik ma'lumot: kirish seansi uchun cookie, brauzer turi (user-agent) va IP manzil — xavfsizlik va spamdan himoya uchun.",
       ] },
       { h: '2. Nima uchun ishlatamiz', p: [
@@ -149,10 +150,10 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         "Ismingiz, foydalanuvchi nomingiz, rasmingiz, bio, postlaringiz, izohlaringiz va ochiq to'plamlaringiz hammaga ko'rinadi. Elektron pochta, Telegram ID, IP va yopiq to'plamlar boshqalarga ko'rsatilmaydi.",
       ] },
       { h: '3. Cookie', p: [
-        "Faqat zarur cookie ishlatiladi: kirish seansi (httpOnly, 30 kungacha) va bir martalik kirish kodlari. Til, mavzu (kun/tun) va intro ko'rilgani brauzeringizning o'zida (localStorage) saqlanadi.",
+        "Faqat zarur cookie ishlatiladi: kirish seansi (httpOnly, 30 kungacha, elink.uz va community.elink.uz uchun umumiy) va bir martalik kirish kodlari. Til, mavzu (kun/tun) va intro ko'rilgani brauzeringizning o'zida (localStorage) saqlanadi.",
       ] },
       { h: '4. Kimlar bilan ulashiladi', p: [
-        "Telegram — bot orqali kirish va (yoqilgan bo'lsa) bildirishnomalar yuborish uchun. Google — Google orqali kirish uchun. Resend — kirish kodini pochtangizga yuborish uchun. Cloudflare — sayt trafigini himoya qilish va yetkazish uchun.",
+        "Telegram — bot orqali kirish va (yoqilgan bo'lsa) bildirishnomalar va ish eslatmalarini yuborish uchun. Google — Google orqali kirish uchun. Resend — kirish kodini pochtangizga yuborish uchun. Cloudflare — sayt trafigini himoya qilish va yetkazish uchun.",
         "Qonun talab qilgan hollarda vakolatli davlat organlariga.",
       ] },
       { h: '5. Qayerda va qancha saqlanadi', p: [
@@ -179,6 +180,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
       { h: '1. Какие данные мы получаем', p: [
         'Для входа: через Telegram — Telegram ID, имя, имя пользователя (если есть), фото; через Google — Google ID, имя, почта и фото; через почту — адрес электронной почты. Номер телефона не запрашивается.',
         'То, что вы пишете: профиль (имя, имя пользователя, био, интересы), посты, комментарии, вопросы, лайки, сохранённое и подборки, подписки, рекомендации, жалобы, заявки на владение сайтом.',
+        '«Мой день» (elink.uz): если вы вошли в аккаунт — ваши дела, привычки, настройки напоминаний и часовой пояс. Их видите только вы. Если вы не вошли, дела остаются только в вашем браузере.',
         'Технические данные: cookie сессии, тип браузера (user-agent) и IP-адрес — для безопасности и защиты от спама.',
       ] },
       { h: '2. Зачем', p: [
@@ -189,10 +191,10 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'Имя, имя пользователя, фото, био, посты, комментарии и открытые подборки видны всем. Почта, Telegram ID, IP и закрытые подборки другим не показываются.',
       ] },
       { h: '3. Cookie', p: [
-        'Используются только необходимые cookie: сессия входа (httpOnly, до 30 дней) и одноразовые коды входа. Язык, тема и просмотр интро хранятся в вашем браузере (localStorage).',
+        'Используются только необходимые cookie: сессия входа (httpOnly, до 30 дней, общая для elink.uz и community.elink.uz) и одноразовые коды входа. Язык, тема и просмотр интро хранятся в вашем браузере (localStorage).',
       ] },
       { h: '4. С кем мы делимся', p: [
-        'Telegram — для входа через бота и уведомлений (если включены). Google — для входа через Google. Resend — чтобы отправить код входа на почту. Cloudflare — для защиты и доставки трафика сайта.',
+        'Telegram — для входа через бота, уведомлений и напоминаний о делах (если включены). Google — для входа через Google. Resend — чтобы отправить код входа на почту. Cloudflare — для защиты и доставки трафика сайта.',
         'Государственным органам — только когда этого требует закон.',
       ] },
       { h: '5. Где и сколько хранится', p: [
@@ -219,6 +221,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
       { h: '1. What we collect', p: [
         'To sign you in: with Telegram — your Telegram ID, name, username (if any) and photo; with Google — your Google ID, name, email and photo; with email — your email address. We never ask for your phone number.',
         'What you write: your profile (name, username, bio, interests), posts, comments, questions, likes, saved items and collections, follows, recommendations, reports and site-ownership requests.',
+        'The elink.uz day planner: if you are signed in, your tasks, habits, reminder settings and time zone. Only you can see them. If you are not signed in, tasks stay in your browser only.',
         'Technical data: a session cookie, your browser type (user agent) and IP address — for security and spam protection.',
       ] },
       { h: '2. Why', p: [
@@ -229,10 +232,10 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'Your name, username, photo, bio, posts, comments and public collections are visible to everyone. Your email, Telegram ID, IP and private collections are never shown to others.',
       ] },
       { h: '3. Cookies', p: [
-        'Only necessary cookies: the sign-in session (httpOnly, up to 30 days) and one-time sign-in codes. Language, theme and whether you saw the intro are stored in your own browser (localStorage).',
+        'Only necessary cookies: the sign-in session (httpOnly, up to 30 days, shared by elink.uz and community.elink.uz) and one-time sign-in codes. Language, theme and whether you saw the intro are stored in your own browser (localStorage).',
       ] },
       { h: '4. Who we share with', p: [
-        'Telegram — for bot sign-in and notifications (if enabled). Google — for Google sign-in. Resend — to email you a sign-in code. Cloudflare — to protect and deliver site traffic.',
+        'Telegram — for bot sign-in, notifications and task reminders (if enabled). Google — for Google sign-in. Resend — to email you a sign-in code. Cloudflare — to protect and deliver site traffic.',
         'Authorities — only when the law requires it.',
       ] },
       { h: '5. Where and how long', p: [
