@@ -62,6 +62,8 @@ export default function CmLogin({ lang }: { lang: Lang }) {
   }, []);
   const q = '?next=' + encodeURIComponent(back);
   const u = me?.user;
+  // Boshqa saytimizdan (elink.uz/planner/) kelgan va allaqachon kirgan odam: ortiqcha bosishsiz o'sha yerga qaytadi
+  useEffect(() => { if (u && !usul && /^https:/.test(back) && new URL(back).host !== location.host) location.replace(back); }, [u, usul, back]);
   let body: React.ReactNode;
   if (failed || (me && !u && !me.providers.google && !me.providers.telegram && !me.providers.email)) body = <div className="share-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{t(lang, 'off')}</div>;
   else if (!me) body = <div className="lg-stack" aria-busy="true" aria-label={t(lang, 'loading')}><div className="lg-sk" /><div className="lg-sk" /></div>;
