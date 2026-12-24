@@ -56,6 +56,15 @@ function legacy(u: URL): string | null {
   return path + (qs ? '?' + qs : '');
 }
 
+/** Asosiy manzil (Google uchun): yorliq/saralash parametrlari (?tab=, ?sort= ...) — o'sha sahifaning nusxasi. Ro'yxatning keyingi bo'laklari (?before=) alohida qoladi */
+function canonical(host: string, u: URL): string | null {
+  if (!host.startsWith('community.') || u.searchParams.has('before')) return null;   // sinov sayti baribir noindex
+  const q = new URLSearchParams();
+  for (const k of ['k', 'cat']) { const v = u.searchParams.get(k); if (v) q.set(k, v); }
+  const qs = q.toString();
+  return `https://${host}${u.pathname}${qs ? '?' + qs : ''}`;
+}
+
 export function proxy(req: NextRequest) {
   const p = req.nextUrl.pathname;
   if (/\.[a-zA-Z0-9]+$/.test(p)) return NextResponse.next();
@@ -78,6 +87,9 @@ export function proxy(req: NextRequest) {
   if (k) headers.set('x-cm-k', encodeURIComponent(k.slice(0, 500))); else headers.delete('x-cm-k');
   const res = NextResponse.rewrite(url, { request: { headers } });
   res.headers.set('Content-Security-Policy', policy);
+  const host = String(req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim().split(':')[0].toLowerCase();
+  const canon = canonical(host, new URL(p + req.nextUrl.search, req.url));
+  if (canon) res.headers.append('Link', `<${canon}>; rel="canonical"`);
   return res;
 }
 
