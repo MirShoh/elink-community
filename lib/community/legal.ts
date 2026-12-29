@@ -3,7 +3,7 @@
 // Bog'lanish manzili env CM_CONTACT dan (masalan @elink_support yoki pochta); yo'q bo'lsa — sayt ichidagi "Shikoyat" tugmasi.
 import type { Lang } from '@/lib/i18n/core';
 
-export const LEGAL_DATE = '2026-12-23';
+export const LEGAL_DATE = '2026-12-29';
 export type LegalSection = { h: string; p: string[] };
 export type LegalDoc = { title: string; lead: string; updated: string; sections: LegalSection[] };
 
@@ -140,6 +140,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         "Kirish uchun: Telegram orqali — Telegram ID, ism va (bo'lsa) foydalanuvchi nomi, rasm; Google orqali — Google ID, ism, elektron pochta va rasm; pochta orqali — elektron pochta manzili. Telefon raqamingiz so'ralmaydi.",
         "Siz yozgan narsalar: profil (ism, foydalanuvchi nomi, bio, qiziqishlar), postlar, izohlar, savollar, layklar, saqlanganlar va to'plamlar, obunalar, tavsiyalar, shikoyatlar, sayt egaligi so'rovlari.",
         "«Kun tartibim» (elink.uz): akkauntga kirgan bo'lsangiz, u yerda yozgan ishlaringiz, odatlaringiz, eslatma sozlamalaringiz va vaqt mintaqangiz. Ularni faqat o'zingiz ko'rasiz. Kirmasangiz, ishlar faqat brauzeringizda qoladi.",
+        "Saqlanganlar (elink.uz): akkauntga kirgan bo'lsangiz, saqlagan resurslaringiz, shaxsiy ro'yxatingiz, papkalaringiz va o'zingiz tuzgan tavsiyalar. Ularni saytda faqat o'zingiz ko'rasiz, akkauntni o'chirsangiz ular ham o'chadi. Kirmasangiz, bu ma'lumot akkauntga bog'lanmaydi.",
         "Texnik ma'lumot: kirish seansi uchun cookie, brauzer turi (user-agent) va IP manzil — xavfsizlik va spamdan himoya uchun.",
       ] },
       { h: '2. Nima uchun ishlatamiz', p: [
@@ -181,6 +182,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'Для входа: через Telegram — Telegram ID, имя, имя пользователя (если есть), фото; через Google — Google ID, имя, почта и фото; через почту — адрес электронной почты. Номер телефона не запрашивается.',
         'То, что вы пишете: профиль (имя, имя пользователя, био, интересы), посты, комментарии, вопросы, лайки, сохранённое и подборки, подписки, рекомендации, жалобы, заявки на владение сайтом.',
         '«Мой день» (elink.uz): если вы вошли в аккаунт — ваши дела, привычки, настройки напоминаний и часовой пояс. Их видите только вы. Если вы не вошли, дела остаются только в вашем браузере.',
+        'Сохранённое (elink.uz): если вы вошли в аккаунт — сохранённые ресурсы, личный список, папки и ваши подборки. На сайте их видите только вы, при удалении аккаунта они тоже удаляются. Если вы не вошли, эти данные не связаны с аккаунтом.',
         'Технические данные: cookie сессии, тип браузера (user-agent) и IP-адрес — для безопасности и защиты от спама.',
       ] },
       { h: '2. Зачем', p: [
@@ -222,6 +224,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'To sign you in: with Telegram — your Telegram ID, name, username (if any) and photo; with Google — your Google ID, name, email and photo; with email — your email address. We never ask for your phone number.',
         'What you write: your profile (name, username, bio, interests), posts, comments, questions, likes, saved items and collections, follows, recommendations, reports and site-ownership requests.',
         'The elink.uz day planner: if you are signed in, your tasks, habits, reminder settings and time zone. Only you can see them. If you are not signed in, tasks stay in your browser only.',
+        'Saved items (elink.uz): if you are signed in, the resources you saved, your personal list, folders and your own collections. On the site only you can see them, and they are deleted together with your account. If you are not signed in, this data is not linked to an account.',
         'Technical data: a session cookie, your browser type (user agent) and IP address — for security and spam protection.',
       ] },
       { h: '2. Why', p: [
