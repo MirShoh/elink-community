@@ -25,7 +25,7 @@ async function actions() {
   if (ACT) return ACT;
   ACT = {};
   const pages = ['/', '/new/', '/explore/', '/u/shohjahon_mirakov/', '/notifications/'];
-  const feed = await get('/?tab=latest').then(r => r.text());
+  const feed = await get('/?tab=latest', users ? 'ali' : null).then(r => r.text());
   const p = feed.match(/href="(\/p\/\d+\/)"/);
   if (p) pages.push(p[1]);
   if (users) pages.push('/u/e2e_vali/', '/moderation/');
@@ -60,7 +60,7 @@ async function call(name, args, who = null, origin = BASE) {
 // ── Mehmon (kirmagan) ──
 
 test('xavfsizlik sarlavhalari va noindex', async () => {
-  const r = await get('/');
+  const r = await get('/login/');
   assert.equal(r.status, 200);
   assert.match(r.headers.get('strict-transport-security') || '', /max-age=\d+/);
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
@@ -75,33 +75,45 @@ test('/api/auth/me — mehmon, keshlanmaydi', async () => {
   assert.equal((await r.json()).user, null);
 });
 
-test('marshrutlar: slash, 404, moderatsiya yopiq', async () => {
+test('mehmon: hamma sahifa kirishga yuboradi, kirish va hujjatlar ochiq', async () => {
   assert.ok([301, 308].includes((await get('/explore')).status), 'slashsiz manzil yo\'naltiriladi');
-  assert.equal((await code('/moderation/')), 404);
-  assert.equal((await code('/u/hech_kim_yoq_zz/')), 404);
-  assert.equal((await code('/p/999999999/')), 404);
-  assert.equal((await get('/notifications/')).status, 200);
+  for (const p of ['/', '/ru/', '/explore/', '/questions/', '/p/1/', '/u/hech_kim_yoq_zz/', '/moderation/', '/search/?q=a', '/yoq-sahifa/']) {
+    const r = await get(p);
+    assert.equal(r.status, 307, p);
+    const to = new URL(r.headers.get('location'), BASE);
+    assert.equal(to.pathname, p.startsWith('/ru/') ? '/ru/login/' : '/login/', p);
+    assert.equal(to.searchParams.get('next'), p);
+    assert.match(r.headers.get('cache-control') || '', /no-store/);
+  }
+  const bad = await fetch(BASE + '/explore/', { redirect: 'manual', headers: { cookie: `${COOKIE}=${'x'.repeat(43)}` } });
+  assert.equal(bad.status, 307, 'eskirgan sessiya ham kirishga boradi');
+  for (const p of ['/login/', '/terms/', '/privacy/', '/en/login/', '/robots.txt']) assert.equal((await get(p)).status, 200, p);
   assert.equal((await fetch('https://test.elink.uz/cm/uz/', { redirect: 'manual' })).status, 404, 'katalog saytida /cm/ ochilmaydi');
 });
 
-test('qidiruv: filtrni buzishga urinish xato bermaydi', async () => {
+test('marshrutlar: 404, moderatsiya yopiq', { skip: !users }, async () => {
+  assert.equal((await code('/moderation/', 'vali')), 404);
+  assert.equal((await code('/u/hech_kim_yoq_zz/', 'vali')), 404);
+  assert.equal((await code('/p/999999999/', 'vali')), 404);
+  assert.equal((await get('/notifications/', 'vali')).status, 200);
+});
+
+test('qidiruv: filtrni buzishga urinish xato bermaydi', { skip: !users }, async () => {
   for (const q of ['a),or(id.gt.0', '%25', "'; drop table cm_users; --", '*', 'k'.repeat(500)]) {
-    const r = await get('/search/?q=' + encodeURIComponent(q));
+    const r = await get('/search/?q=' + encodeURIComponent(q), 'vali');
     assert.equal(r.status, 200, q);
   }
 });
 
-test('mehmon server amallarini bajara olmaydi', async () => {
-  assert.equal((await call('cmToggleLike', [1])).data?.error, 'eAuth');
-  assert.equal((await call('cmToggleSave', [1])).data?.error, 'eAuth');
-  assert.equal((await call('cmToggleFollow', [1])).data?.error, 'eAuth');
-  assert.equal((await call('cmReport', [{ post: 1 }, 'spam spam'])).data?.error, 'eAuth');
-  assert.equal((await call('modPost', [1, 'approve', ''])).data?.error, 'mNoAccess');
-  assert.equal((await call('modUser', [1, 'ban', ''])).data?.error, 'mNoAccess');
+test('mehmon server amallarini bajara olmaydi', { skip: !users }, async () => {
+  for (const [n, a] of [['cmToggleLike', [1]], ['cmToggleSave', [1]], ['cmToggleFollow', [1]], ['cmReport', [{ post: 1 }, 'spam spam']], ['modPost', [1, 'approve', '']], ['modUser', [1, 'ban', '']]]) {
+    const r = await call(n, a);
+    assert.ok(r.status === 307 && !r.data?.ok, `${n}: ${r.status}`);
+  }
 });
 
-test('CSRF: boshqa saytdan (Origin) kelgan so\'rov rad etiladi', async () => {
-  const r = await call('cmToggleLike', [1], users ? 'vali' : null, 'https://evil.example');
+test('CSRF: boshqa saytdan (Origin) kelgan so\'rov rad etiladi', { skip: !users }, async () => {
+  const r = await call('cmToggleLike', [1], 'vali', 'https://evil.example');
   assert.ok(r.status >= 400 || r.data === null, `status ${r.status}`);
   assert.ok(!r.data?.ok);
 });
@@ -170,8 +182,8 @@ test('to\'liq adminlik: tasdiqlangan postni o\'chirish, qaytarish; izohni o\'chi
   const ids = [...html.matchAll(/href="\/p\/(\d+)\/"/g)].map(m => Number(m[1]));
   assert.ok(ids.length, 'navbatda post bor');
   const id = Math.max(...ids);
-  // mehmon: faqat chiqqan post ko'rinadi (loading.tsx tufayli sahifa oqimda keladi — 404 sahifasi 200 kod bilan, shuning uchun matnga qaraladi)
-  const st = async () => { const r = await get(`/p/${id}/`, null); const t = await r.text(); return r.status === 404 || /NEXT_HTTP_ERROR_FALLBACK;404/.test(t) ? 404 : r.status; };
+  // oddiy a'zo: faqat chiqqan post ko'rinadi (loading.tsx tufayli sahifa oqimda keladi — 404 sahifasi 200 kod bilan, shuning uchun matnga qaraladi)
+  const st = async () => { const r = await get(`/p/${id}/`, 'vali'); const t = await r.text(); return r.status === 404 || /NEXT_HTTP_ERROR_FALLBACK;404/.test(t) ? 404 : r.status; };
   assert.equal((await call('modPost', [id, 'delete', ''], 'vali')).data?.error, 'mNoAccess', 'oddiy a\'zo o\'chira olmaydi');
   assert.equal((await call('modPost', [id, 'approve', ''], 'ali')).data?.ok, true, 'tasdiqlash');
   assert.equal(await st(), 200);
@@ -189,7 +201,7 @@ test('to\'liq adminlik: tasdiqlangan postni o\'chirish, qaytarish; izohni o\'chi
   const cid = Math.max(...[...page.matchAll(/id="c(\d+)"/g)].map(m => Number(m[1])));
   assert.ok(cid > 0, 'izoh id topildi');
   assert.equal((await call('modComment', [cid, 'delete', ''], 'ali')).data?.ok, true, 'izohni o\'chirish');
-  assert.ok(!(await get(`/p/${id}/`, null).then(r => r.text())).includes('o\'chirish sinovi'), 'o\'chgan izoh ko\'rinmaydi');
+  assert.ok(!(await get(`/p/${id}/`, 'vali').then(r => r.text())).includes('o\'chirish sinovi'), 'o\'chgan izoh ko\'rinmaydi');
   assert.equal((await call('modComment', [cid, 'restore', ''], 'ali')).data?.ok, true, 'izohni qaytarish');
   // jurnal: "Bekor qilish" tugmalari chiqadi
   const log = await get('/moderation/?tab=log', 'ali').then(r => r.text());

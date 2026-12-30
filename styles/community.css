@@ -2068,3 +2068,5 @@ html.cm-boot-out body::after { animation: cmOrbitOut .35s ease forwards; }
 @keyframes cmOrbitOut { to { transform: scale(1.8); opacity: 0; } }
 /* zaxira: skript ishlamasa 3 s da parda o'zi yo'qoladi */
 @keyframes cmBootHide { to { visibility: hidden; } }
+/* Kirmagan odam: faqat kirish, shartlar va maxfiylik — yon ustunlarsiz */
+.wrap.wrap-in { display: block; max-width: 760px; }

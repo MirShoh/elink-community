@@ -10,7 +10,7 @@ import { ct } from '@/lib/community/texts';
 import EmailLogin from './EmailLogin';
 import { PREFIX } from '@/lib/i18n/core';
 
-/** Kirish usullari (Google, Telegram, email) — kirish sahifasi va intro'ning oxirgi qadami uchun */
+/** Kirish usullari (Google, Telegram, email) — kirish sahifasi uchun */
 /** "Kirish orqali siz ... rozilik bildirasiz" — kichik shrift, kirish oynasining eng pastida */
 export function LegalNote({ lang }: { lang: Lang }) {
   const P = PREFIX[lang];
@@ -30,20 +30,6 @@ export function Methods({ lang, me, back, usul = '' }: { lang: Lang; me: Me; bac
       {me.providers.email ? <EmailLogin lang={lang} back={back} autoFocus={usul === 'email'} /> : null}
     </div>
   );
-}
-
-/** /api/auth/me ni o'zi o'qiydi (intro uchun) */
-export function MethodsAuto({ lang, back }: { lang: Lang; back: string }) {
-  const [me, setMe] = useState<Me | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    fetch('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' })
-      .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(setMe).catch(() => setFailed(true));
-  }, []);
-  if (failed || (me && !me.providers.google && !me.providers.telegram && !me.providers.email)) return <div className="share-err" role="alert"><i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />{t(lang, 'off')}</div>;
-  if (!me) return <div className="lg-stack" aria-busy="true" aria-label={t(lang, 'loading')}><div className="lg-sk" /><div className="lg-sk" /></div>;
-  if (me.user) { if (typeof window !== 'undefined') window.location.href = back; return null; }
-  return <Methods lang={lang} me={me} back={back} />;
 }
 
 export default function CmLogin({ lang }: { lang: Lang }) {

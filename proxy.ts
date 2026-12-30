@@ -1,6 +1,7 @@
 // Manzillar: /..., /ru/..., /en/... → ichkarida /cm/<til>/... (app/(community)/cm/[lang]).
 // Sahifa manzillari "/" bilan tugaydi; fayllar (favicon.ico, rasmlar) va /api/* o'zgarishsiz.
 import { NextResponse, type NextRequest } from 'next/server';
+import { guestPage, loginFor } from './lib/community/guest';
 
 // Content-Security-Policy: faqat shu so'rov uchun yaratilgan nonce'li skriptlar ishlaydi (XSS bo'lsa ham begona skript ishga tushmaydi).
 // Rasmlar istalgan https saytdan (favicon, avatar, katalog logolari); uslub atributlari (style={{}}) uchun 'unsafe-inline' faqat style'da.
@@ -72,12 +73,20 @@ export function proxy(req: NextRequest) {
   const old = legacy(req.nextUrl);
   if (old) { const to = new URL(old, req.url); if (!to.pathname.endsWith('/')) to.pathname += '/'; return NextResponse.redirect(to, 301); }
   if (!p.endsWith('/')) return NextResponse.redirect(new URL(p + '/' + req.nextUrl.search, req.url), 301);
+  // Sessiya cookie'si yo'q — kirish sahifasiga (sahifalararo o'tishlar ham shu yerdan o'tadi). Eskirgan sessiyani layout tekshiradi
+  const names = [process.env.AUTH_COOKIE || 'elink_sid', process.env.AUTH_COOKIE_OLD || ''];
+  if (!guestPage(p) && !names.some(n => n && req.cookies.get(n)?.value)) {
+    const to = NextResponse.redirect(new URL(loginFor(p + req.nextUrl.search), req.url), 307);
+    to.headers.set('Cache-Control', 'private, no-store');
+    return to;
+  }
   const m = /^\/(ru|en)(\/.*)?$/.exec(p);
   const lang = m ? m[1] : 'uz';
   const url = req.nextUrl.clone();
   url.pathname = `/cm/${lang}${m ? (m[2] || '/') : p}`;
   const headers = new Headers(req.headers);
   headers.set('x-elink-lang', lang);
+  headers.set('x-cm-path', encodeURI(p + req.nextUrl.search));   // layout: kirmagan odamni qaytishi bilan kirishga yuborish
   const nonce = btoa(crypto.randomUUID());
   const policy = csp(nonce);
   headers.set('x-nonce', nonce);
