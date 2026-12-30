@@ -6,7 +6,7 @@ import { PREFIX, type Lang } from '@/lib/i18n/core';
 
 const errKey = (e: string): CmKey => (['email_bad', 'email_off', 'mail', 'limit', 'code_bad', 'code_expired', 'code_locked', 'banned', 'provider_taken'].includes(e) ? `e_${e}` : 'eServer') as CmKey;
 
-export default function EmailLogin({ lang, back, autoFocus, news = false }: { lang: Lang; back: string; autoFocus: boolean; news?: boolean }) {
+export default function EmailLogin({ lang, back, autoFocus }: { lang: Lang; back: string; autoFocus: boolean }) {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState('');
   const [code, setCode] = useState('');
@@ -34,7 +34,7 @@ export default function EmailLogin({ lang, back, autoFocus, news = false }: { la
     if (busy || c.length !== 6) return;
     setBusy(true); setErr('');
     try {
-      const r = await post('/api/auth/email/verify', { email: sent, code: c, next: back, prefix: PREFIX[lang], news });
+      const r = await post('/api/auth/email/verify', { email: sent, code: c, next: back, prefix: PREFIX[lang] });
       if (r.ok) { location.href = r.next || back; return; }
       setErr(ct(lang, errKey(r.error || ''))); setCode('');
     } catch { setErr(ct(lang, 'eServer')); }

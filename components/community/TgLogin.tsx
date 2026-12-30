@@ -8,12 +8,11 @@ import type { Lang } from '@/lib/i18n/core';
 
 type St = 'idle' | 'busy' | 'wait' | 'expired' | 'error';
 
-export default function TgLogin({ lang, back, label, news = false }: { lang: Lang; back: string; label: string; news?: boolean }) {
+export default function TgLogin({ lang, back, label }: { lang: Lang; back: string; label: string }) {
   const [st, setSt] = useState<St>('idle');
   const [link, setLink] = useState('');
   const [err, setErr] = useState('');
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const newsRef = useRef(news); newsRef.current = news;   // belgi kutish paytida ham qo'yilishi mumkin
   const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; };
   useEffect(() => stop, []);
 
@@ -30,7 +29,7 @@ export default function TgLogin({ lang, back, label, news = false }: { lang: Lan
       const until = Date.now() + (r.ttl || 300) * 1000;
       timer.current = setInterval(async () => {
         if (Date.now() > until) { stop(); setSt('expired'); return; }
-        const s = await fetch('/api/auth/telegram/holat' + (newsRef.current ? '?news=1' : ''), { cache: 'no-store', credentials: 'same-origin' }).then(x => x.json()).catch(() => ({ state: 'wait' })) as { state: string; error?: string };
+        const s = await fetch('/api/auth/telegram/holat', { cache: 'no-store', credentials: 'same-origin' }).then(x => x.json()).catch(() => ({ state: 'wait' })) as { state: string; error?: string };
         if (s.state === 'ok') { stop(); window.location.href = back; }
         else if (s.state === 'expired') { stop(); setSt('expired'); }
         else if (s.state === 'error') { stop(); setErr(errText(lang, s.error || 'db')); setSt('error'); }

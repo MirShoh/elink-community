@@ -2070,5 +2070,3 @@ html.cm-boot-out body::after { animation: cmOrbitOut .35s ease forwards; }
 @keyframes cmBootHide { to { visibility: hidden; } }
 /* Kirmagan odam: faqat kirish, shartlar va maxfiylik — yon ustunlarsiz */
 .wrap.wrap-in { display: block; max-width: 760px; }
-.lg-news { display: flex; align-items: flex-start; gap: 10px; padding: 6px 2px; font-size: 13.5px; line-height: 1.45; color: var(--ink2); text-align: left; cursor: pointer; }
-.lg-news input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: #6d3df5; }

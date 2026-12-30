@@ -136,15 +136,13 @@ test('oddiy foydalanuvchi moderator amallarini bajara olmaydi', { skip: !users }
   assert.equal((await code('/moderation/', 'ali')), 200, 'moderatorga ochiladi');
 });
 
-test('yangiliklarga rozilik: standart o\'chiq, yoqiladi va bekor qilinadi', { skip: !users }, async () => {
+test('yangilik va takliflar: sozlamalarda o\'chiriladi va yoqiladi', { skip: !users }, async () => {
   const on = async () => { const h = await get('/settings/', 'vali').then(r => r.text()); return /aria-checked="(true|false)"[^>]*aria-label="Yangilik va takliflar"/.exec(h)?.[1]; };
-  assert.equal(await on(), 'false', 'o\'zi yoqilmagan');
-  assert.equal((await call('cmSetNews', [true], 'vali')).data?.ok, true);
-  assert.equal(await on(), 'true');
+  assert.equal(await on(), 'true', 'yangi akkaunt: shartlar bilan');
   assert.equal((await call('cmSetNews', [false], 'vali')).data?.ok, true);
   assert.equal(await on(), 'false');
-  const c = n => fetch(`${BASE}/api/auth/google?next=/${n}`, { redirect: 'manual' }).then(r => decodeURIComponent(r.headers.get('set-cookie') || ''));
-  assert.match(await c('&news=1'), /"n":true/); assert.match(await c(''), /"n":false/);
+  assert.equal((await call('cmSetNews', [true], 'vali')).data?.ok, true);
+  assert.equal(await on(), 'true');
 });
 
 test('like: yoqish va qaytarish, son to\'g\'ri', { skip: !users }, async () => {
