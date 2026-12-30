@@ -10,7 +10,7 @@ const OAUTH_COOKIE = 'elink_oauth';
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
   const jar = await cookies();
-  let saved: { s?: string; v?: string; r?: string } = {};
+  let saved: { s?: string; v?: string; r?: string; n?: boolean } = {};
   try { saved = JSON.parse(jar.get(OAUTH_COOKIE)?.value || '{}'); } catch { /* bo'sh */ }
   jar.set(OAUTH_COOKIE, '', { path: '/api/auth/google', maxAge: 0 });
   const back = returnUrl(saved.r);
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
 
   const g = readGoogleIdToken(idToken, cfg.gId);
   if (!g) return fail('google_bad', back);
-  const res = await loginWith({ provider: 'google', subject: g.sub, email: g.email, name: g.name, avatar: g.picture, usernameHint: nameSlug(g.name) }, reqMeta(req));
+  const res = await loginWith({ provider: 'google', subject: g.sub, email: g.email, name: g.name, avatar: g.picture, usernameHint: nameSlug(g.name) }, reqMeta(req), saved.n === true);
   if (!res.ok) return fail(res.error, back);
   return go(back);
 }

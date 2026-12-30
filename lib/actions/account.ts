@@ -1,6 +1,6 @@
 'use server';
 // Akkaunt sozlamalari: ism, foydalanuvchi nomi, bio, bildirishnomalar, akkauntni o'chirish. Faqat o'z akkaunti (sessiya cookie'si bo'yicha).
-import { currentUser, dropSession, hit } from '@/lib/server/auth';
+import { currentUser, dropSession, hit, setNews } from '@/lib/server/auth';
 import { dbRequest } from '@/lib/server/db';
 import type { CmKey } from '@/lib/community/texts';
 
@@ -33,6 +33,14 @@ export async function cmSetTgNotify(on: boolean): Promise<{ ok: boolean; error?:
   if (!(await hit(`cm_profile:${me.id}`, 600, 20))) return { ok: false, error: 'eLimit' };
   const r = await dbRequest(`/rest/v1/cm_users?id=eq.${me.id}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ tg_notify: !!on }) });
   return r.status < 300 ? { ok: true } : { ok: false, error: 'eServer' };
+}
+
+/** Yangilik va takliflarga rozilik: berish yoki bekor qilish */
+export async function cmSetNews(on: boolean): Promise<{ ok: boolean; error?: CmKey }> {
+  const me = await currentUser();
+  if (!me) return { ok: false, error: 'eAuth' };
+  if (!(await hit(`cm_profile:${me.id}`, 600, 20))) return { ok: false, error: 'eLimit' };
+  return (await setNews(me.id, !!on)) ? { ok: true } : { ok: false, error: 'eServer' };
 }
 
 /**

@@ -12,7 +12,7 @@ const J = (b: object, status = 200) => Response.json(b, { status, headers: { 'Ca
 export async function POST(req: Request) {
   if (!originAllowed(req.headers.get('origin'), authCfg().hosts)) return J({ ok: false, error: 'forbidden' }, 403);
   if (!providersOn().email) return J({ ok: false, error: 'email_off' });
-  const b = await req.json().catch(() => ({})) as { email?: string; code?: string; next?: string; qaytish?: string; prefix?: string };
+  const b = await req.json().catch(() => ({})) as { email?: string; code?: string; next?: string; qaytish?: string; prefix?: string; news?: boolean };
   const email = normEmail(b.email);
   const code = String(b.code || '').replace(/\D/g, '');
   if (!email || code.length !== 6) return J({ ok: false, error: 'code_bad' });
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!(await hit(`cm_mailv_ip:${meta.ip}`, 600, 30))) return J({ ok: false, error: 'limit' });
   const st = await rpc<string>('cm_email_code_check', { p_email: email, p_hash: emailCodeHash(email, code, authCfg().mailKey), p_max: 5 });
   if (st !== 'ok') return J({ ok: false, error: st === 'locked' ? 'code_locked' : st === 'expired' ? 'code_expired' : st === 'bad' ? 'code_bad' : 'db' });
-  const res = await loginWith({ provider: 'email', subject: email, email, name: EMAIL_NEW_NAME, usernameHint: 'azo' + crypto.randomInt(1000, 10000) }, meta);
+  const res = await loginWith({ provider: 'email', subject: email, email, name: EMAIL_NEW_NAME, usernameHint: 'azo' + crypto.randomInt(1000, 10000) }, meta, b.news === true);
   if (!res.ok) return J({ ok: false, error: res.error || 'db' });
   let next = returnUrl(b.next ?? b.qaytish);
   if (res.userId) {

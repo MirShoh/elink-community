@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   if (!(await hit('login:' + reqMeta(req).ip, 600, 20))) return fail('limit', back);
   const state = crypto.randomBytes(18).toString('base64url');
   const verifier = crypto.randomBytes(32).toString('base64url');
-  (await cookies()).set(OAUTH_COOKIE, JSON.stringify({ s: state, v: verifier, r: back }), {
+  (await cookies()).set(OAUTH_COOKIE, JSON.stringify({ s: state, v: verifier, r: back, n: new URL(req.url).searchParams.get('news') === '1' }), {
     httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/api/auth/google', maxAge: 600,
   });
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');

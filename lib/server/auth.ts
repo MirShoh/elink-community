@@ -5,7 +5,7 @@
 //   TG_LOGIN_BOT_NAME + TG_LOGIN_BOT_TOKEN, GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET.
 import 'server-only';
 import { cookies } from 'next/headers';
-import { dbGet, rpc } from './db';
+import { dbGet, dbRequest, rpc } from './db';
 import { isToken, newToken, sha256hex } from '@/lib/auth/core';
 
 export const SESSION_DAYS = 30;
@@ -67,7 +67,7 @@ export type LoginInfo = { provider: 'telegram' | 'google' | 'email'; subject: st
  * Tekshirilgan login → akkaunt (yangi bo'lsa yaratiladi) + yangi sessiya cookie'si.
  * Allaqachon kirgan odam boshqa usul bilan kirsa — o'sha usul shu akkauntga ulanadi.
  */
-export async function loginWith(info: LoginInfo, meta: { ua: string; ip: string }): Promise<{ ok: boolean; linked?: boolean; error?: string; userId?: number }> {
+export async function loginWith(info: LoginInfo, meta: { ua: string; ip: string }, news = false): Promise<{ ok: boolean; linked?: boolean; error?: string; userId?: number }> {
   const cfg = authCfg();
   const jar = await cookies();
   const cur = await currentUser();
@@ -79,12 +79,20 @@ export async function loginWith(info: LoginInfo, meta: { ua: string; ip: string 
   });
   if (!r) return { ok: false, error: 'db' };
   if (r.error) return { ok: false, error: r.error };
+  if (news && r.user_id) await setNews(r.user_id, true);   // belgi qo'yilmagan bo'lsa oldingi rozilik o'zgarmaydi
   if (!cur && r.user_id) void announceIfNew(r.user_id, info.provider);
   if (r.user_id) { const uid = r.user_id; void import('./tg-notify').then(m => m.staffLoginAlert(uid, info.provider, meta)).catch(() => {}); }   // admin/moderator: har bir kirish haqida Telegram xabar
   await dropSession();   // eski sessiya (bo'lsa) o'chadi, yangisi o'rnatiladi
   void rpc('cm_cleanup');   // muddati o'tgan sessiya/kodlar tozalanadi (javobni kutmaydi; funksiya yo'q bo'lsa jim o'tadi)
   jar.set(cfg.cookie, token, cookieOpts(SESSION_DAYS * 86400, cfg.domain));
   return { ok: true, linked: !!r.linked, userId: r.user_id };
+}
+
+/** Yangilik va takliflarga rozilik (vaqti bilan) yoki uni bekor qilish. Ustun hali yo'q bazada kirish buzilmaydi, faqat false qaytadi */
+export async function setNews(userId: number, on: boolean): Promise<boolean> {
+  const r = await dbRequest(`/rest/v1/cm_users?id=eq.${userId}${on ? '&news_ok_at=is.null' : ''}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ news_ok_at: on ? new Date().toISOString() : null }) }).catch(() => ({ status: 0, body: '' }));
+  if (r.status < 200 || r.status >= 300) { console.warn('[auth] news_ok_at:', r.status); return false; }
+  return true;
 }
 
 /** Chiqish: bazadagi sessiya o'chadi (barcha *.elink.uz saytlarida birdan), cookie tozalanadi */

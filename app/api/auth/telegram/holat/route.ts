@@ -21,6 +21,6 @@ export async function GET(req: Request) {
   if (r.wait) return J({ state: 'wait' });
   jar.delete({ name: TG_LOGIN_COOKIE, path: '/api/auth/telegram' });
   if (r.expired || !r.id) return J({ state: 'expired' });
-  const res = await loginWith({ provider: 'telegram', subject: r.id, name: r.name || 'Telegram', usernameHint: r.username || '' }, meta);
+  const res = await loginWith({ provider: 'telegram', subject: r.id, name: r.name || 'Telegram', usernameHint: r.username || '' }, meta, new URL(req.url).searchParams.get('news') === '1');
   return J(res.ok ? { state: 'ok' } : { state: 'error', error: res.error || 'db' });
 }

@@ -29,7 +29,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const P = PREFIX[lang];
   const me = await currentUser();
   if (!me) redirect(`${P}/login/?next=${encodeURIComponent(P + '/settings/')}`);
-  const [u, nt] = await Promise.all([userByName(me.username), dbGet<{ tg_notify: boolean; interests: string[] }[]>(`/rest/v1/cm_users?select=tg_notify,interests&id=eq.${me.id}&limit=1`)]);
+  const [u, nw, nt] = await Promise.all([userByName(me.username), dbGet<{ news_ok_at: string | null }[]>(`/rest/v1/cm_users?select=news_ok_at&id=eq.${me.id}&limit=1`).catch(() => null), dbGet<{ tg_notify: boolean; interests: string[] }[]>(`/rest/v1/cm_users?select=tg_notify,interests&id=eq.${me.id}&limit=1`)]);
   const cats = await catalogCategories(lang);
   const hasTg = me.providers.includes('telegram');
   const welcome = (await searchParams).new === '1';
@@ -75,6 +75,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
           <h2 id="st-n" className="form-h"><i className="fa-solid fa-bell" aria-hidden="true" /> {ct(lang, 'setNotify')}</h2>
           {hasTg ? <TgNotifyToggle lang={lang} init={nt?.[0]?.tg_notify !== false} />
             : <p className="st-hint">{ct(lang, 'tgNotifyNeedTg')}{on.telegram ? <> <a href={`${P}/login/?next=${back}`} style={{ textDecoration: 'underline' }}>{ct(lang, 'connect')}</a></> : null}</p>}
+          {nw ? <TgNotifyToggle news lang={lang} init={!!nw[0]?.news_ok_at} /> : null}
         </section>
 
         <section className="card form" aria-labelledby="st-g">

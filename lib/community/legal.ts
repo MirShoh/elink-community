@@ -141,6 +141,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         "Siz yozgan narsalar: profil (ism, foydalanuvchi nomi, bio, qiziqishlar), postlar, izohlar, savollar, layklar, saqlanganlar va to'plamlar, obunalar, tavsiyalar, shikoyatlar, sayt egaligi so'rovlari.",
         "«Kun tartibim» (elink.uz): akkauntga kirgan bo'lsangiz, u yerda yozgan ishlaringiz, odatlaringiz, eslatma sozlamalaringiz va vaqt mintaqangiz. Ularni faqat o'zingiz ko'rasiz. Kirmasangiz, ishlar faqat brauzeringizda qoladi.",
         "Saqlanganlar (elink.uz): akkauntga kirgan bo'lsangiz, saqlagan resurslaringiz, shaxsiy ro'yxatingiz, papkalaringiz va o'zingiz tuzgan tavsiyalar. Ularni saytda faqat o'zingiz ko'rasiz, akkauntni o'chirsangiz ular ham o'chadi. Kirmasangiz, bu ma'lumot akkauntga bog'lanmaydi.",
+        "Yangilik va takliflar: kirish oynasida yoki Sozlamalarda o'zingiz belgi qo'ysangiz, rozilik bergan vaqtingiz saqlanadi va eLink sizga Telegram yoki elektron pochta orqali yangilik va takliflar yuborishi mumkin. Belgi ixtiyoriy, uni istalgan payt Sozlamalarda o'chirasiz.",
         "Texnik ma'lumot: kirish seansi uchun cookie, brauzer turi (user-agent) va IP manzil — xavfsizlik va spamdan himoya uchun.",
       ] },
       { h: '2. Nima uchun ishlatamiz', p: [
@@ -183,6 +184,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'То, что вы пишете: профиль (имя, имя пользователя, био, интересы), посты, комментарии, вопросы, лайки, сохранённое и подборки, подписки, рекомендации, жалобы, заявки на владение сайтом.',
         '«Мой день» (elink.uz): если вы вошли в аккаунт — ваши дела, привычки, настройки напоминаний и часовой пояс. Их видите только вы. Если вы не вошли, дела остаются только в вашем браузере.',
         'Сохранённое (elink.uz): если вы вошли в аккаунт — сохранённые ресурсы, личный список, папки и ваши подборки. На сайте их видите только вы, при удалении аккаунта они тоже удаляются. Если вы не вошли, эти данные не связаны с аккаунтом.',
+        'Новости и предложения: если вы сами поставили отметку при входе или в «Настройках», мы сохраняем время согласия, и eLink может присылать вам новости и предложения в Telegram или на почту. Отметка необязательна, отключить её можно в любой момент в «Настройках».',
         'Технические данные: cookie сессии, тип браузера (user-agent) и IP-адрес — для безопасности и защиты от спама.',
       ] },
       { h: '2. Зачем', p: [
@@ -225,6 +227,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'What you write: your profile (name, username, bio, interests), posts, comments, questions, likes, saved items and collections, follows, recommendations, reports and site-ownership requests.',
         'The elink.uz day planner: if you are signed in, your tasks, habits, reminder settings and time zone. Only you can see them. If you are not signed in, tasks stay in your browser only.',
         'Saved items (elink.uz): if you are signed in, the resources you saved, your personal list, folders and your own collections. On the site only you can see them, and they are deleted together with your account. If you are not signed in, this data is not linked to an account.',
+        'News and offers: if you tick the box when signing in or turn it on in Settings, we store the time of your consent, and eLink may send you news and offers by Telegram or email. The box is optional and you can turn it off in Settings at any time.',
         'Technical data: a session cookie, your browser type (user agent) and IP address — for security and spam protection.',
       ] },
       { h: '2. Why', p: [
